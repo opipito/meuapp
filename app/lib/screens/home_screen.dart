@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import '../controllers/home_controller.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/home_carousel_row.dart';
+import '../widgets/home_content_body.dart';
 import '../widgets/home_hero_banner.dart';
 import 'meta_details_screen.dart';
 
@@ -206,124 +206,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 onToggleFullScreen: widget.onToggleFullScreen,
               ),
               Expanded(
-                child: Scrollbar(
-                  controller: _ctrl.verticalScrollController,
-                  thumbVisibility: !widget.isTvMode && !isCompact,
-                  interactive: !widget.isTvMode,
-                  child: RefreshIndicator(
-                    onRefresh: () => _ctrl.loadCatalogs(),
-                    child: ListView(
-                      controller: _ctrl.verticalScrollController,
-                      physics: widget.isTvMode
-                          ? const NeverScrollableScrollPhysics()
-                          : const BouncingScrollPhysics(),
-                      padding: EdgeInsets.only(bottom: bottomPad),
-                      children: [
-                        if (_ctrl.loading)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 48),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.accentBlue,
-                              ),
-                            ),
-                          )
-                        else if (_ctrl.rows.isEmpty)
-                          _buildErrorState(pad)
-                        else
-                          ...List.generate(_ctrl.rows.length, (rIdx) {
-                            final row = _ctrl.rows[rIdx];
-                            final active =
-                                widget.isTvMode && _ctrl.selectedRow == rIdx;
-                            final cardIdx = _ctrl.rowIndices[rIdx];
-
-                            return SizedBox(
-                              height: rIdx < _ctrl.rows.length - 1
-                                  ? rowSlotH
-                                  : rowContentH,
-                              child: Align(
-                                alignment: Alignment.topLeft,
-                                child: HomeCarouselRow(
-                                  title: row.title,
-                                  items: row.items,
-                                  activeHero: _ctrl.activeHero,
-                                  metaCache: _ctrl.metaCache,
-                                  horizontalPad: pad,
-                                  cardWidth: cardW,
-                                  cardHeight: cardH,
-                                  expandedWidth: expW,
-                                  isCompact: isCompact,
-                                  isTvMode: widget.isTvMode,
-                                  isRowActive: active,
-                                  activeCardIndex: cardIdx,
-                                  scrollController:
-                                      _ctrl.rowScrollControllers[rIdx],
-                                  onCardHoverOrFocus: (idx, item) {
-                                    if (!widget.isTvMode) {
-                                      _ctrl.setHeroItem(item);
-                                    }
-                                  },
-                                  onCardExpanded: (idx, expanded) {
-                                    if (active &&
-                                        idx == cardIdx &&
-                                        expanded) {
-                                      WidgetsBinding.instance
-.addPostFrameCallback((_) {
-if (mounted) {
-_ctrl.scrollHorizontalRow(
-rIdx,
-idx,
-isExpanded: true,
-);
-}
-});
-}
-},
-onCardTap: (idx, item) {
-_ctrl.selectPosition(rIdx, idx);
-_openDetails(item);
-},
-),
-),
-);
-}),
-],
-),
-),
-),
-),
-],
-),
-);
-},
-);
-}
-Widget _buildErrorState(double pad) {
-return Padding(
-padding: EdgeInsets.symmetric(horizontal: pad, vertical: 24),
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-const Text(
-'Não foi possível conectar ao servidor local.',
-style: AppTypography.cardTitle,
-),
-const SizedBox(height: 6),
-const Text(
-'Verifique se o backend está rodando em http://localhost:3000.',
-style: AppTypography.metadata,
-),
-const SizedBox(height: 12),
-OutlinedButton(
-onPressed: () => _ctrl.loadCatalogs(),
-style: OutlinedButton.styleFrom(
-foregroundColor: AppColors.textPrimary,
-side: const BorderSide(color: AppColors.border),
-),
-child: const Text('Tentar novamente'),
-),
-],
-),
-);
-}
+                child: HomeContentBody(
+                  ctrl: _ctrl,
+                  horizontalPad: pad,
+                  cardWidth: cardW,
+                  cardHeight: cardH,
+                  expandedWidth: expW,
+                  rowContentHeight: rowContentH,
+                  rowSlotHeight: rowSlotH,
+                  bottomPadding: bottomPad,
+                  isCompact: isCompact,
+                  isTvMode: widget.isTvMode,
+                  onOpenDetails: _openDetails,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
