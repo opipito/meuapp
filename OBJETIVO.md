@@ -74,3 +74,11 @@ O aplicativo precisa ser leve o suficiente para rodar com fluidez em dispositivo
 - **Pluto TV** (VOD + TV ao vivo).
 - **Plex** (mídia/servidor pessoal).
 - **YouTube** (trailers, fileira inferior na busca e lives 24h na aba TV).
+
+
+---
+
+## Marco de Evolução — 05/12/2026
+
+* **Fidelidade Visual ao Modelo Moderno:** Implementada a base proporcional da Tela Inicial inspirada no NuvioTV (grade calculada dinamicamente pela largura da viewport para exibir 7,5 pôsteres por fileira, expansão horizontal do card ativo, Hero dividido com arte alinhada ao topo direito e metadados padronizados em PT-BR).
+* **Arquitetura Modular e Versionada:** Projeto estruturado no GitHub (`opipito/meuapp`) com separação clara entre controladores, widgets reutilizáveis e telas, garantindo leveza na execução (Windows, TV Box e Android) e agilidade nas próximas etapas.

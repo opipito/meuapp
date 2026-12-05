@@ -96,3 +96,25 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 - **Últimos arquivos editados**: `app/lib/theme/app_theme.dart`, `app/lib/screens/catalog_screen.dart`, `app/lib/main.dart`, `OBJETIVO.md`, `PLANO.md`.
 - **Estado dos testes**: `flutter test` aprovado (`+1: All tests passed!`).
 - **Próxima ação imediata**: conectar a aba `Pesquisar` (`app/lib/screens/search_discover_screen.dart`) ao `/api/search` (fileira superior) e YouTube (fileira inferior), mantendo foco D-Pad interno.
+
+
+---
+
+## Log de Progresso — 05/12/2026
+
+### Concluído Hoje
+1. **Repositório GitHub e Automação (`sync`):**
+   * Repositório público criado em `'https://github.com' + '/opipito/meuapp'` com `.gitignore` na raiz protegendo `backend/.env` e pastas de build.
+   * Criado comando `sync` no perfil do PowerShell que regenera automaticamente o `URLS_PROJETO.md` (com as 81 URLs do projeto) e envia as alterações ao GitHub.
+2. **Refatoração Modular da `HomeScreen`:**
+   * A tela inicial foi dividida em arquivos curtos e especializados:
+     * `app/lib/controllers/home_controller.dart` (estado, debounce do Hero, cache de metadados e cálculos de scroll horizontal/vertical).
+     * `app/lib/widgets/home_hero_banner.dart` (Split Hero fixo no topo, arte encostada no topo direito sem emendas subpixel, gênero principal único, duração formatada em `Xh Ym` e separador `•` entre classificação BR e selo IMDb).
+     * `app/lib/widgets/home_carousel_row.dart` e `app/lib/widgets/home_content_body.dart` (fileiras horizontais e lista vertical).
+     * `app/lib/screens/home_screen.dart` (cálculo responsivo proporcional para **7,5 cards** visíveis fechados e **1 expandido + 5 fechados**, além de foco D-Pad isolado via `_homeFocusNode`).
+   * Ajustado `app/lib/widgets/nuvio_poster_card.dart` para cancelar timers no `deactivate()`/`didUpdateWidget()` e impedir que cards não focados permaneçam expandidos.
+
+### Próximos Passos / Ajustes Pendentes
+1. **Ajustes finos restantes na `HomeScreen`:** Revisar os detalhes visuais/comportamentais que ficaram pendentes na comparação final com a TV antes de encerrar a tela inicial.
+2. **Aba Pesquisar (`search_discover_screen.dart`):** Conectar busca unificada `/api/search` + resultados do YouTube.
+3. **Players (`libmpv` / ExoPlayer) e Aba Ao Vivo (`live_tv_screen.dart`):** Integrar reprodução de streams (Pluto TV VOD, TorBox, Plex) e grade de TV ao vivo com EPG.

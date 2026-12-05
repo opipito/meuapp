@@ -40,3 +40,17 @@ Ao concluir **qualquer tarefa, correção ou nova tela**, atualize automaticamen
 - **Extrema leveza**: piso Samsung A03s (mobile), i5-7200U / 8 GB RAM (Windows) e Android TV / Google TV.
 - **Sem peso extra**: sem `BackdropFilter`/blurs pesados, sem dependências desnecessárias e sem código morto.
 - **Filtragem rigorosa obrigatória**: 100% dos catálogos, buscas, recomendações e páginas de elenco/pessoas passam pelo motor de bloqueio.
+
+
+---
+
+## Atualização de Regras Permanentes (05/12/2026)
+
+### Modularidade Obrigatória de Arquivos (Código Curto)
+* **Arquivos enxutos e especializados:** Toda tela ou componente complexo deve ser dividido em arquivos menores e independentes (idealmente abaixo de 200 linhas / 4.500 caracteres por arquivo), separando controlador (`controllers/`), seções visuais (`widgets/`) e tela principal (`screens/`).
+* **Impacto zero em performance:** A divisão em múltiplos arquivos `.dart` não aumenta o peso nem o consumo de RAM do binário compilado (AOT), facilitando a leitura, manutenção e envio sem cortes no chat.
+
+### Controle de Versão e Índice de URLs (`opipito/meuapp`)
+* **Repositório público:** `'https://github.com' + '/opipito/meuapp'` (com `backend/.env`, `node_modules/` e `build/` protegidos pelo `.gitignore` da raiz).
+* **Atalho `sync` no PowerShell:** Atualiza automaticamente o índice de links em `URLS_PROJETO.md`, faz `git add .`, `git commit` e `git push` para `origin/main`.
+* **Comunicação de URLs:** Sempre exibir links divididos com `+` (ex.: `'https://github.com' + '/opipito/meuapp/...'`) para evitar truncamento pela interface do navegador.
