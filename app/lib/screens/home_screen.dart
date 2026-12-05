@@ -31,25 +31,31 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final HomeController _ctrl = HomeController();
+  final FocusNode _homeFocusNode = FocusNode(debugLabel: 'HomeScreenFocus');
   DateTime _lastKeyRepeat = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
     super.initState();
     _ctrl.addListener(_onUpdate);
-    _ctrl.loadCatalogs(onReady: _requestContentFocus);
+    widget.contentFocusNode?.addListener(_onParentFocusChange);
+    _ctrl.loadCatalogs(onReady: _requestHomeFocus);
+  }
+
+  void _onParentFocusChange() {
+    if (widget.contentFocusNode?.hasPrimaryFocus == true) {
+      _requestHomeFocus();
+    }
   }
 
   void _onUpdate() {
     if (mounted) setState(() {});
   }
 
-  void _requestContentFocus() {
+  void _requestHomeFocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted &&
-          widget.contentFocusNode != null &&
-          widget.contentFocusNode!.canRequestFocus) {
-        widget.contentFocusNode!.requestFocus();
+      if (mounted && _homeFocusNode.canRequestFocus) {
+        _homeFocusNode.requestFocus();
       }
     });
   }
@@ -57,6 +63,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void didUpdateWidget(covariant HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.contentFocusNode != widget.contentFocusNode) {
+      oldWidget.contentFocusNode?.removeListener(_onParentFocusChange);
+      widget.contentFocusNode?.addListener(_onParentFocusChange);
+    }
     if (!oldWidget.isTvMode && widget.isTvMode && _ctrl.rows.isNotEmpty) {
       final item = _ctrl.currentTvItem;
       if (item != null) _ctrl.setHeroItem(item);
@@ -69,13 +79,15 @@ class _HomeScreenState extends State<HomeScreen> {
           _ctrl.rowIndices[_ctrl.selectedRow],
           instant: true,
         );
-        _requestContentFocus();
+        _requestHomeFocus();
       });
     }
   }
 
   @override
   void dispose() {
+    widget.contentFocusNode?.removeListener(_onParentFocusChange);
+    _homeFocusNode.dispose();
     _ctrl.removeListener(_onUpdate);
     _ctrl.dispose();
     super.dispose();
@@ -192,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final bottomPad = (h - heroH - rowContentH).clamp(24.0, 600.0);
 
         return Focus(
-          focusNode: widget.contentFocusNode,
+          focusNode: _homeFocusNode,
           autofocus: true,
           onKeyEvent: _handleTvKey,
           child: Column(
