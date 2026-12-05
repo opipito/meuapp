@@ -30,7 +30,7 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 ---
 
 ## 4. Decisão sobre Debrid (TorBox)
-1. **Curto prazo**: suportar consulta via AIOStreams/Stremio usando URL privada nas configurações do usuário.
+1. **Curto prazo**: suportar consulta via AIOStreams usando URL privada nas configurações do usuário.
 2. **Definitivo**: consultas diretas do `backend/` às fontes + verificação de cache direto na **API oficial do TorBox**.
 
 ---
