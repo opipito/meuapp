@@ -42,7 +42,7 @@
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_carousel_row.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_content_body.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_hero_banner.dart"
-- "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/nuvio_poster_card.dart"
+- "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/poster_card.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/sidebar_nav.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/pubspec.lock"
 - "https://github.com/opipito/meuapp/blob/main/app/pubspec.yaml"

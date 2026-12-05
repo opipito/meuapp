@@ -1,9 +1,9 @@
 # Objetivo do Projeto — MeuApp
 
 ## 1. Visão Geral e Motivação
-Construir um aplicativo de streaming próprio, **extremamente leve, rápido e enxuto** (sem funções inativas ou código sobrando), com visual moderno inspirado no **Nuvio** e layout estilo **Netflix**.
+Construir um aplicativo de streaming próprio, **extremamente leve, rápido e enxuto** (sem funções inativas ou código sobrando), com visual moderno.
 
-O motivo central da criação de um app próprio é **resolver a limitação de filtragem do Nuvio**: quando o enriquecimento de dados é ativado no Nuvio, módulos como **páginas de elenco/pessoas, filmografias e recomendações** são gerados diretamente pelo app sem aplicar os filtros do addon, permitindo o vazamento de conteúdo adulto, compilações indevidas (ex.: compilações de nudez cadastradas no TMDB) e recomendações indesejadas.
+O motivo central da criação de um app próprio é **resolver a limitação de filtragem de outros apps**: quando o enriquecimento de dados é ativado, módulos como **páginas de elenco/pessoas, filmografias e recomendações** são gerados diretamente pelo app sem aplicar os filtros do addon, permitindo o vazamento de conteúdo adulto, compilações indevidas (ex.: compilações de nudez cadastradas no TMDB) e recomendações indesejadas.
 
 No **MeuApp**, o enriquecimento visual completo (pôsteres, backgrounds, sinopses, elenco com fotos, produtoras, trailers e recomendações) será mantido, porém **todas as consultas e exibições passarão pelo nosso próprio motor de filtragem rigorosa** (bloqueio de conteúdo adulto, palavras-chave, compilações/títulos indesejados, regiões, produtoras, diretores, etc.), inclusive dentro de:
 - Catálogos iniciais;
@@ -60,7 +60,7 @@ O aplicativo precisa ser leve o suficiente para rodar com fluidez em dispositivo
 ### Perfis, Progresso e Nuvem
 - **Perfis** separados (preferências, histórico e regras por perfil, se desejado).
 - **Continue Assistindo** sincronizado entre dispositivos.
-- **Configurações, favoritos, listas de canais e integrações salvas na nuvem** (com funcionamento semelhante ao Nuvio, permitindo trocar de dispositivo sem reconfigurar tudo).
+- **Configurações, favoritos, listas de canais e integrações salvas na nuvem** (permitindo trocar de dispositivo sem reconfigurar tudo).
 
 ---
 
@@ -80,5 +80,5 @@ O aplicativo precisa ser leve o suficiente para rodar com fluidez em dispositivo
 
 ## Marco de Evolução — 05/12/2026
 
-* **Fidelidade Visual ao Modelo Moderno:** Implementada a base proporcional da Tela Inicial inspirada no NuvioTV (grade calculada dinamicamente pela largura da viewport para exibir 7,5 pôsteres por fileira, expansão horizontal do card ativo, Hero dividido com arte alinhada ao topo direito e metadados padronizados em PT-BR).
+* **Fidelidade Visual ao Modelo Moderno:** Implementada a base proporcional da Tela Inicial inspirada no outro app (grade calculada dinamicamente pela largura da viewport para exibir 7,5 pôsteres por fileira, expansão horizontal do card ativo, Hero dividido com arte alinhada ao topo direito e metadados padronizados em PT-BR).
 * **Arquitetura Modular e Versionada:** Projeto estruturado no GitHub (`opipito/meuapp`) com separação clara entre controladores, widgets reutilizáveis e telas, garantindo leveza na execução (Windows, TV Box e Android) e agilidade nas próximas etapas.

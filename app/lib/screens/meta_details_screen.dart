@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/nuvio_poster_card.dart';
+import '../widgets/poster_card.dart';
 import 'person_screen.dart';
 
 class MetaDetailsScreen extends StatefulWidget {
@@ -253,7 +253,7 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
                       final url = (rec['url'] ?? '').toString();
                       final recId = url.split('/').last;
                       return Center(
-                        child: NuvioPosterCard(
+                        child: PosterCard(
                           imageUrl: rec['poster'] as String?,
                           onTap: () {
                             if (recId.isNotEmpty) {

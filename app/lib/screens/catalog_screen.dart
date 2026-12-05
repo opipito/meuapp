@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/nuvio_poster_card.dart';
+import '../widgets/poster_card.dart';
 import 'meta_details_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -288,7 +288,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             spacing: 12.0,
             runSpacing: 16.0,
             children: _items.map((item) {
-              return NuvioPosterCard(
+              return PosterCard(
                 imageUrl: item.poster,
                 onTap: () {
                   Navigator.of(context).push(

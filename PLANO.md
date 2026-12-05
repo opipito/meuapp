@@ -42,9 +42,9 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
   - Rotas de catálogo, busca, descobrir (`/api/discover`, `/api/discover/filters`), detalhes/pessoas (`/api/meta/:type/:id`, `/api/meta/person/:id`).
   - Pluto TV unificada (sessão `boot.pluto.tv`, proxy `.m3u8`, EPG em tempo real com cache de 15 min, VOD e canais M3U).
 - **`app/` (Flutter — `flutter test` aprovado)**:
-  - Design system NuvioTV (`AppColors`, `AppSizes`, `AppSpacing`, `AppTypography`) com tema de foco interno limpo (sem caixas retangulares padrão).
+  - Design system app moderno (`AppColors`, `AppSizes`, `AppSpacing`, `AppTypography`) com tema de foco interno limpo (sem caixas retangulares padrão).
   - Navegação principal com `SidebarNav` (Desktop/TV) e `NavigationBar` (Mobile): `Pesquisar`, `Início` (padrão), `Catálogo`, `Ao Vivo` e `Favoritos`, além de `Perfis` e `Configurações`.
-  - `HomeScreen`, `MetaDetailsScreen`, `PersonScreen` e `CatalogScreen` conectados ao `backend/` com `NuvioPosterCard` (`126x189`, foco `1.02`, `cacheWidth`).
+  - `HomeScreen`, `MetaDetailsScreen`, `PersonScreen` e `CatalogScreen` conectados ao `backend/` com `PosterCard` (`126x189`, foco `1.02`, `cacheWidth`).
   - Navegação TV (D-Pad / Teclado): foco interno respeitando `BorderRadius` em pills/botões/cards, travessia horizontal contínua (`←`/`→`) na linha de filtros+ordenação do `CatalogScreen` e hierarquia global de `ESC`/`Voltar` (volta tela interna -> volta para `Início` -> diálogo de confirmação de saída no `Início`).
 
 ---
@@ -78,7 +78,7 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 - `app/lib/theme/app_theme.dart`: paleta, tamanhos, espaçamentos, tipografia e tema de foco interno limpo.
 - `app/lib/services/api_service.dart`: cliente HTTP para o `backend/` e modelos (`MediaItem`, etc.).
 - `app/lib/widgets/sidebar_nav.dart`: barra lateral retrátil com foco D-Pad e acesso a Perfis.
-- `app/lib/widgets/nuvio_poster_card.dart`: card de pôster `126x189` com foco animado e borda interna.
+- `app/lib/widgets/poster_card.dart`: card de pôster `126x189` com foco animado e borda interna.
 - `app/lib/screens/home_screen.dart`: aba Início com Hero e fileiras de catálogos filtrados.
 - `app/lib/screens/catalog_screen.dart`: aba Catálogo (Descobrir) com filtros em linha única, travessia horizontal contínua e rolagem infinita.
 - `app/lib/screens/search_discover_screen.dart`: aba Pesquisar (casca base a conectar com catálogo + YouTube).
@@ -112,7 +112,7 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
      * `app/lib/widgets/home_hero_banner.dart` (Split Hero fixo no topo, arte encostada no topo direito sem emendas subpixel, gênero principal único, duração formatada em `Xh Ym` e separador `•` entre classificação BR e selo IMDb).
      * `app/lib/widgets/home_carousel_row.dart` e `app/lib/widgets/home_content_body.dart` (fileiras horizontais e lista vertical).
      * `app/lib/screens/home_screen.dart` (cálculo responsivo proporcional para **7,5 cards** visíveis fechados e **1 expandido + 5 fechados**, além de foco D-Pad isolado via `_homeFocusNode`).
-   * Ajustado `app/lib/widgets/nuvio_poster_card.dart` para cancelar timers no `deactivate()`/`didUpdateWidget()` e impedir que cards não focados permaneçam expandidos.
+   * Ajustado `app/lib/widgets/poster_card.dart` para cancelar timers no `deactivate()`/`didUpdateWidget()` e impedir que cards não focados permaneçam expandidos.
 
 ### Próximos Passos / Ajustes Pendentes
 1. **Ajustes finos restantes na `HomeScreen`:** Revisar os detalhes visuais/comportamentais que ficaram pendentes na comparação final com a TV antes de encerrar a tela inicial.

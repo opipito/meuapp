@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import 'nuvio_poster_card.dart';
+import 'poster_card.dart';
 
 class HomeCarouselRow extends StatelessWidget {
   final String title;
@@ -78,7 +78,7 @@ class HomeCarouselRow extends StatelessWidget {
                   : (metaCache[item.id]?['logo']?.toString() ?? item.logo);
 
               return Center(
-                child: NuvioPosterCard(
+                child: PosterCard(
                   key: ValueKey('${title}_${item.id}_$index'),
                   imageUrl: item.poster,
                   backdropUrl: item.background,

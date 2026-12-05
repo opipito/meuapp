@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-class NuvioPosterCard extends StatefulWidget {
+class PosterCard extends StatefulWidget {
   final String? imageUrl;
   final String? backdropUrl;
   final String? logoUrl;
@@ -17,7 +17,7 @@ class NuvioPosterCard extends StatefulWidget {
   final VoidCallback? onFocus;
   final ValueChanged<bool>? onExpandChanged;
 
-  const NuvioPosterCard({
+  const PosterCard({
     super.key,
     required this.imageUrl,
     this.backdropUrl,
@@ -35,10 +35,10 @@ class NuvioPosterCard extends StatefulWidget {
   });
 
   @override
-  State<NuvioPosterCard> createState() => _NuvioPosterCardState();
+  State<PosterCard> createState() => _PosterCardState();
 }
 
-class _NuvioPosterCardState extends State<NuvioPosterCard> {
+class _PosterCardState extends State<PosterCard> {
   bool _focused = false;
   bool _hovered = false;
   bool _expanded = false;
@@ -55,7 +55,7 @@ class _NuvioPosterCardState extends State<NuvioPosterCard> {
   }
 
   @override
-  void didUpdateWidget(covariant NuvioPosterCard oldWidget) {
+  void didUpdateWidget(covariant PosterCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.allowMouseHover) {
       _hovered = false;

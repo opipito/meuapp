@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/nuvio_poster_card.dart';
+import '../widgets/poster_card.dart';
 import 'meta_details_screen.dart';
 
 class PersonScreen extends StatefulWidget {
@@ -230,7 +230,7 @@ class _PersonScreenState extends State<PersonScreen> {
                   final type = (item['type'] ?? 'movie').toString();
                   final poster = item['poster'] as String?;
 
-                  return NuvioPosterCard(
+                  return PosterCard(
                     imageUrl: poster,
                     onTap: () {
                       if (rawId.isNotEmpty) {

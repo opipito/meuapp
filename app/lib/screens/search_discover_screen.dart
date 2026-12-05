@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/nuvio_poster_card.dart';
+import '../widgets/poster_card.dart';
 import 'meta_details_screen.dart';
 import 'person_screen.dart';
 
@@ -381,7 +381,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
                           ? AppSpacing.itemGap
                           : 0,
                     ),
-                    child: NuvioPosterCard(
+                    child: PosterCard(
                       imageUrl: item.poster,
                       onTap: () {
                         Navigator.of(context).push(
@@ -519,7 +519,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
               children: _catalogResults.map((item) {
                 final kind = (item['kind'] ?? 'media').toString();
                 if (kind == 'media') {
-                  return NuvioPosterCard(
+                  return PosterCard(
                     imageUrl: item['poster'] as String?,
                     onTap: () {
                       Navigator.of(context).push(
