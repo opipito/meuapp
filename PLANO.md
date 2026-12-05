@@ -1,0 +1,98 @@
+# Plano Técnico e Ponto de Retomada — MeuApp
+
+Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons existentes e o ponto exato de onde continuar quando o usuário retornar.
+
+---
+
+## 1. Arquitetura Definida
+- **Aplicativo (`app/`)**: **Flutter** (código único gerando executável `.exe` para Windows e `.apk` para Android Mobile e Android TV / Google TV).
+  - **Players de vídeo**:
+    - **Windows**: `mpv` (`libmpv`) — extrema leveza e aceleração por hardware (i5-7200U + GeForce 920MX).
+    - **Android / Android TV**: **ExoPlayer (AndroidX Media3)** com extensão de codecs (ou `libmpv`), testando leveza no Samsung A03s e TV Boxes.
+  - **Desenvolvimento leve no PC**: testar o app diretamente como aplicativo **Windows** (evitando abrir emuladores pesados do Android nos 8 GB de RAM); gerar `.apk` apenas para testar nos celulares e TV Boxes.
+- **Servidor unificado (`backend/`)**: **Node.js na Vercel**, unindo em um único projeto a lógica dos 3 addons existentes (Catálogos/Filtros + Enriquecimento Filtrado + Pluto TV Ao Vivo/VOD/EPG + canais M3U).
+- **Memória na nuvem**: banco gratuito e leve (ex.: **Supabase**) para perfis, "Continue Assistindo", canais favoritos (incluindo lives 24h do YouTube), bloqueios personalizados e chaves/configurações privadas do usuário.
+
+---
+
+## 2. Regras Críticas de Filtragem (Definidas e Implementadas)
+- **Foco exclusivo em pornografia, erotismo e compilações de nudez**: NÃO bloquear filmes +18 por violência, guerra ou terror (sem trava por classificação indicativa `NC-17`/`X` e sem palavras como `canibal`/`cannibal`). Manter `'torture porn'` e qualquer variação de `porn` bloqueadas.
+- **Falha segura + Cache leve**: `isItemClean()` retorna `false` em caso de erro de rede (nunca deixa passar conteúdo não verificado) e usa cache em memória (máx. 1.500 itens / 6h) para velocidade e baixo consumo de RAM.
+- **Proteção de links no código**: URLs do TMDB divididas por concatenação (`'https://api.' + 'themoviedb.org/3'`) para evitar alteração automática por extensões/navegador.
+
+---
+
+## 3. Análise dos 3 Addons Existentes
+- **Addon 1 — TV ao Vivo (`meuaddon.tv`)**: 5 catálogos M3U + proxy `.m3u8` Pluto TV BR (`/pluto/...` com `boot.pluto.tv`). *Melhorias*: adicionar EPG, canais italianos e resolver lives 24h do YouTube diretamente no app (IP residencial, sem bloqueio de datacenter da Vercel).
+- **Addon 2 — Pluto TV VOD (`meuaddon.vod`)**: busca VOD da Pluto TV BR via `imdbId` e inspeciona `master.m3u8` (resolução, áudio, legendas). *Melhorias*: unificar sessão `boot.pluto.tv` com o Addon 1.
+- **Addon 3 — Catálogos e Filtros (`meucatalogo.tmdb`)**: **[CONCLUÍDO E INTEGRADO NO `backend/`]**.
+
+---
+
+## 4. Decisão sobre Debrid (TorBox)
+1. **Curto prazo**: suportar consulta via AIOStreams/Stremio usando URL privada nas configurações do usuário.
+2. **Definitivo**: consultas diretas do `backend/` às fontes + verificação de cache direto na **API oficial do TorBox**.
+
+---
+
+## 5. Estado Atual & O Que Já Foi Feito
+- **Ambiente**: Samsung Expert X23 (i5-7200U, 8 GB RAM, GeForce 920MX, Windows 10) com Git, Node.js v26 e Flutter v3.50.
+- **`backend/` (testado em `http://localhost:3000`)**:
+  - Motor de filtragem rigorosa (`isItemClean` com falha segura e cache em RAM) + integração TMDB (v3/v4).
+  - Rotas de catálogo, busca, descobrir (`/api/discover`, `/api/discover/filters`), detalhes/pessoas (`/api/meta/:type/:id`, `/api/meta/person/:id`).
+  - Pluto TV unificada (sessão `boot.pluto.tv`, proxy `.m3u8`, EPG em tempo real com cache de 15 min, VOD e canais M3U).
+- **`app/` (Flutter — `flutter test` aprovado)**:
+  - Design system NuvioTV (`AppColors`, `AppSizes`, `AppSpacing`, `AppTypography`) com tema de foco interno limpo (sem caixas retangulares padrão).
+  - Navegação principal com `SidebarNav` (Desktop/TV) e `NavigationBar` (Mobile): `Pesquisar`, `Início` (padrão), `Catálogo`, `Ao Vivo` e `Favoritos`, além de `Perfis` e `Configurações`.
+  - `HomeScreen`, `MetaDetailsScreen`, `PersonScreen` e `CatalogScreen` conectados ao `backend/` com `NuvioPosterCard` (`126x189`, foco `1.02`, `cacheWidth`).
+  - Navegação TV (D-Pad / Teclado): foco interno respeitando `BorderRadius` em pills/botões/cards, travessia horizontal contínua (`←`/`→`) na linha de filtros+ordenação do `CatalogScreen` e hierarquia global de `ESC`/`Voltar` (volta tela interna -> volta para `Início` -> diálogo de confirmação de saída no `Início`).
+
+---
+
+## 6. Próximos Passos (O Que Ainda Vamos Fazer)
+1. **Conectar a aba `Pesquisar`** (`search_discover_screen.dart`): busca no catálogo filtrado (fileira superior) + resultados do YouTube (fileira inferior).
+2. **Players de vídeo e Fontes (Etapa 6)**: `mpv` (`libmpv`) no Windows e `ExoPlayer/Media3` no Android/TV (Pluto TV VOD, TorBox, Plex, trailers).
+3. **Aba `Ao Vivo` + Nuvem/Perfis (Etapa 7)**: grade de canais + EPG + lives 24h YouTube + mini player no canto + sincronização na nuvem (Supabase).
+
+---
+
+## 7. Mapa Completo do Projeto
+### `backend/`
+- `backend/index.js`: servidor Express principal (`/health`, `/pluto`, `/api/...`).
+- `backend/package.json`: configuração CommonJS e dependências (`express`, `cors`, `dotenv`).
+- `backend/.env`: variáveis de ambiente (`PORT`, `TMDB_API_KEY`).
+- `backend/src/config/filters.js`: listas de bloqueio (pornografia/erotismo, produtoras, países e gêneros).
+- `backend/src/services/tmdb.js`: cliente TMDB v3/v4, cache em RAM e `isItemClean` com falha segura.
+- `backend/src/services/pluto.js`: sessão única `boot.pluto.tv`, proxy `.m3u8`, EPG e busca VOD.
+- `backend/src/data/channels.js`: catálogos M3U, canais abertos BR e Pluto TV.
+- `backend/src/utils/ptBr.js`: utilitários de localização/normalização em pt-BR.
+- `backend/src/routes/catalog.js`: rotas de gêneros e catálogos filtrados.
+- `backend/src/routes/discover.js`: rotas `/api/discover` e `/api/discover/filters`.
+- `backend/src/routes/search.js`: rota de busca `/api/search`.
+- `backend/src/routes/meta.js`: rotas de detalhes (`/api/meta/:type/:id`) e pessoas (`/api/meta/person/:id`).
+- `backend/src/routes/tv.js`: rotas de TV ao vivo (`/api/tv/catalogs`, `/api/tv/channels`, `/api/tv/epg`).
+- `backend/src/routes/streams.js`: rota de streams (`/api/streams/:type/:id`).
+
+### `app/lib/`
+- `app/lib/main.dart`: entrada do app (`MeuApp`), `AppShell` responsivo e hierarquia global de `ESC`/`Voltar`.
+- `app/lib/theme/app_theme.dart`: paleta, tamanhos, espaçamentos, tipografia e tema de foco interno limpo.
+- `app/lib/services/api_service.dart`: cliente HTTP para o `backend/` e modelos (`MediaItem`, etc.).
+- `app/lib/widgets/sidebar_nav.dart`: barra lateral retrátil com foco D-Pad e acesso a Perfis.
+- `app/lib/widgets/nuvio_poster_card.dart`: card de pôster `126x189` com foco animado e borda interna.
+- `app/lib/screens/home_screen.dart`: aba Início com Hero e fileiras de catálogos filtrados.
+- `app/lib/screens/catalog_screen.dart`: aba Catálogo (Descobrir) com filtros em linha única, travessia horizontal contínua e rolagem infinita.
+- `app/lib/screens/search_discover_screen.dart`: aba Pesquisar (casca base a conectar com catálogo + YouTube).
+- `app/lib/screens/live_tv_screen.dart`: aba Ao Vivo (casca base para grade de canais, EPG e mini player).
+- `app/lib/screens/library_screen.dart`: aba Favoritos (casca base da biblioteca do usuário).
+- `app/lib/screens/meta_details_screen.dart`: tela interna de detalhes do filme/série, episódios, elenco e semelhantes.
+- `app/lib/screens/person_screen.dart`: tela interna de pessoa/produtora com grade única de créditos.
+- `app/lib/screens/profiles_screen.dart`: tela interna de seleção e gerenciamento de perfis.
+- `app/lib/screens/settings_screen.dart`: tela interna de configurações do aplicativo.
+
+---
+
+## 8. Ponto Exato de Retomada
+- **Data/Hora**: 03/12/2026 - 14:55
+- **Últimos arquivos editados**: `app/lib/theme/app_theme.dart`, `app/lib/screens/catalog_screen.dart`, `app/lib/main.dart`, `OBJETIVO.md`, `PLANO.md`.
+- **Estado dos testes**: `flutter test` aprovado (`+1: All tests passed!`).
+- **Próxima ação imediata**: conectar a aba `Pesquisar` (`app/lib/screens/search_discover_screen.dart`) ao `/api/search` (fileira superior) e YouTube (fileira inferior), mantendo foco D-Pad interno.

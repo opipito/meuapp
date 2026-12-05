@@ -1,0 +1,260 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+
+class NuvioPosterCard extends StatefulWidget {
+  final String? imageUrl;
+  final String? backdropUrl;
+  final String? logoUrl;
+  final String? title;
+  final double width;
+  final double height;
+  final double expandedWidth;
+  final bool expandAfterDelay;
+  final bool isSelectedSlot;
+  final bool allowMouseHover;
+  final VoidCallback onTap;
+  final VoidCallback? onFocus;
+  final ValueChanged<bool>? onExpandChanged;
+
+  const NuvioPosterCard({
+    super.key,
+    required this.imageUrl,
+    this.backdropUrl,
+    this.logoUrl,
+    this.title,
+    this.width = AppSizes.posterWidth,
+    this.height = AppSizes.posterHeight,
+    this.expandedWidth = AppSizes.posterExpandedWidth,
+    this.expandAfterDelay = false,
+    this.isSelectedSlot = false,
+    this.allowMouseHover = true,
+    required this.onTap,
+    this.onFocus,
+    this.onExpandChanged,
+  });
+
+  @override
+  State<NuvioPosterCard> createState() => _NuvioPosterCardState();
+}
+
+class _NuvioPosterCardState extends State<NuvioPosterCard> {
+  bool _focused = false;
+  bool _hovered = false;
+  bool _expanded = false;
+  Timer? _expandTimer;
+
+  bool get _isActive =>
+      widget.isSelectedSlot ||
+      (widget.allowMouseHover && (_hovered || _focused));
+
+  @override
+  void initState() {
+    super.initState();
+    _syncExpandTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant NuvioPosterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.allowMouseHover) {
+      _hovered = false;
+      _focused = false;
+    }
+    if (oldWidget.isSelectedSlot != widget.isSelectedSlot ||
+        oldWidget.imageUrl != widget.imageUrl ||
+        oldWidget.allowMouseHover != widget.allowMouseHover ||
+        oldWidget.expandAfterDelay != widget.expandAfterDelay) {
+      if (!_isActive && _expanded) {
+        _setExpanded(false);
+      }
+      _syncExpandTimer();
+    }
+  }
+
+  @override
+  void deactivate() {
+    _expandTimer?.cancel();
+    _expanded = false;
+    super.deactivate();
+  }
+
+  @override
+  void dispose() {
+    _expandTimer?.cancel();
+    super.dispose();
+  }
+
+  void _setExpanded(bool value) {
+    if (_expanded == value) return;
+    if (mounted) {
+      setState(() => _expanded = value);
+    } else {
+      _expanded = value;
+    }
+    widget.onExpandChanged?.call(value);
+  }
+
+  void _syncExpandTimer() {
+    _expandTimer?.cancel();
+    if (!widget.expandAfterDelay || !_isActive) {
+      if (_expanded) {
+        _setExpanded(false);
+      }
+      return;
+    }
+
+    _expandTimer = Timer(const Duration(seconds: 3), () {
+      if (!mounted || !_isActive) return;
+      if (widget.backdropUrl != null && widget.backdropUrl!.isNotEmpty) {
+        _setExpanded(true);
+      }
+    });
+  }
+
+  void _handleFocus(bool value) {
+    if (!widget.allowMouseHover) return;
+    if (_focused == value) return;
+    setState(() => _focused = value);
+    if (value) {
+      widget.onFocus?.call();
+    }
+    _syncExpandTimer();
+  }
+
+  void _handleHover(bool value) {
+    if (!widget.allowMouseHover) return;
+    if (_hovered == value) return;
+    setState(() => _hovered = value);
+    if (value) {
+      widget.onFocus?.call();
+    }
+    _syncExpandTimer();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showExpanded = widget.expandAfterDelay && _expanded && _isActive;
+    final cardWidth = showExpanded ? widget.expandedWidth : widget.width;
+    final activeImage = (showExpanded &&
+            widget.backdropUrl != null &&
+            widget.backdropUrl!.isNotEmpty)
+        ? widget.backdropUrl
+        : widget.imageUrl;
+
+    final radius = BorderRadius.circular(AppSizes.posterRadius);
+
+    return AnimatedScale(
+      scale: (!showExpanded && _isActive) ? AppSizes.focusScale : 1.0,
+      duration: const Duration(milliseconds: 140),
+      child: InkWell(
+        canRequestFocus: widget.allowMouseHover,
+        onTap: widget.onTap,
+        onFocusChange: _handleFocus,
+        onHover: _handleHover,
+        borderRadius: radius,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          width: cardWidth,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: AppColors.backgroundCard,
+            borderRadius: radius,
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: _isActive ? AppColors.accentBlue : AppColors.border,
+              width: _isActive ? AppSizes.focusBorderWidth : 1.0,
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (activeImage != null && activeImage.isNotEmpty)
+                  Image.network(
+                    activeImage,
+                    fit: BoxFit.cover,
+                    cacheWidth: showExpanded ? 640 : 300,
+                    errorBuilder: (ctx, err, stack) => const Center(
+                      child: Icon(
+                        Icons.movie_outlined,
+                        color: AppColors.textDisabled,
+                        size: 32,
+                      ),
+                    ),
+                  )
+                else
+                  const Center(
+                    child: Icon(
+                      Icons.movie_outlined,
+                      color: AppColors.textDisabled,
+                      size: 32,
+                    ),
+                  ),
+                if (showExpanded)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 28, 12, 10),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.90),
+                          ],
+                        ),
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: (widget.logoUrl != null &&
+                                widget.logoUrl!.isNotEmpty)
+                            ? ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxHeight: 44,
+                                  maxWidth: widget.expandedWidth * 0.62,
+                                ),
+                                child: Image.network(
+                                  widget.logoUrl!,
+                                  fit: BoxFit.contain,
+                                  alignment: Alignment.bottomLeft,
+                                  errorBuilder: (ctx, err, stack) =>
+                                      _buildFallbackTitle(),
+                                ),
+                              )
+                            : _buildFallbackTitle(),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFallbackTitle() {
+    if (widget.title == null || widget.title!.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Text(
+      widget.title!,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontFamily: AppTypography.fontFamily,
+        color: Colors.white,
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
+}

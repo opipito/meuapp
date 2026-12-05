@@ -1,0 +1,12 @@
+# Segredos e variáveis locais (NUNCA subir para o GitHub)
+.env
+backend/.env
+*.env
+
+# Arquivos pesados de compilação e dependências
+node_modules/
+backend/node_modules/
+app/build/
+app/.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies

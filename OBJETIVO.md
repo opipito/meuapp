@@ -1,0 +1,76 @@
+# Objetivo do Projeto — MeuApp
+
+## 1. Visão Geral e Motivação
+Construir um aplicativo de streaming próprio, **extremamente leve, rápido e enxuto** (sem funções inativas ou código sobrando), com visual moderno inspirado no **Nuvio** e layout estilo **Netflix**.
+
+O motivo central da criação de um app próprio é **resolver a limitação de filtragem do Nuvio**: quando o enriquecimento de dados é ativado no Nuvio, módulos como **páginas de elenco/pessoas, filmografias e recomendações** são gerados diretamente pelo app sem aplicar os filtros do addon, permitindo o vazamento de conteúdo adulto, compilações indevidas (ex.: compilações de nudez cadastradas no TMDB) e recomendações indesejadas.
+
+No **MeuApp**, o enriquecimento visual completo (pôsteres, backgrounds, sinopses, elenco com fotos, produtoras, trailers e recomendações) será mantido, porém **todas as consultas e exibições passarão pelo nosso próprio motor de filtragem rigorosa** (bloqueio de conteúdo adulto, palavras-chave, compilações/títulos indesejados, regiões, produtoras, diretores, etc.), inclusive dentro de:
+- Catálogos iniciais;
+- Resultados de busca e Descobrir;
+- Páginas de detalhes (meta) e recomendações/relacionados;
+- Páginas de pessoas (atores, diretores e elenco).
+
+---
+
+## 2. Dispositivos-Alvo e Requisitos de Hardware
+O aplicativo precisa ser leve o suficiente para rodar com fluidez em dispositivos modestos e se adaptar a três formatos de interação:
+
+1. **TV Box (controle remoto / D-Pad / interface TV)**:
+   - Elsys ETRI02 (Android TV)
+   - Xiaomi TV Box S 3ª geração (Google TV 14)
+2. **Celulares Android (tela touch / foco em baixo consumo de memória)**:
+   - Samsung Galaxy A03s (dispositivo de entrada — referência de leveza)
+   - Motorola Moto G35
+   - Samsung Galaxy M35
+3. **Notebooks Windows (teclado e mouse)**:
+   - Samsung Expert X23 (Intel Core i5-7200U, 8 GB RAM, GeForce 920MX, Windows 10) — *máquina principal de desenvolvimento*
+   - Samsung Book 2 (Windows 11)
+
+---
+
+## 3. Reprodução de Vídeo (Players)
+- **Android / Android TV**: **ExoPlayer (AndroidX Media3)** com extensão de codecs (ex.: FFmpeg / Media3 extensions) para reproduzir qualquer formato mantendo leveza superior ao VLC/Kodi. *(Alternativa a avaliar na arquitetura: `libmpv`.)*
+- **Windows**: **mpv (`libmpv`)**, player extremamente leve e potente com suporte a aceleração por hardware e ampla compatibilidade de formatos e streams.
+
+---
+
+## 4. Funcionalidades e Estrutura da Interface
+
+### Barra Lateral (Sidebar) e Abas Principais
+- **Pesquisar**: busca direta dividida em duas fileiras (filmes/séries do catálogo filtrados em cima + resultados do YouTube embaixo).
+- **Início** *(aba padrão)*: fileiras estilo Netflix, catálogos filtrados e **Continue Assistindo**.
+- **Catálogo** *(aba dedicada ao Descobrir)*: filtros em linha única (Filmes/Séries, Gênero, Década, País à esquerda e Ordenação decrescente à direita: Lançamento, Avaliação, Popularidade), com rolagem infinita e grade de pôsteres filtrados.
+- **Ao Vivo (TV)**:
+  - Grade/lista de canais com **EPG** (guia de programação);
+  - **Mini reprodutor ao vivo no canto** para pré-visualizar o canal em execução enquanto o usuário navega pela lista/EPG;
+  - Canais via listas **M3U** (Pluto TV, canais abertos brasileiros, canais italianos a adicionar);
+  - **Canais ao vivo 24h do YouTube**, escolhidos/curados pelo próprio usuário, integrados na mesma aba de TV.
+- **Favoritos** *(Biblioteca)*: itens salvos e progresso do usuário.
+- **Perfis e Configurações**: seleção/gerenciamento de perfis e configurações do app na barra lateral (e cabeçalho no mobile).
+
+### Regras de Navegação TV (D-Pad / Controle Remoto / Teclado)
+- **Indicador de foco interno e visível**: todo botão, chip, filtro e card exibe borda/destaque interno respeitando seu `BorderRadius`, sem caixas retangulares padrão estourando o layout.
+- **Travessia horizontal contínua**: elementos na mesma linha visual (como filtros e ordenação no Catálogo) permitem navegação direta com `←` / `→`.
+- **Hierarquia do botão `ESC` / `Voltar`**:
+  1. Em telas internas (Detalhes, Pessoa, Perfis, Configurações): volta para a tela anterior.
+  2. Em outras abas principais (Pesquisar, Catálogo, Ao Vivo, Favoritos): volta para a aba **Início** padrão.
+  3. Na aba **Início** padrão: abre diálogo de confirmação de saída do aplicativo.
+
+### Perfis, Progresso e Nuvem
+- **Perfis** separados (preferências, histórico e regras por perfil, se desejado).
+- **Continue Assistindo** sincronizado entre dispositivos.
+- **Configurações, favoritos, listas de canais e integrações salvas na nuvem** (com funcionamento semelhante ao Nuvio, permitindo trocar de dispositivo sem reconfigurar tudo).
+
+---
+
+## 5. Integrações Planejadas
+- **TMDB** (com API key própria + camada rígida de filtragem em catálogos, metas, créditos/pessoas e recomendações).
+- **Addons já desenvolvidos em Node.js (GitHub + Vercel)** — aproveitar ou absorver na arquitetura:
+  1. Addon de catálogo com filtros (conteúdo adulto, palavras, regiões, diretores, etc.);
+  2. Addon com integração VOD da Pluto TV (link direto de reprodução na página do conteúdo);
+  3. Addon de canais com listas M3U (Pluto TV, canais abertos BR e canais italianos).
+- **Serviço de Debrid**: **TorBox** (com suporte a consulta via **AIOStreams** e/ou integração direta com a API do TorBox e fontes como Torrentio).
+- **Pluto TV** (VOD + TV ao vivo).
+- **Plex** (mídia/servidor pessoal).
+- **YouTube** (trailers, fileira inferior na busca e lives 24h na aba TV).

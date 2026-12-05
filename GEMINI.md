@@ -1,0 +1,42 @@
+## Regras Permanentes do Projeto (`MeuApp`) — Modo TV, Foco D-Pad e Documentação
+
+Antes e depois de **qualquer tarefa** neste projeto, siga obrigatoriamente estas regras:
+
+---
+
+### 1. Prioridade Máxima: Navegação TV (D-Pad / Controle Remoto / Teclado)
+Todo componente, tela, botão, filtro e card deve ser projetado e testado pensando primeiro no **Modo TV (controle remoto / setas / Enter / ESC)**:
+
+1. **Indicador de Foco Sempre Visível**:
+   - **Nunca** deixe um elemento focável sem feedback visual claro. O usuário precisa saber exatamente onde o cursor/seleção está a qualquer momento em todas as telas.
+2. **Visual Limpo do Foco (Contorno Interno / Sem Caixas Feias)**:
+   - O destaque de seleção/foco deve respeitar exatamente o formato e o arredondamento (`BorderRadius`) do próprio botão, chip ou card (preenchimento/borda interna ajustada ao componente).
+   - **Proibido** usar o foco padrão feio do Flutter que cria caixas retangulares gigantes, ultrapassa as bordas do botão ou estoura o layout.
+3. **Navegação Horizontal Contínua na Mesma Linha (`FocusTraversalGroup`)**:
+   - Elementos que estão na mesma linha visual (ex.: chips de filtro à esquerda e botão/dropdown de ordenação isolado no canto direito da aba Catálogo) **DEVEM** permitir navegar diretamente de um para o outro usando apenas as setas esquerda/direita (`←` / `→`).
+   - Elimine barreiras invisíveis de foco que obrigam o usuário a descer para o conteúdo e subir de volta para alcançar um botão na mesma linha.
+4. **Hierarquia Padrão do Botão Voltar / `ESC` (Controle Remoto)**:
+   - **Dentro de uma tela interna** (ex.: Detalhes de filme/série, Pessoa/Produtora, Player, Configurações): pressionar `ESC` / `Voltar` retorna para a tela anterior.
+   - **Em qualquer aba principal** (ex.: Pesquisar, Catálogo, TV ao Vivo, Biblioteca, Perfis): pressionar `ESC` / `Voltar` retorna automaticamente para a **aba Início padrão**.
+   - **Na aba Início padrão**: pressionar `ESC` / `Voltar` exibe um diálogo limpo e navegável por D-Pad perguntando se o usuário realmente deseja **sair e fechar o aplicativo**.
+
+---
+
+### 2. Regra Obrigatória de Documentação e Sincronização (Pós-Tarefa)
+Ao concluir **qualquer tarefa, correção ou nova tela**, atualize automaticamente antes de encerrar:
+
+1. **`OBJETIVO.md` (Especificação do Produto)**:
+   - Reflita fielmente a estrutura atual das abas (ex.: Pesquisar e Catálogo separados) e todas as regras de interface e TV. Nunca mantenha especificações antigas.
+2. **`PLANO.md` (Memória Técnica, Mapa do Projeto e Handoff para o Gemini)**:
+   - Mantenha sempre atualizado para colarmos no Gemini sem perda de contexto, contendo obrigatoriamente:
+     - **A. Estado Atual & O Que Já Foi Feito**: tudo que já está implementado e validado no `backend/` e no `app/`.
+     - **B. Próximos Passos (O Que Ainda Vamos Fazer)**: fila ordenada das tarefas pendentes.
+     - **C. Mapa Completo do Projeto**: árvore atualizada de pastas e arquivos (`backend/` e `app/lib/...`) com descrição curta (1 linha) do papel de cada arquivo, tela, rota e widget.
+     - **D. Ponto Exato de Retomada**: data/hora, último arquivo editado, estado dos testes (`flutter test`) e próxima ação imediata.
+
+---
+
+### 3. Diretrizes Permanentes de Arquitetura
+- **Extrema leveza**: piso Samsung A03s (mobile), i5-7200U / 8 GB RAM (Windows) e Android TV / Google TV.
+- **Sem peso extra**: sem `BackdropFilter`/blurs pesados, sem dependências desnecessárias e sem código morto.
+- **Filtragem rigorosa obrigatória**: 100% dos catálogos, buscas, recomendações e páginas de elenco/pessoas passam pelo motor de bloqueio.
