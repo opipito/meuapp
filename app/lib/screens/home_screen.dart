@@ -192,6 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final bottomPad = (h - heroH - rowContentH).clamp(24.0, 600.0);
 
         return Focus(
+          focusNode: widget.contentFocusNode,
           autofocus: true,
           onKeyEvent: _handleTvKey,
           child: Column(
