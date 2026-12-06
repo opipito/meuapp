@@ -78,6 +78,8 @@ class SearchBarSection extends StatelessWidget {
                   ),
                 ),
               ),
+                            const SizedBox(width: 12),
+              Container(
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
@@ -101,12 +103,39 @@ class SearchBarSection extends StatelessWidget {
                     ),
                   ),
                 ),
-        if (controller.showSuggestions && controller.suggestions.isNotEmpty)
+                              ),
+            ],
+          ),
+        ),
+                if (controller.showSuggestions && controller.suggestions.isNotEmpty)
           Container(
-            // Contêiner de sugestões com bordas arredondadas e estilo visual padrão
+            margin: const EdgeInsets.only(top: 6),
+            decoration: BoxDecoration(
+              color: AppColors.backgroundElevated,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
             child: Column(
               children: List.generate(controller.suggestions.length, (i) {
-                // Renderização de cada item da lista de sugestões com suporte a toque/seleção
+                final text = controller.suggestions[i]['text'].toString();
+                final active = i == controller.highlightedSuggestion;
+                return InkWell(
+                  onTap: () {
+                    controller.textController.text = text;
+                    controller.executeSearch(text);
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                    color: active ? AppColors.focusBackground : Colors.transparent,
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.synopsis,
+                    ),
+                  ),
+                );
               }),
             ),
           ),
@@ -114,3 +143,4 @@ class SearchBarSection extends StatelessWidget {
     );
   }
 }
+
