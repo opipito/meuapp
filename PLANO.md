@@ -118,3 +118,19 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 1. **Ajustes finos restantes na `HomeScreen`:** Revisar os detalhes visuais/comportamentais que ficaram pendentes na comparação final com a TV antes de encerrar a tela inicial.
 2. **Aba Pesquisar (`search_discover_screen.dart`):** Conectar busca unificada `/api/search` + resultados do YouTube.
 3. **Players (`libmpv` / ExoPlayer) e Aba Ao Vivo (`live_tv_screen.dart`):** Integrar reprodução de streams (Pluto TV VOD, TorBox, Plex) e grade de TV ao vivo com EPG.
+
+## 8. Ponto Exato de Retomada
+
+- **Data/Hora**: 06/12/2026 - 15:02
+- **Últimos arquivos criados/editados**:
+  - `app/lib/services/api_service.dart` (adicionados `fetchSearchSuggestions`, `searchCatalogUnified` e `searchYoutube`)
+  - `app/lib/controllers/search_controller.dart` (criado controller com debounce de sugestões, filtros e busca paralela)
+  - `app/lib/widgets/search_cards.dart` (criados `SearchCircleEntityCard` e `SearchYoutubeVideoCard` com foco D-Pad)
+  - `app/lib/widgets/search_bar_section.dart` (criada barra de pesquisa com `FocusTraversalGroup`, `PopupMenuButton` e sugestões)
+  - `app/lib/screens/search_discover_screen.dart` (refatorada para 207 linhas usando `PosterCard` e `MetaDetailsScreen`)
+  - `GEMINI.md` (documentado limite duplo do painel lateral: máximo 50 linhas e 1.000 caracteres por bloco de código)
+- **Estado atual**: A aba **Pesquisar** já compila e roda no Windows (`flutter run -d windows`), mas precisa de ajustes visuais/comportamentais na próxima sessão.
+- **Próxima ação imediata**: O usuário vai descrever o que não ficou como queria na aba **Pesquisar** para ajustarmos layout/comportamento e, em seguida, revisar `CatalogScreen` e `MetaDetailsScreen` para D-Pad.
+- **Pendências anotadas**:
+  1. Ajustar pontos visuais/funcionais da aba **Pesquisar** conforme feedback do usuário.
+  2. Investigar pico de memória virtual (`pagefile.sys`) ao abrir `meuapp.exe` compilado em `--release` no Windows.
