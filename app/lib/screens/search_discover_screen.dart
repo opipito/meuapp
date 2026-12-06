@@ -35,9 +35,11 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     super.dispose();
   }
 
-  void _openDetail(MediaItem item) {
+    void _openDetail(MediaItem item) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => MetaDetailsScreen(item: item)),
+      MaterialPageRoute(
+        builder: (_) => MetaDetailsScreen(type: item.type, id: item.id),
+      ),
     );
   }
   Widget _buildSectionTitle(String title) {
@@ -82,8 +84,14 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
               itemCount: _ctrl.popularFallback.length,
               separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (_, i) {
-                final item = _ctrl.popularFallback[i];
-                return PosterCard(item: item, onTap: () => _openDetail(item));
+                                final item = _ctrl.popularFallback[i];
+                return PosterCard(
+                  imageUrl: item.poster,
+                  backdropUrl: item.background,
+                  logoUrl: item.logo,
+                  title: item.name,
+                  onTap: () => _openDetail(item),
+                );
               },
             ),
           ),
@@ -118,8 +126,14 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
                   },
                 );
               }
-              final item = MediaItem.fromJson(raw);
-              return PosterCard(item: item, onTap: () => _openDetail(item));
+                            final item = MediaItem.fromJson(raw);
+              return PosterCard(
+                imageUrl: item.poster,
+                backdropUrl: item.background,
+                logoUrl: item.logo,
+                title: item.name,
+                onTap: () => _openDetail(item),
+              );
             },
           ),
         ),
