@@ -93,14 +93,6 @@ class ApiService {
   static Future<List<Map<String, dynamic>>> fetchSearchSuggestions(String query) async {
     if (query.trim().length < 2) return [];
     try {
-      final res = await http.get(Uri.parse('$baseUrl/api/search/suggest?q=${Uri.encodeQueryComponent(query.trim())}')).timeout(const Duration(seconds: 5));
-      if (res.statusCode != 200) return [];
-      return (jsonDecode(res.body)['suggestions'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
-    } catch (_) { return []; }
-  }
-  static Future<List<Map<String, dynamic>>> fetchSearchSuggestions(
-    String query,
-  ) async {
     if (query.trim().length < 2) return [];
     try {
       final q = Uri.encodeQueryComponent(query.trim());
