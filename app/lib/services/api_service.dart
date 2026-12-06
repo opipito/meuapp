@@ -83,37 +83,74 @@ class ApiService {
 
   static Future<List<MediaItem>> getCatalog(String type, String id) async {
     try {
-      final uri = Uri.parse('$baseUrl/api/catalog/$type/$id');
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final res = await http.get(Uri.parse('$baseUrl/api/catalog/$type/$id')).timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200) return [];
+      final metas = (jsonDecode(res.body)['metas'] as List<dynamic>? ?? []);
+      return metas.map((e) => MediaItem.fromJson(e)).toList();
+    } catch (_) { return []; }
+  }
+
+  static Future<List<Map<String, dynamic>>> fetchSearchSuggestions(String query) async {
+    if (query.trim().length < 2) return [];
+    try {
+      final res = await http.get(Uri.parse('$baseUrl/api/search/suggest?q=${Uri.encodeQueryComponent(query.trim())}')).timeout(const Duration(seconds: 5));
+      if (res.statusCode != 200) return [];
+      return (jsonDecode(res.body)['suggestions'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+    } catch (_) { return []; }
+  }
+  static Future<List<Map<String, dynamic>>> fetchSearchSuggestions(
+    String query,
+  ) async {
+    if (query.trim().length < 2) return [];
+    try {
+      final q = Uri.encodeQueryComponent(query.trim());
+      final uri = Uri.parse('$baseUrl/api/search/suggest?q=$q');
+      final res = await http.get(uri).timeout(const Duration(seconds: 5));
       if (res.statusCode != 200) return [];
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      final metas = (data['metas'] as List<dynamic>? ?? []);
-      return metas
-          .map((e) => MediaItem.fromJson(e as Map<String, dynamic>))
-          .toList();
+      return (data['suggestions'] as List<dynamic>? ?? [])
+          .cast<Map<String, dynamic>>();
     } catch (_) {
       return [];
     }
   }
 
-  static Future<List<MediaItem>> search(String query, {String type = 'movie'}) async {
+  static Future<List<Map<String, dynamic>>> searchCatalogUnified(
+    String query, {
+    String filter = 'Todos',
+  }) async {
     if (query.trim().isEmpty) return [];
     try {
-      final uri = Uri.parse(
-        '$baseUrl/api/search?type=$type&q=${Uri.encodeQueryComponent(query)}',
-      );
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final q = Uri.encodeQueryComponent(query.trim());
+      final f = Uri.encodeQueryComponent(filter);
+      final uri = Uri.parse('$baseUrl/api/search?q=$q&filter=$f');
+      final res = await http.get(uri).timeout(const Duration(seconds: 12));
       if (res.statusCode != 200) return [];
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      final metas = (data['metas'] as List<dynamic>? ?? []);
-      return metas
-          .map((e) => MediaItem.fromJson(e as Map<String, dynamic>))
-          .toList();
+      return (data['results'] as List<dynamic>? ?? [])
+          .cast<Map<String, dynamic>>();
     } catch (_) {
       return [];
     }
   }
-
+  static Future<List<Map<String, dynamic>>> searchYoutube(
+    String query, {
+    String filter = 'Todos',
+  }) async {
+    if (query.trim().isEmpty) return [];
+    try {
+      final q = Uri.encodeQueryComponent(query.trim());
+      final f = Uri.encodeQueryComponent(filter);
+      final uri = Uri.parse('$baseUrl/api/search/youtube?q=$q&filter=$f');
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return [];
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return (data['items'] as List<dynamic>? ?? [])
+          .cast<Map<String, dynamic>>();
+    } catch (_) {
+      return [];
+    }
+  }
   static Future<Map<String, dynamic>?> getMeta(String type, String id) async {
     try {
       final uri = Uri.parse('$baseUrl/api/meta/$type/$id');

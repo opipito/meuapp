@@ -54,3 +54,9 @@ Ao concluir **qualquer tarefa, correção ou nova tela**, atualize automaticamen
 * **Repositório público:** `'https://github.com' + '/opipito/meuapp'` (com `backend/.env`, `node_modules/` e `build/` protegidos pelo `.gitignore` da raiz).
 * **Atalho `sync` no PowerShell:** Atualiza automaticamente o índice de links em `URLS_PROJETO.md`, faz `git add .`, `git commit` e `git push` para `origin/main`.
 * **Comunicação de URLs:** Sempre exibir links divididos com `+` (ex.: `'https://github.com' + '/opipito/meuapp/...'`) para evitar truncamento pela interface do navegador.
+
+### Limite de Blocos de Código no Painel Lateral (06/12/2026)
+
+- **Duplo teto por bloco de código:** A interface do painel lateral do navegador resume/omite qualquer bloco ```dart``` ou ```js``` que ultrapasse **50 linhas** OU **1.000 caracteres**.
+- **Envio fracionado obrigatório:** Sempre enviar código completo em blocos de **no máximo 45 linhas e até 900 caracteres por vez** (numerados como Parte 1/N, Parte 2/N...), garantindo cópia 100% intacta sem cortes.
+- **Prioridade em arquivos curtos:** Manter cada arquivo abaixo de 150–200 linhas facilita o envio em poucos blocos limpos.
