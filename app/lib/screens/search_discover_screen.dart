@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import '../controllers/search_controller.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/media_card.dart';
+import '../widgets/poster_card.dart';
 import '../widgets/search_bar_section.dart';
 import '../widgets/search_cards.dart';
-import 'media_detail_screen.dart';
+import 'meta_details_screen.dart';
 
 class SearchDiscoverScreen extends StatefulWidget {
   const SearchDiscoverScreen({super.key});
