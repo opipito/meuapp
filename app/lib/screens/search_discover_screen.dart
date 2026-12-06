@@ -37,7 +37,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
 
   void _openDetail(MediaItem item) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => MediaDetailScreen(item: item)),
+      MaterialPageRoute(builder: (_) => MetaDetailsScreen(item: item)),
     );
   }
   Widget _buildSectionTitle(String title) {
@@ -83,7 +83,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
               separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (_, i) {
                 final item = _ctrl.popularFallback[i];
-                return MediaCard(item: item, onTap: () => _openDetail(item));
+                return PosterCard(item: item, onTap: () => _openDetail(item));
               },
             ),
           ),
@@ -119,7 +119,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
                 );
               }
               final item = MediaItem.fromJson(raw);
-              return MediaCard(item: item, onTap: () => _openDetail(item));
+              return PosterCard(item: item, onTap: () => _openDetail(item));
             },
           ),
         ),
