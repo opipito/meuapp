@@ -105,51 +105,39 @@ class ApiService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> searchCatalogUnified(
+    static Future<List<Map<String, dynamic>>> searchCatalogUnified(
     String query, {
     String filter = 'Todos',
+    int page = 1,
   }) async {
     if (query.trim().isEmpty) return [];
     try {
       final q = Uri.encodeQueryComponent(query.trim());
       final f = Uri.encodeQueryComponent(filter);
-      final uri = Uri.parse('$baseUrl/api/search?q=$q&filter=$f');
+      final uri = Uri.parse('$baseUrl/api/search?q=$q&filter=$f&page=$page');
       final res = await http.get(uri).timeout(const Duration(seconds: 12));
       if (res.statusCode != 200) return [];
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      return (data['results'] as List<dynamic>? ?? [])
-          .cast<Map<String, dynamic>>();
+      return (data['results'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
     } catch (_) {
       return [];
     }
   }
-  static Future<List<Map<String, dynamic>>> searchYoutube(
+    static Future<List<Map<String, dynamic>>> searchYoutube(
     String query, {
     String filter = 'Todos',
+    int page = 1,
   }) async {
     if (query.trim().isEmpty) return [];
     try {
       final q = Uri.encodeQueryComponent(query.trim());
       final f = Uri.encodeQueryComponent(filter);
-      final uri = Uri.parse('$baseUrl/api/search/youtube?q=$q&filter=$f');
+      final uri = Uri.parse('$baseUrl/api/search/youtube?q=$q&filter=$f&page=$page');
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return [];
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      return (data['items'] as List<dynamic>? ?? [])
-          .cast<Map<String, dynamic>>();
+      return (data['items'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
     } catch (_) {
       return [];
     }
   }
-  static Future<Map<String, dynamic>?> getMeta(String type, String id) async {
-    try {
-      final uri = Uri.parse('$baseUrl/api/meta/$type/$id');
-      final res = await http.get(uri).timeout(const Duration(seconds: 12));
-      if (res.statusCode != 200) return null;
-      final data = jsonDecode(res.body) as Map<String, dynamic>;
-      return data['meta'] as Map<String, dynamic>?;
-    } catch (_) {
-      return null;
-    }
-  }
-}

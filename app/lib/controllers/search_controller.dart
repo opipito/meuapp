@@ -16,63 +16,21 @@ class SearchDiscoverController extends ChangeNotifier {
     'Produtoras',
   ];
 
-  static const List<String> fixedYoutubeHandles = [
-    '@ieadicara',
-    '@coisasqueeusei_',
-    '@carolfiorentinooficial',
-  ];
-  List<MediaItem> popularFallback = [];
+    List<MediaItem> popularFallback = [];
   List<Map<String, dynamic>> suggestions = [];
   int highlightedSuggestion = -1;
   bool showSuggestions = false;
   bool searching = false;
+
   List<Map<String, dynamic>> youtubeResults = [];
   List<Map<String, dynamic>> catalogResults = [];
+  int _ytPage = 1;
+  int _catPage = 1;
+  bool loadingMoreYt = false;
+  bool loadingMoreCat = false;
+  bool hasMoreYt = true;
+  bool hasMoreCat = true;
 
-  bool get hasQuery => textController.text.trim().isNotEmpty;
-
-  Future<void> loadPopularInitial() async {
-    popularFallback = await ApiService.getCatalog('movie', 'tmdb_populares_filmes');
-    notifyListeners();
-  }
-
-  void setFilter(String value) {
-    selectedFilter = value;
-    notifyListeners();
-    if (hasQuery) executeSearch(textController.text);
-  }
-
-  void onQueryChanged(String value) {
-    _debounce?.cancel();
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) {
-      suggestions = [];
-      showSuggestions = false;
-      youtubeResults = [];
-      catalogResults = [];
-      notifyListeners();
-      return;
-    }
-    _debounce = Timer(const Duration(milliseconds: 250), () => _fetchSuggestions(trimmed));
-  }
-  Future<void> _fetchSuggestions(String q) async {
-    final list = await ApiService.fetchSearchSuggestions(q);
-    suggestions = list;
-    highlightedSuggestion = -1;
-    showSuggestions = list.isNotEmpty;
-    notifyListeners();
-  }
-
-  Future<void> executeSearch(String query) async {
-    final q = query.trim();
-    if (q.isEmpty) return;
-    searching = true;
-    showSuggestions = false;
-    notifyListeners();
-    final results = await Future.wait([
-      ApiService.searchCatalogUnified(q, filter: selectedFilter),
-      ApiService.searchYoutube(q, filter: selectedFilter),
-    ]);
     catalogResults = results[0];
     youtubeResults = results[1];
     searching = false;
@@ -91,13 +49,60 @@ class SearchDiscoverController extends ChangeNotifier {
     if (highlightedSuggestion < 0 || highlightedSuggestion >= suggestions.length) return;
     final chosen = suggestions[highlightedSuggestion]['text'].toString();
     textController.text = chosen;
-    executeSearch(chosen);
+      Future<void> executeSearch(String query) async {
+    final q = query.trim();
+    if (q.isEmpty) return;
+    searching = true;
+    showSuggestions = false;
+    _ytPage = 1;
+    _catPage = 1;
+    hasMoreYt = true;
+    hasMoreCat = true;
+    notifyListeners();
+    final res = await Future.wait([
+      ApiService.searchCatalogUnified(q, filter: selectedFilter, page: 1),
+      ApiService.searchYoutube(q, filter: selectedFilter, page: 1),
+    ]);
+    catalogResults = res[0];
+    youtubeResults = res[1];
+    hasMoreCat = res[0].isNotEmpty;
+    hasMoreYt = res[1].isNotEmpty;
+    searching = false;
+    notifyListeners();
   }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    textController.dispose();
-    super.dispose();
+  Future<void> loadMoreYoutube() async {
+    if (loadingMoreYt || !hasMoreYt || !hasQuery) return;
+    loadingMoreYt = true;
+    notifyListeners();
+    final next = await ApiService.searchYoutube(
+      textController.text.trim(),
+      filter: selectedFilter,
+      page: _ytPage + 1,
+    );
+    if (next.isEmpty) {
+      hasMoreYt = false;
+    } else {
+      _ytPage++;
+      youtubeResults = [...youtubeResults, ...next];
+    }
+    loadingMoreYt = false;
+    notifyListeners();
   }
-}
+  Future<void> loadMoreCatalog() async {
+    if (loadingMoreCat || !hasMoreCat || !hasQuery) return;
+    loadingMoreCat = true;
+    notifyListeners();
+    final next = await ApiService.searchCatalogUnified(
+      textController.text.trim(),
+      filter: selectedFilter,
+      page: _catPage + 1,
+    );
+    if (next.isEmpty) {
+      hasMoreCat = false;
+    } else {
+      _catPage++;
+      catalogResults = [...catalogResults, ...next];
+    }
+    loadingMoreCat = false;
+    notifyListeners();
+  }
