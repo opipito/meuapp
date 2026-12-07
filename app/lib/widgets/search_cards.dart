@@ -43,13 +43,13 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(
-          width: 112,
+          width: widget.diameter,
           child: Column(
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
-                width: 100,
-                height: 100,
+                width: widget.diameter,
+                height: widget.diameter,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: AppColors.surfaceVariant,
@@ -103,8 +103,8 @@ class SearchYoutubeVideoCard extends StatefulWidget {
     super.key,
     required this.title,
     required this.thumbnail,
-    this.width = widget.width,
-    this.height = widget.height,
+    this.width = 216,
+    this.height = 122,
     this.isSelected = false,
     required this.onTap,
   });
@@ -133,14 +133,14 @@ class _SearchYoutubeVideoCardState extends State<SearchYoutubeVideoCard> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(
-          width: 240.0,
+          width: widget.width,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
-                width: 240.0,
-                height: 135.0,
+                width: widget.width,
+                height: widget.height,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: AppColors.backgroundCard,
