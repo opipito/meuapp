@@ -5,12 +5,14 @@ import '../theme/app_theme.dart';
 class SearchCircleEntityCard extends StatefulWidget {
   final String name;
   final String? imageUrl;
+  final bool isSelected;
   final VoidCallback onTap;
 
   const SearchCircleEntityCard({
     super.key,
     required this.name,
     required this.imageUrl,
+    this.isSelected = false,
     required this.onTap,
   });
 
@@ -24,6 +26,7 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
   @override
   Widget build(BuildContext context) {
     final initial = widget.name.isNotEmpty ? widget.name[0].toUpperCase() : '?';
+    final active = _focused  || widget.isSelected;
     return Focus(
       onFocusChange: (f) => setState(() => _focused = f),
       onKeyEvent: (_, event) {
@@ -89,12 +92,14 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
 class SearchYoutubeVideoCard extends StatefulWidget {
   final String title;
   final String? thumbnail;
+  final bool isSelected;
   final VoidCallback onTap;
 
   const SearchYoutubeVideoCard({
     super.key,
     required this.title,
     required this.thumbnail,
+    this.isSelected = false,
     required this.onTap,
   });
 
@@ -107,6 +112,7 @@ class _SearchYoutubeVideoCardState extends State<SearchYoutubeVideoCard> {
 
   @override
   Widget build(BuildContext context) {
+    final active = _focused || widget.isSelected;
     return Focus(
       onFocusChange: (f) => setState(() => _focused = f),
       onKeyEvent: (_, event) {
