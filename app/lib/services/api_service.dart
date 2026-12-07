@@ -141,3 +141,15 @@ class ApiService {
       return [];
     }
   }
+  static Future<Map<String, dynamic>?> getMeta(String type, String id) async {
+    try {
+      final res = await http
+          .get(Uri.parse('$baseUrl/api/meta/$type/$id'))
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200) return null;
+      return (jsonDecode(res.body)['meta'] as Map<String, dynamic>?);
+    } catch (_) {
+      return null;
+    }
+  }
+}
