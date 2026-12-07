@@ -240,15 +240,16 @@ router.get('/:type/:id', async (req, res) => {
           seasonNumber: seasonInfo.season_number,
           name: seasonInfo.name,
           poster: seasonPoster,
-          episodes: episodes.map(ep => ({
-            id: `${baseId}:${ep.season_number}:${ep.episode_number}`,
-            season: ep.season_number,
-            episode: ep.episode_number,
-            title: ep.name || `Episódio ${ep.episode_number}`,
-            overview: ep.overview || '',
-            thumbnail: ep.still_path ? `${IMG_W500}${ep.still_path}` : seasonPoster,
-            airDate: ep.air_date || null
-          }))
+                  episodes: episodes.map(ep => ({
+          id: `${baseId}:${ep.season_number}:${ep.episode_number}`,
+          season: ep.season_number,
+          episode: ep.episode_number,
+          title: ep.name || `Episódio ${ep.episode_number}`,
+          overview: ep.overview || '',
+          runtime: ep.runtime ? `${ep.runtime} min` : null,
+          thumbnail: ep.still_path ? `${IMG_W500}${ep.still_path}` : seasonPoster,
+          airDate: ep.air_date || null
+        }))
         };
       });
     }
