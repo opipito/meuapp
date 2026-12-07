@@ -175,11 +175,11 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       _openYoutubeEntry(_ctrl.youtubeResults[idx]);
     }
   }
-  void _openCatalogEntry(Map<String, dynamic> raw) {
+    void _openCatalogEntry(Map<String, dynamic> raw) {
     final kind = (raw['kind'] ?? 'media').toString();
     if (kind != 'media') {
-      final pid = int.tryParse('${raw['id'] ?? ''}');
-      if (pid != null && kind == 'person') {
+      final pid = (raw['id'] ?? '').toString();
+      if (pid.isNotEmpty && kind == 'person') {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => PersonScreen(
