@@ -184,7 +184,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
           MaterialPageRoute(
             builder: (_) => PersonScreen(
               personId: pid,
-              name: (raw['name'] ?? '').toString(),
+              personName: (raw['name'] ?? '').toString(),
               profilePath: raw['image']?.toString(),
             ),
           ),
