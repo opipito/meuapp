@@ -83,11 +83,13 @@ router.get('/search/suggest', async (req, res) => {
 router.get('/search/youtube', async (req, res) => {
   const q = String(req.query.q || '').trim();
   const filter = String(req.query.filter || 'Todos');
+  const page = Math.max(1, parseInt(req.query.page || '1', 10));
   if (!q) return res.json({ items: [] });
 
   try {
-    const sp = filter === 'Canais' ? '&sp=EgIQAg%253D%253D' : '';
-    const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}${sp}`;
+        const sp = filter === 'Canais' ? '&sp=EgIQAg%253D%253D' : '';
+    const qPage = page > 1 ? `${q} ${page}` : q;
+    const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(qPage)}${sp}`;
     const response = await fetch(url, {
       headers: {
         'User-Agent':
@@ -106,16 +108,15 @@ router.get('/search/youtube', async (req, res) => {
       ytData?.contents?.twoColumnSearchResultsRenderer?.primaryContents
         ?.sectionListRenderer?.contents?.[0]?.itemSectionRenderer?.contents || [];
 
-    const items = [];
+        const items = [];
     for (const entry of contents) {
-      if (filter === 'Canais' && entry.channelRenderer) {
+      if (entry.channelRenderer && (filter === 'Todos' || filter === 'Canais')) {
         const ch = entry.channelRenderer;
         const thumb = ch.thumbnail?.thumbnails?.at(-1)?.url || '';
         items.push({
           kind: 'channel',
           id: ch.channelId,
           title: ch.title?.simpleText || '',
-          handle: ch.vanityChannelUrl || '',
           thumbnail: thumb.startsWith('//') ? `https:${thumb}` : thumb
         });
       } else if (filter !== 'Canais' && entry.videoRenderer) {
@@ -125,14 +126,12 @@ router.get('/search/youtube', async (req, res) => {
           kind: 'video',
           id: v.videoId,
           title: v.title?.runs?.map((r) => r.text).join('') || '',
-          channel: v.ownerText?.runs?.[0]?.text || '',
           thumbnail: thumb.startsWith('//') ? `https:${thumb}` : thumb
         });
       }
-      if (items.length >= 20) break;
     }
-
-    res.json({ items });
+  
+      res.json({ items });
   } catch {
     res.json({ items: [] });
   }
