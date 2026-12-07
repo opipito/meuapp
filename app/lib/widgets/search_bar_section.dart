@@ -23,7 +23,6 @@ class SearchBarSection extends StatefulWidget {
   State<SearchBarSection> createState() => _SearchBarSectionState();
 }
 class _SearchBarSectionState extends State<SearchBarSection> {
-  final GlobalKey<PopupMenuButtonState<String>> _menuKey = GlobalKey();
     bool _filterFocused = false;
 
   @override
@@ -75,7 +74,7 @@ class _SearchBarSectionState extends State<SearchBarSection> {
     }
     return KeyEventResult.ignored;
   }
-  
+
   Widget _buildSearchBox(SearchDiscoverController c) {
     final focused = widget.searchFocusNode.hasFocus;
     return Container(
