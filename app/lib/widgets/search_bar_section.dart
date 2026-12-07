@@ -41,6 +41,23 @@ class _SearchBarSectionState extends State<SearchBarSection> {
   void _onFocusChanged() {
     if (mounted) setState(() {});
   }
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: _buildSearchBox(c)),
+            const SizedBox(width: 12),
+            _buildFilterButton(c),
+          ],
+        ),
+        if (c.showSuggestions) _buildSuggestions(c),
+      ],
+    );
+  }
 
   Widget _buildSearchBox(SearchDiscoverController c) {
     final focused = widget.searchFocusNode.hasFocus;
@@ -146,6 +163,30 @@ class _SearchBarSectionState extends State<SearchBarSection> {
       ),
     );
   }
+    @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Focus(
+                skipTraversal: true,
+                onKeyEvent: _handleSearchKey,
+                child: _buildSearchBox(c),
+              ),
+            ),
+            const SizedBox(width: 12),
+            _buildFilterButton(c),
+          ],
+        ),
+        if (c.showSuggestions) _buildSuggestions(c),
+      ],
+    );
+  }
+
   Widget _suggestionTile(SearchDiscoverController c, int index) {
     final label = '${c.suggestions[index]['text']}';
     final selected = index == c.highlightedSuggestion;
