@@ -185,7 +185,6 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
             builder: (_) => PersonScreen(
               personId: pid,
               personName: (raw['name'] ?? '').toString(),
-              profilePath: raw['image']?.toString(),
             ),
           ),
         );
