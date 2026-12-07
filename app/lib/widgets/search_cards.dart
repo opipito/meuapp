@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 class SearchCircleEntityCard extends StatefulWidget {
   final String name;
   final String? imageUrl;
+  final double diameter;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -12,6 +13,7 @@ class SearchCircleEntityCard extends StatefulWidget {
     super.key,
     required this.name,
     required this.imageUrl,
+    this.diameter = 96,
     this.isSelected = false,
     required this.onTap,
   });
@@ -92,6 +94,8 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
 class SearchYoutubeVideoCard extends StatefulWidget {
   final String title;
   final String? thumbnail;
+  final double width;
+  final double height;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -99,6 +103,8 @@ class SearchYoutubeVideoCard extends StatefulWidget {
     super.key,
     required this.title,
     required this.thumbnail,
+    this.width = widget.width,
+    this.height = widget.height,
     this.isSelected = false,
     required this.onTap,
   });
