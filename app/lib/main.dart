@@ -176,10 +176,14 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
-  Widget _buildActivePage(bool effectiveTvMode) {
+      Widget _buildActivePage(bool effectiveTvMode) {
     switch (_selectedIndex) {
       case 0:
-        return const SearchDiscoverScreen();
+        return SearchDiscoverScreen(
+          isTvMode: effectiveTvMode,
+          onOpenSidebar: _openSidebarAtHome,
+          contentFocusNode: _pageFocusNode,
+        );
       case 1:
         return HomeScreen(
           isTvMode: effectiveTvMode,
@@ -198,7 +202,7 @@ class _AppShellState extends State<AppShell> {
         return const LibraryScreen();
     }
   }
-
+  
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;

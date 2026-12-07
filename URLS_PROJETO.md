@@ -26,6 +26,7 @@
 - "https://github.com/opipito/meuapp/blob/main/app/android/gradle.properties"
 - "https://github.com/opipito/meuapp/blob/main/app/android/gradle/wrapper/gradle-wrapper.properties"
 - "https://github.com/opipito/meuapp/blob/main/app/android/settings.gradle.kts"
+- "https://github.com/opipito/meuapp/blob/main/app/flutter_01.png"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/controllers/home_controller.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/controllers/search_controller.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/main.dart"
