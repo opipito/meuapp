@@ -43,6 +43,7 @@
 - "https://github.com/opipito/meuapp/blob/main/app/lib/theme/app_theme.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/details_extra_cards.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/details_hero_stage.dart"
+- "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/details_stages_view.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_carousel_row.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_content_body.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_hero_banner.dart"
