@@ -41,24 +41,41 @@ class _SearchBarSectionState extends State<SearchBarSection> {
   void _onFocusChanged() {
     if (mounted) setState(() {});
   }
-  @override
-  Widget build(BuildContext context) {
+  KeyEventResult _handleSearchKey(FocusNode n, KeyEvent e) {
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    final k = e.logicalKey;
     final c = widget.controller;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(child: _buildSearchBox(c)),
-            const SizedBox(width: 12),
-            _buildFilterButton(c),
-          ],
-        ),
-        if (c.showSuggestions) _buildSuggestions(c),
-      ],
-    );
+    if (k == LogicalKeyboardKey.arrowDown) {
+      if (c.showSuggestions && c.suggestions.isNotEmpty) {
+        c.moveSuggestion(1);
+      } else {
+        widget.onMoveDown?.call();
+      }
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.arrowUp && c.showSuggestions) {
+      c.moveSuggestion(-1);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.enter && c.highlightedSuggestion >= 0) {
+      c.applyHighlightedSuggestion();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
-
+  KeyEventResult _handleFilterKey(FocusNode n, KeyEvent e) {
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    if (e.logicalKey == LogicalKeyboardKey.arrowLeft) {
+      widget.searchFocusNode.requestFocus();
+      return KeyEventResult.handled;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.arrowDown) {
+      widget.onMoveDown?.call();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+  
   Widget _buildSearchBox(SearchDiscoverController c) {
     final focused = widget.searchFocusNode.hasFocus;
     return Container(
