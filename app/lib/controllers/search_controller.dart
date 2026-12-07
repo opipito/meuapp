@@ -53,28 +53,7 @@ class SearchDiscoverController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-      void moveSuggestion(int step) {
-    if (!showSuggestions || suggestions.isEmpty) return;
-    final total = suggestions.length;
-    highlightedSuggestion = (highlightedSuggestion + step + total) % total;
-    notifyListeners();
-  }
-    void applyHighlightedSuggestion() {
-    if (highlightedSuggestion < 0 || highlightedSuggestion >= suggestions.length) {
-      return;
-    }
-    final text = suggestions[highlightedSuggestion]['text'].toString();
-    textController.text = text;
-    executeSearch(text);
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    textController.dispose();
-    super.dispose();
-  }
-
+    
     _debounce = Timer(const Duration(milliseconds: 250), () async {
       suggestions = await ApiService.fetchSearchSuggestions(t);
       highlightedSuggestion = -1;
@@ -139,4 +118,25 @@ class SearchDiscoverController extends ChangeNotifier {
     }
     loadingMoreCat = false;
     notifyListeners();
+      void moveSuggestion(int step) {
+    if (!showSuggestions || suggestions.isEmpty) return;
+    final total = suggestions.length;
+    highlightedSuggestion = (highlightedSuggestion + step + total) % total;
+    notifyListeners();
+  }
+    void applyHighlightedSuggestion() {
+    if (highlightedSuggestion < 0 || highlightedSuggestion >= suggestions.length) {
+      return;
+    }
+    final text = suggestions[highlightedSuggestion]['text'].toString();
+    textController.text = text;
+    executeSearch(text);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    textController.dispose();
+    super.dispose();
+  }
   }
