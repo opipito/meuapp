@@ -104,7 +104,7 @@ class SearchDiscoverController extends ChangeNotifier {
   Future<void> loadMoreCatalog() async {
     if (loadingMoreCat || !hasMoreCat || !hasQuery) return;
     loadingMoreCat = true;
-    notifyListeners();}
+    notifyListeners();
     final next = await ApiService.searchCatalogUnified(
       textController.text.trim(),
       filter: selectedFilter,
@@ -117,7 +117,7 @@ class SearchDiscoverController extends ChangeNotifier {
       catalogResults = [...catalogResults, ...next];
     }
     loadingMoreCat = false;
-    notifyListeners();
+    notifyListeners();}
       void moveSuggestion(int step) {
     if (!showSuggestions || suggestions.isEmpty) return;
     final total = suggestions.length;
