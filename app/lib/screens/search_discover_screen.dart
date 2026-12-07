@@ -8,6 +8,7 @@ import '../widgets/search_bar_section.dart';
 import '../widgets/search_cards.dart';
 import 'meta_details_screen.dart';
 import 'person_screen.dart';
+
 class SearchDiscoverScreen extends StatefulWidget {
   final bool isTvMode;
   final VoidCallback? onOpenSidebar;
@@ -28,10 +29,12 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
   final FocusNode _searchFocusNode = FocusNode();
   final FocusNode _filterFocusNode = FocusNode();
   final FocusNode _gridFocusNode = FocusNode();
-  final ScrollController _row0Scroll = ScrollController();
-  final ScrollController _row1Scroll = ScrollController();
-  int _selectedRow = 0;
-  final List<int> _rowIndices = [0, 0];
+  final ScrollController _pageScroll = ScrollController();
+  final ScrollController _ytScroll = ScrollController();
+  int _zone = 0; // 0 = YouTube (topo), 1 = Catálogo (grade)
+  int _ytIdx = 0;
+  int _catIdx = 0;
+  int _cols = 7;
   double _cardW = 140;
   double _cardH = 207;
   double _expW = 294;
@@ -40,10 +43,25 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     super.initState();
     _ctrl.addListener(_onChanged);
     widget.contentFocusNode?.addListener(_onParentFocus);
+    _ytScroll.addListener(_onYtScroll);
+    _pageScroll.addListener(_onPageScroll);
     _ctrl.loadPopularInitial();
     _focusSearch();
   }
 
+  void _onYtScroll() {
+    if (!_ytScroll.hasClients) return;
+    if (_ytScroll.position.pixels >= _ytScroll.position.maxScrollExtent - 320) {
+      _ctrl.loadMoreYoutube();
+    }
+  }
+
+  void _onPageScroll() {
+    if (!_pageScroll.hasClients) return;
+    if (_pageScroll.position.pixels >= _pageScroll.position.maxScrollExtent - 420) {
+      _ctrl.loadMoreCatalog();
+    }
+  }
   void _onParentFocus() {
     if (widget.contentFocusNode?.hasPrimaryFocus == true) _focusSearch();
   }
@@ -55,15 +73,15 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       }
     });
   }
+
   void _onChanged() {
-    if (mounted) {
-      if (_ctrl.searching) {
-        _selectedRow = 0;
-        _rowIndices[0] = 0;
-        _rowIndices[1] = 0;
-      }
-      setState(() {});
+    if (!mounted) return;
+    if (_ctrl.searching) {
+      _zone = 0;
+      _ytIdx = 0;
+      _catIdx = 0;
     }
+    setState(() {});
   }
 
   @override
@@ -72,40 +90,113 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     _searchFocusNode.dispose();
     _filterFocusNode.dispose();
     _gridFocusNode.dispose();
-    _row0Scroll.dispose();
-    _row1Scroll.dispose();
+    _pageScroll.dispose();
+    _ytScroll.dispose();
     _ctrl.removeListener(_onChanged);
     _ctrl.dispose();
     super.dispose();
   }
-  int _rowCount(int row) {
-    if (!_ctrl.hasQuery) {
-      return row == 0
-          ? SearchDiscoverController.fixedYoutubeHandles.length
-          : _ctrl.popularFallback.length;
+  double get _ytW => _cardW * 1.5;
+  double get _ytH => (_ytW * 9 / 16).roundToDouble();
+  int get _catLen => _ctrl.hasQuery ? _ctrl.catalogResults.length : _ctrl.popularFallback.length;
+  bool get _hasYt => _ctrl.hasQuery && _ctrl.youtubeResults.isNotEmpty;
+
+  void _enterGrid() {
+    if (_hasYt) {
+      setState(() => _zone = 0);
+      _gridFocusNode.requestFocus();
+    } else if (_catLen > 0) {
+      setState(() => _zone = 1);
+      _gridFocusNode.requestFocus();
     }
-    return row == 0 ? _ctrl.catalogResults.length : _ctrl.youtubeResults.length;
   }
 
-  void _scrollRow(int row, int index) {
-    final sc = row == 0 ? _row0Scroll : _row1Scroll;
-    if (!sc.hasClients) return;
-    final step = (_cardW + AppSpacing.itemGap);
-    final target = (index * step).clamp(0.0, sc.position.maxScrollExtent);
-    sc.animateTo(
-      target,
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-    );
+  void _scrollYt(int i) {
+    if (!_ytScroll.hasClients) return;
+    final target = (i * (_ytW + AppSpacing.itemGap)).clamp(0.0, _ytScroll.position.maxScrollExtent);
+    _ytScroll.animateTo(target, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+    if (i >= _ctrl.youtubeResults.length - 3) _ctrl.loadMoreYoutube();
   }
-  void _enterGrid() {
-    if (_rowCount(0) > 0) {
-      setState(() => _selectedRow = 0);
-      _gridFocusNode.requestFocus();
-    } else if (_rowCount(1) > 0) {
-      setState(() => _selectedRow = 1);
-      _gridFocusNode.requestFocus();
+  void _scrollCat(int i) {
+    if (!_pageScroll.hasClients) return;
+    final row = i ~/ _cols;
+    final base = _hasYt ? (_ytH + 100.0) : 0.0;
+    final target = (base + row * (_cardH + AppSpacing.itemGap)).clamp(0.0, _pageScroll.position.maxScrollExtent);
+    _pageScroll.animateTo(target, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+    if (i >= _catLen - (_cols * 2)) _ctrl.loadMoreCatalog();
+  }
+
+  KeyEventResult _handleGridKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final k = event.logicalKey;
+    if (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.select) {
+      _activateCurrent();
+      return KeyEventResult.handled;
     }
+    if (_zone == 0) return _handleYtKey(k);
+    return _handleCatKey(k);
+  }
+  KeyEventResult _handleYtKey(LogicalKeyboardKey k) {
+    if (k == LogicalKeyboardKey.arrowUp) {
+      _focusSearch();
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.arrowDown && _catLen > 0) {
+      setState(() => _zone = 1);
+      _scrollCat(_catIdx);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.arrowRight && _ytIdx + 1 < _ctrl.youtubeResults.length) {
+      setState(() => _ytIdx++);
+      _scrollYt(_ytIdx);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.arrowLeft) {
+      if (_ytIdx > 0) {
+        setState(() => _ytIdx--);
+        _scrollYt(_ytIdx);
+      } else {
+        widget.onOpenSidebar?.call();
+      }
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+  KeyEventResult _handleCatKey(LogicalKeyboardKey k) {
+    if (k == LogicalKeyboardKey.arrowUp) {
+      if (_catIdx >= _cols) {
+        setState(() => _catIdx -= _cols);
+        _scrollCat(_catIdx);
+      } else if (_hasYt) {
+        setState(() => _zone = 0);
+      } else {
+        _focusSearch();
+      }
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.arrowDown && _catIdx + _cols < _catLen) {
+      setState(() => _catIdx += _cols);
+      _scrollCat(_catIdx);
+      return KeyEventResult.handled;
+    }
+    return _handleCatHorizontal(k);
+  }
+  KeyEventResult _handleCatHorizontal(LogicalKeyboardKey k) {
+    if (k == LogicalKeyboardKey.arrowRight && _catIdx + 1 < _catLen) {
+      setState(() => _catIdx++);
+      _scrollCat(_catIdx);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.arrowLeft) {
+      if (_catIdx % _cols == 0) {
+        widget.onOpenSidebar?.call();
+      } else {
+        setState(() => _catIdx--);
+        _scrollCat(_catIdx);
+      }
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   void _openDetail(MediaItem item) {
@@ -115,93 +206,44 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       ),
     );
   }
-  KeyEventResult _handleGridKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final key = event.logicalKey;
-    final count = _rowCount(_selectedRow);
-    final idx = _rowIndices[_selectedRow];
 
-    if (key == LogicalKeyboardKey.arrowUp) {
-      if (_selectedRow == 1 && _rowCount(0) > 0) {
-        setState(() => _selectedRow = 0);
-      } else {
-        _focusSearch();
-      }
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowDown) {
-      if (_selectedRow == 0 && _rowCount(1) > 0) {
-        setState(() => _selectedRow = 1);
-      }
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowRight && idx + 1 < count) {
-      setState(() => _rowIndices[_selectedRow] = idx + 1);
-      _scrollRow(_selectedRow, idx + 1);
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowLeft) {
-      if (idx > 0) {
-        setState(() => _rowIndices[_selectedRow] = idx - 1);
-        _scrollRow(_selectedRow, idx - 1);
-      } else {
-        widget.onOpenSidebar?.call();
-      }
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.select ||
-        key == LogicalKeyboardKey.space) {
-      _activateCurrent();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
-  }
   void _activateCurrent() {
-    final idx = _rowIndices[_selectedRow];
-    if (!_ctrl.hasQuery) {
-      if (_selectedRow == 0) {
-        final handle = SearchDiscoverController.fixedYoutubeHandles[idx];
-        _ctrl.textController.text = handle;
-        _ctrl.executeSearch(handle);
-      } else if (idx < _ctrl.popularFallback.length) {
-        _openDetail(_ctrl.popularFallback[idx]);
+    if (_zone == 0 && _hasYt && _ytIdx < _ctrl.youtubeResults.length) {
+      _openYoutubeEntry(_ctrl.youtubeResults[_ytIdx]);
+    } else if (_zone == 1) {
+      if (!_ctrl.hasQuery && _catIdx < _ctrl.popularFallback.length) {
+        _openDetail(_ctrl.popularFallback[_catIdx]);
+      } else if (_ctrl.hasQuery && _catIdx < _ctrl.catalogResults.length) {
+        _openCatalogEntry(_ctrl.catalogResults[_catIdx]);
       }
-      return;
-    }
-    if (_selectedRow == 0 && idx < _ctrl.catalogResults.length) {
-      _openCatalogEntry(_ctrl.catalogResults[idx]);
-    } else if (_selectedRow == 1 && idx < _ctrl.youtubeResults.length) {
-      _openYoutubeEntry(_ctrl.youtubeResults[idx]);
     }
   }
-    void _openCatalogEntry(Map<String, dynamic> raw) {
+
+  void _openCatalogEntry(Map<String, dynamic> raw) {
     final kind = (raw['kind'] ?? 'media').toString();
     if (kind != 'media') {
       final pid = (raw['id'] ?? '').toString();
       if (pid.isNotEmpty && kind == 'person') {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => PersonScreen(
-              personId: pid,
-              personName: (raw['name'] ?? '').toString(),
-            ),
+            builder: (_) => PersonScreen(personId: pid, personName: '${raw['name']}'),
           ),
         );
         return;
       }
-      final q = (raw['name'] ?? '').toString();
+      final q = '${raw['name']}';
       _ctrl.textController.text = q;
       _ctrl.executeSearch(q);
       return;
     }
     _openDetail(MediaItem.fromJson(raw));
   }
+
   void _openYoutubeEntry(Map<String, dynamic> yt) {
     _openDetail(MediaItem(
-      id: (yt['videoId'] ?? yt['id'] ?? '').toString(),
+      id: '${yt['videoId'] ?? yt['id'] ?? ''}',
       type: 'youtube',
-      name: (yt['title'] ?? '').toString(),
+      name: '${yt['title'] ?? ''}',
       poster: yt['thumbnail']?.toString(),
     ));
   }
@@ -212,10 +254,8 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     );
   }
 
-  Widget _buildPoster(MediaItem item, int row, int i) {
-    final active = _gridFocusNode.hasFocus &&
-        _selectedRow == row &&
-        _rowIndices[row] == i;
+  Widget _buildPoster(MediaItem item, int i) {
+    final active = _gridFocusNode.hasFocus && _zone == 1 && _catIdx == i;
     return PosterCard(
       imageUrl: item.poster,
       backdropUrl: item.background,
@@ -229,117 +269,110 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       onTap: () => _openDetail(item),
     );
   }
-  Widget _buildCircle(String label, String? img, int row, int i, VoidCallback tap) {
-    final active = _gridFocusNode.hasFocus &&
-        _selectedRow == row &&
-        _rowIndices[row] == i;
-    return SearchCircleEntityCard(
-      name: label,
-      imageUrl: img,
-      isSelected: active,
-      onTap: tap,
-    );
-  }
-  Widget _buildInitialDiscovery() {
-    final handles = SearchDiscoverController.fixedYoutubeHandles;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildTitle('Canais em Destaque'),
-        _buildHandlesRow(handles),
-        const SizedBox(height: AppSpacing.rowGap),
-        if (_ctrl.popularFallback.isNotEmpty) ...[
-          _buildTitle('Em Alta no Catálogo'),
-          _buildPopularRow(),
-        ],
-      ],
-    );
-  }
-  Widget _buildHandlesRow(List<String> handles) {
-    return SizedBox(
-      height: 132,
-      child: ListView.separated(
-        controller: _row0Scroll,
-        scrollDirection: Axis.horizontal,
-        itemCount: handles.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-        itemBuilder: (_, i) => _buildCircle(handles[i], null, 0, i, () {
-          _ctrl.textController.text = handles[i];
-          _ctrl.executeSearch(handles[i]);
-        }),
-      ),
-    );
-  }
-  Widget _buildPopularRow() {
-    return SizedBox(
-      height: _cardH + 6,
-      child: ListView.separated(
-        controller: _row1Scroll,
-        scrollDirection: Axis.horizontal,
-        itemCount: _ctrl.popularFallback.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-        itemBuilder: (_, i) => _buildPoster(_ctrl.popularFallback[i], 1, i),
-      ),
-    );
-  }
-    Widget _buildCatalogSection() {
-    if (_ctrl.catalogResults.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [_buildTitle('Resultados no Catálogo'), _buildCatalogList(), const SizedBox(height: 24)],
-    );
-  }
-  Widget _buildCatalogList() {
-    return SizedBox(
-      height: _cardH + 6,
-      child: ListView.separated(
-        controller: _row0Scroll,
-        scrollDirection: Axis.horizontal,
-        itemCount: _ctrl.catalogResults.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-        itemBuilder: (_, i) {
-          final raw = _ctrl.catalogResults[i];
-          if ((raw['kind'] ?? 'media') != 'media') {
-            return _buildCircle('${raw['name']}', raw['image']?.toString(), 0, i, () => _openCatalogEntry(raw));
-          }
-          return _buildPoster(MediaItem.fromJson(raw), 0, i);
-        },
-      ),
-    );
-  }
+
   Widget _buildYoutubeSection() {
     if (_ctrl.youtubeResults.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [_buildTitle('Vídeos e Canais no YouTube'), _buildYoutubeList(), const SizedBox(height: 24)],
+      children: [
+        _buildTitle('Resultados no YouTube'),
+        SizedBox(
+          height: _ytH + 34,
+          child: ListView.separated(
+            controller: _ytScroll,
+            scrollDirection: Axis.horizontal,
+            itemCount: _ctrl.youtubeResults.length,
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
+            itemBuilder: (_, i) => _buildYtItem(_ctrl.youtubeResults[i], i),
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
     );
   }
-  Widget _buildYoutubeList() {
-    return SizedBox(
-      height: 175,
-      child: ListView.separated(
-        controller: _row1Scroll,
-        scrollDirection: Axis.horizontal,
-        itemCount: _ctrl.youtubeResults.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-        itemBuilder: (_, i) {
-          final yt = _ctrl.youtubeResults[i];
-          final active = _gridFocusNode.hasFocus && _selectedRow == 1 && _rowIndices[1] == i;
-          return SearchYoutubeVideoCard(title: '${yt['title']}', thumbnail: yt['thumbnail']?.toString(), isSelected: active, onTap: () => _openYoutubeEntry(yt));
-        },
-      ),
+  Widget _buildYtItem(Map<String, dynamic> yt, int i) {
+    final active = _gridFocusNode.hasFocus && _zone == 0 && _ytIdx == i;
+    if ((yt['kind'] ?? 'video') == 'channel') {
+      return SearchCircleEntityCard(
+        name: '${yt['title'] ?? ''}',
+        imageUrl: yt['thumbnail']?.toString(),
+        diameter: _ytH,
+        isSelected: active,
+        onTap: () => _openYoutubeEntry(yt),
+      );
+    }
+    return SearchYoutubeVideoCard(
+      title: '${yt['title'] ?? ''}',
+      thumbnail: yt['thumbnail']?.toString(),
+      width: _ytW,
+      height: _ytH,
+      isSelected: active,
+      onTap: () => _openYoutubeEntry(yt),
     );
+  }
+  Widget _buildCatalogGrid(String title, int count, Widget Function(int) builder) {
+    if (count == 0) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildTitle(title),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: count,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: _cols,
+            mainAxisSpacing: AppSpacing.itemGap,
+            crossAxisSpacing: AppSpacing.itemGap,
+            mainAxisExtent: _cardH,
+          ),
+          itemBuilder: (_, i) => builder(i),
+        ),
+      ],
+    );
+  }
+  Widget _buildCatalogItem(int i) {
+    final raw = _ctrl.catalogResults[i];
+    final kind = (raw['kind'] ?? 'media').toString();
+    if (kind != 'media') {
+      final active = _gridFocusNode.hasFocus && _zone == 1 && _catIdx == i;
+      final img = (raw['poster'] ?? raw['image'])?.toString();
+      return Center(
+        child: SearchCircleEntityCard(
+          name: '${raw['name'] ?? ''}',
+          imageUrl: img,
+          diameter: _cardW,
+          isSelected: active,
+          onTap: () => _openCatalogEntry(raw),
+        ),
+      );
+    }
+    return _buildPoster(MediaItem.fromJson(raw), i);
+  }
+  Widget _buildResultsArea() {
+    if (_ctrl.searching) return const Center(child: CircularProgressIndicator());
+    if (!_ctrl.hasQuery) {
+      return _buildCatalogGrid('Em Alta no Catálogo', _ctrl.popularFallback.length,
+          (i) => _buildPoster(_ctrl.popularFallback[i], i));
+    }
+    if (_ctrl.youtubeResults.isEmpty && _ctrl.catalogResults.isEmpty) {
+      return const Text('Nenhum resultado encontrado.', style: AppTypography.synopsis);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildYoutubeSection(),
+      _buildCatalogGrid('Resultados no Catálogo', _ctrl.catalogResults.length, _buildCatalogItem),
+    ]);
   }
   void _calcMetrics(double w) {
     final compact = w < 680;
     final pad = compact ? AppSpacing.screenHorizontalCompact : AppSpacing.screenHorizontal;
-    final usable = (w - pad).clamp(320.0, 2600.0);
-    final slots = compact ? 2.6 : 7.5;
-    final gaps = compact ? 2 : 7;
-    _cardW = ((usable - (gaps * AppSpacing.itemGap)) / slots).floorToDouble();
+    final usable = (w - (pad * 2)).clamp(320.0, 2600.0);
+    _cols = compact ? 3 : 7;
+    _cardW = ((usable - ((_cols - 1) * AppSpacing.itemGap)) / _cols).floorToDouble();
     _cardH = (_cardW * 1.48).roundToDouble();
     _expW = (_cardW * 2) + AppSpacing.itemGap;
   }
+
   Widget _buildBody() {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SearchBarSection(controller: _ctrl, searchFocusNode: _searchFocusNode, filterFocusNode: _filterFocusNode, onMoveDown: _enterGrid, onMoveLeftFromStart: widget.onOpenSidebar),
@@ -347,20 +380,12 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       Focus(focusNode: _gridFocusNode, onKeyEvent: _handleGridKey, child: _buildResultsArea()),
     ]);
   }
-  Widget _buildResultsArea() {
-    if (_ctrl.searching) return const Center(child: CircularProgressIndicator());
-    if (!_ctrl.hasQuery) return _buildInitialDiscovery();
-    if (_ctrl.catalogResults.isEmpty && _ctrl.youtubeResults.isEmpty) {
-      return const Text('Nenhum resultado encontrado.', style: AppTypography.synopsis);
-    }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildCatalogSection(), _buildYoutubeSection()]);
-  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (ctx, box) {
       _calcMetrics(box.maxWidth);
-      return SingleChildScrollView(padding: const EdgeInsets.all(24), child: _buildBody());
+      return SingleChildScrollView(controller: _pageScroll, padding: const EdgeInsets.all(24), child: _buildBody());
     });
   }
 }
