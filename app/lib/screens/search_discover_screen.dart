@@ -284,9 +284,9 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
           child: ListView.separated(
             controller: _ytScroll,
             scrollDirection: Axis.horizontal,
-            itemCount: _ctrl.youtubeResults.length,
+            itemCount: _ytList.length,
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-            itemBuilder: (_, i) => _buildYtItem(_ctrl.youtubeResults[i], i),
+            itemBuilder: (_, i) => _buildYtItem(_ytList[i], i),
           ),
         ),
         const SizedBox(height: 24),
