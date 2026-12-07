@@ -26,9 +26,9 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
   @override
   Widget build(BuildContext context) {
     final initial = widget.name.isNotEmpty ? widget.name[0].toUpperCase() : '?';
-    final active = _focused  || widget.isSelected;
+    final active = active  || widget.isSelected;
     return Focus(
-      onFocusChange: (f) => setState(() => _focused = f),
+      onFocusChange: (f) => setState(() => active = f),
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent &&
             (event.logicalKey == LogicalKeyboardKey.enter ||
@@ -112,9 +112,9 @@ class _SearchYoutubeVideoCardState extends State<SearchYoutubeVideoCard> {
 
   @override
   Widget build(BuildContext context) {
-    final active = _focused || widget.isSelected;
+    final active = active || widget.isSelected;
     return Focus(
-      onFocusChange: (f) => setState(() => _focused = f),
+      onFocusChange: (f) => setState(() => active = f),
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent &&
             (event.logicalKey == LogicalKeyboardKey.enter ||
@@ -140,8 +140,8 @@ class _SearchYoutubeVideoCardState extends State<SearchYoutubeVideoCard> {
                   color: AppColors.backgroundCard,
                   borderRadius: BorderRadius.circular(12.0),
                   border: Border.all(
-                    color: _focused ? AppColors.focusBorder : AppColors.border,
-                    width: _focused ? 2.5 : 1.0,
+                    color: active ? AppColors.focusBorder : AppColors.border,
+                    width: active ? 2.5 : 1.0,
                   ),
                 ),
                 child: widget.thumbnail != null && widget.thumbnail!.isNotEmpty
@@ -156,8 +156,8 @@ class _SearchYoutubeVideoCardState extends State<SearchYoutubeVideoCard> {
                 style: TextStyle(
                   fontFamily: AppTypography.fontFamily,
                   fontSize: 13,
-                  color: _focused ? AppColors.textPrimary : AppColors.textSecondary,
-                  fontWeight: _focused ? FontWeight.w600 : FontWeight.w400,
+                  color: active ? AppColors.textPrimary : AppColors.textSecondary,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ],
