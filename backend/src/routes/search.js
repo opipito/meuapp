@@ -266,4 +266,39 @@ router.get('/search', async (req, res) => {
   }
 });
 
+router.get('/search/youtube/initial', async (_req, res) => {
+  try {
+    const response = await fetch('https://youtube.com/@looke/videos', {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept-Language': 'pt-BR,pt;q=0.9'
+      },
+      signal: AbortSignal.timeout(7000)
+    });
+    const html = await response.text();
+    const match = html.match(/var ytInitialData = (\{.*?\});<\/script>/);
+    if (!match) return res.json({ items: [] });
+    const tabs = JSON.parse(match[1])?.contents?.twoColumnBrowseResultsRenderer?.tabs || [];
+    const videosTab = tabs.find((t) => t.tabRenderer?.content?.richGridRenderer);
+    const grid = videosTab?.tabRenderer?.content?.richGridRenderer?.contents || [];
+    const items = [];
+    for (const entry of grid) {
+      const v = entry.richItemRenderer?.content?.videoRenderer;
+      if (!v) continue;
+      const thumb = v.thumbnail?.thumbnails?.at(-1)?.url || '';
+      items.push({
+        kind: 'video',
+        id: v.videoId,
+        title: v.title?.runs?.map((r) => r.text).join('') || '',
+        thumbnail: thumb.startsWith('//') ? `https:${thumb}` : thumb
+      });
+      if (items.length >= 5) break;
+    }
+    res.json({ items });
+  } catch {
+    res.json({ items: [] });
+  }
+});
+
 module.exports = router;

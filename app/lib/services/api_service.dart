@@ -141,6 +141,17 @@ class ApiService {
       return [];
     }
   }
+    static Future<List<Map<String, dynamic>>> getInitialYoutube() async {
+    try {
+      final uri = Uri.parse('$baseUrl/api/search/youtube/initial');
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return [];
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return (data['items'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+    } catch (_) {
+      return [];
+    }
+  }
   static Future<Map<String, dynamic>?> getMeta(String type, String id) async {
     try {
       final res = await http

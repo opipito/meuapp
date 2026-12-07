@@ -98,8 +98,11 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
   }
   double get _ytW => _cardW * 1.5;
   double get _ytH => (_ytW * 9 / 16).roundToDouble();
-  int get _catLen => _ctrl.hasQuery ? _ctrl.catalogResults.length : _ctrl.popularFallback.length;
-  bool get _hasYt => _ctrl.hasQuery && _ctrl.youtubeResults.isNotEmpty;
+    List<Map<String, dynamic>> get _ytList =>
+      _ctrl.hasQuery ? _ctrl.youtubeResults : _ctrl.youtubeInitial;
+  int get _catLen =>
+      _ctrl.hasQuery ? _ctrl.catalogResults.length : _ctrl.popularFallback.length;
+  bool get _hasYt => _ytList.isNotEmpty;
 
   void _enterGrid() {
     if (_hasYt) {
@@ -115,7 +118,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     if (!_ytScroll.hasClients) return;
     final target = (i * (_ytW + AppSpacing.itemGap)).clamp(0.0, _ytScroll.position.maxScrollExtent);
     _ytScroll.animateTo(target, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
-    if (i >= _ctrl.youtubeResults.length - 3) _ctrl.loadMoreYoutube();
+    if (i >= _ytList.length - 3) _ctrl.loadMoreYoutube();
   }
   void _scrollCat(int i) {
     if (!_pageScroll.hasClients) return;
@@ -146,7 +149,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       _scrollCat(_catIdx);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.arrowRight && _ytIdx + 1 < _ctrl.youtubeResults.length) {
+    if (k == LogicalKeyboardKey.arrowRight && _ytIdx + 1 < _ytList.length) {
       setState(() => _ytIdx++);
       _scrollYt(_ytIdx);
       return KeyEventResult.handled;
@@ -208,8 +211,8 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
   }
 
   void _activateCurrent() {
-    if (_zone == 0 && _hasYt && _ytIdx < _ctrl.youtubeResults.length) {
-      _openYoutubeEntry(_ctrl.youtubeResults[_ytIdx]);
+    if (_zone == 0 && _hasYt && _ytIdx < _ytList.length) {
+      _openYoutubeEntry(_ytList[_ytIdx]);
     } else if (_zone == 1) {
       if (!_ctrl.hasQuery && _catIdx < _ctrl.popularFallback.length) {
         _openDetail(_ctrl.popularFallback[_catIdx]);
@@ -271,11 +274,11 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
   }
 
   Widget _buildYoutubeSection() {
-    if (_ctrl.youtubeResults.isEmpty) return const SizedBox.shrink();
+    if (_ytList.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildTitle('Resultados no YouTube'),
+        _buildTitle('Resultados do YouTube'),
         SizedBox(
           height: _ytH + 34,
           child: ListView.separated(
@@ -349,18 +352,17 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     }
     return _buildPoster(MediaItem.fromJson(raw), i);
   }
-  Widget _buildResultsArea() {
+    Widget _buildResultsArea() {
     if (_ctrl.searching) return const Center(child: CircularProgressIndicator());
-    if (!_ctrl.hasQuery) {
-      return _buildCatalogGrid('Em Alta no Catálogo', _ctrl.popularFallback.length,
-          (i) => _buildPoster(_ctrl.popularFallback[i], i));
-    }
-    if (_ctrl.youtubeResults.isEmpty && _ctrl.catalogResults.isEmpty) {
+    if (_ctrl.hasQuery && _ytList.isEmpty && _ctrl.catalogResults.isEmpty) {
       return const Text('Nenhum resultado encontrado.', style: AppTypography.synopsis);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _buildYoutubeSection(),
-      _buildCatalogGrid('Resultados no Catálogo', _ctrl.catalogResults.length, _buildCatalogItem),
+      _ctrl.hasQuery
+          ? _buildCatalogGrid('Resultados do Catálogo', _ctrl.catalogResults.length, _buildCatalogItem)
+          : _buildCatalogGrid('Resultados do Catálogo', _ctrl.popularFallback.length,
+              (i) => _buildPoster(_ctrl.popularFallback[i], i)),
     ]);
   }
   void _calcMetrics(double w) {

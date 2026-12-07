@@ -17,6 +17,7 @@ class SearchDiscoverController extends ChangeNotifier {
   ];
 
     List<MediaItem> popularFallback = [];
+    List<Map<String, dynamic>> youtubeInitial = [];
   List<Map<String, dynamic>> suggestions = [];
   int highlightedSuggestion = -1;
   bool showSuggestions = false;
@@ -32,8 +33,13 @@ class SearchDiscoverController extends ChangeNotifier {
   bool hasMoreCat = true;
   bool get hasQuery => textController.text.trim().isNotEmpty;
 
-  Future<void> loadPopularInitial() async {
-    popularFallback = await ApiService.getCatalog('movie', 'tmdb_populares_filmes');
+    Future<void> loadPopularInitial() async {
+    final res = await Future.wait([
+      ApiService.getCatalog('movie', 'tmdb_populares_filmes'),
+      ApiService.getInitialYoutube(),
+    ]);
+    popularFallback = res[0] as List<MediaItem>;
+    youtubeInitial = res[1] as List<Map<String, dynamic>>;
     notifyListeners();
   }
 
