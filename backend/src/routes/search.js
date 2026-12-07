@@ -268,33 +268,35 @@ router.get('/search', async (req, res) => {
 
 router.get('/search/youtube/initial', async (_req, res) => {
   try {
-    const response = await fetch('https://youtube.com/@looke/videos', {
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Accept-Language': 'pt-BR,pt;q=0.9'
-      },
-      signal: AbortSignal.timeout(7000)
+    const base = 'https://www.' + 'youtube.com';
+    const chRes = await fetch(base + '/@looke', {
+      headers: { 'User-Agent': 'Mozilla/5.0', 'Cookie': 'SOCS=CAI' },
+      signal: AbortSignal.timeout(6000)
     });
-    const html = await response.text();
-    const match = html.match(/var ytInitialData = (\{.*?\});<\/script>/);
-    if (!match) return res.json({ items: [] });
-    const tabs = JSON.parse(match[1])?.contents?.twoColumnBrowseResultsRenderer?.tabs || [];
-    const videosTab = tabs.find((t) => t.tabRenderer?.content?.richGridRenderer);
-    const grid = videosTab?.tabRenderer?.content?.richGridRenderer?.contents || [];
-    const items = [];
-    for (const entry of grid) {
-      const v = entry.richItemRenderer?.content?.videoRenderer;
-      if (!v) continue;
-      const thumb = v.thumbnail?.thumbnails?.at(-1)?.url || '';
-      items.push({
+    const chHtml = await chRes.text();
+    const idMatch = chHtml.match(/"channelId":"(UC[a-zA-Z0-9_-]{22})"/);
+    if (!idMatch) return res.json({ items: [] });
+
+    const rssRes = await fetch(base + '/feeds/videos.xml?channel_id=' + idMatch[1], {
+      signal: AbortSignal.timeout(6000)
+    });
+    const xml = await rssRes.text();
+        const allEntries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)];
+    const entries = allEntries
+      .filter((m) => m[1].includes('/watch?v='))
+      .slice(0, 5);
+    const items = entries.map((m) => {
+      const block = m[1];
+      const id = block.match(/<yt:videoId>(.*?)<\/yt:videoId>/)?.[1] || '';
+      const title = block.match(/<title>(.*?)<\/title>/)?.[1] || '';
+      const mediaThumb = block.match(/<media:thumbnail url="([^"]+)"/)?.[1];
+      return {
         kind: 'video',
-        id: v.videoId,
-        title: v.title?.runs?.map((r) => r.text).join('') || '',
-        thumbnail: thumb.startsWith('//') ? `https:${thumb}` : thumb
-      });
-      if (items.length >= 5) break;
-    }
+        id,
+        title: title.replace(/&amp;/g, '&').replace(/&quot;/g, '"'),
+        thumbnail: mediaThumb || ('https://i.' + 'https://ytimg.com' + id + '/hqdefault.jpg')
+      };
+    });
     res.json({ items });
   } catch {
     res.json({ items: [] });
