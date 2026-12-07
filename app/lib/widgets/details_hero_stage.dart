@@ -73,7 +73,7 @@ class DetailsHeroStage extends StatelessWidget {
                       ),
                     ),
                   _buildCertBadge(cert, certBg, certTextColor),
-                  if (rating.isNotEmpty) _buildImdbBadge(rating),
+                  if (rating.isNotEmpty) _buildScore(rating),
                 ],
               ),
               const SizedBox(height: 12),
@@ -166,14 +166,17 @@ class DetailsHeroStage extends StatelessWidget {
       ),
     );
   }
-  Widget _buildScore(String score) {
-    // Retorna a linha formatada com o selo amarelo 'IMDb' e a pontuação ao lado
+    Widget _buildScore(String score) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Badge estilo IMDb com fundo amarelo e texto preto
-        ...(), // [Ver arquivo completo no projeto para a estrutura de Row com DecoratedBox e Text]
-        const SizedBox(width: 7),
+        Chip(
+          label: const Text('IMDb', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 11)),
+          backgroundColor: const Color(0xFFF5C518),
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsets.zero,
+        ),
+        const SizedBox(width: 6),
         Text(score, style: const TextStyle(color: Color(0xFFF5C518), fontWeight: FontWeight.w700, fontSize: 14)),
       ],
     );
@@ -212,11 +215,23 @@ class _HeroBigButtonState extends State<_HeroBigButton> {
       onTap: widget.onTap,
       onFocusChange: (f) => setState(() => _focused = f),
       onHover: (h) => setState(() => _focused = h),
-      borderRadius: BorderRadius.circular(28),
-            Text(
-              widget.label,
-              style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700),
-            ),
+            borderRadius: BorderRadius.circular(28),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(
+            color: _focused ? AppColors.focusBorder : Colors.white24,
+            width: _focused ? 2.5 : 1.0,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(widget.icon, color: fg, size: 22),
+            const SizedBox(width: 10),
+            Text(widget.label, style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
           ],
         ),
       ),
