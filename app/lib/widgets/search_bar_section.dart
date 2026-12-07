@@ -206,3 +206,20 @@ class _SearchBarSectionState extends State<SearchBarSection> {
       ),
     );
   }
+  Widget _suggestionTile(SearchDiscoverController c, int index) {
+    final label = '${c.suggestions[index]['text']}';
+    final selected = index == c.highlightedSuggestion;
+    return GestureDetector(
+      onTap: () {
+        c.textController.text = label;
+        c.executeSearch(label);
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        color: selected ? AppColors.focusBackground : Colors.transparent,
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+    );
+  }
+}
