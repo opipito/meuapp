@@ -30,25 +30,59 @@ class SearchDiscoverController extends ChangeNotifier {
   bool loadingMoreCat = false;
   bool hasMoreYt = true;
   bool hasMoreCat = true;
+  bool get hasQuery => textController.text.trim().isNotEmpty;
 
-    catalogResults = results[0];
-    youtubeResults = results[1];
-    searching = false;
+  Future<void> loadPopularInitial() async {
+    popularFallback = await ApiService.getCatalog('movie', 'tmdb_populares_filmes');
     notifyListeners();
   }
 
-  void moveSuggestion(int delta) {
+  void setFilter(String value) {
+    selectedFilter = value;
+    notifyListeners();
+    if (hasQuery) executeSearch(textController.text);
+  }
+  void onQueryChanged(String value) {
+    _debounce?.cancel();
+    final t = value.trim();
+    if (t.isEmpty) {
+      suggestions = [];
+      showSuggestions = false;
+      youtubeResults = [];
+      catalogResults = [];
+      notifyListeners();
+      return;
+    }
+      void moveSuggestion(int step) {
     if (!showSuggestions || suggestions.isEmpty) return;
-    final len = suggestions.length;
-    highlightedSuggestion = (highlightedSuggestion + delta) % len;
-    if (highlightedSuggestion < 0) highlightedSuggestion += len;
+    final total = suggestions.length;
+    highlightedSuggestion = (highlightedSuggestion + step + total) % total;
     notifyListeners();
   }
+    void applyHighlightedSuggestion() {
+    if (highlightedSuggestion < 0 || highlightedSuggestion >= suggestions.length) {
+      return;
+    }
+    final text = suggestions[highlightedSuggestion]['text'].toString();
+    textController.text = text;
+    executeSearch(text);
+  }
 
-  void applyHighlightedSuggestion() {
-    if (highlightedSuggestion < 0 || highlightedSuggestion >= suggestions.length) return;
-    final chosen = suggestions[highlightedSuggestion]['text'].toString();
-    textController.text = chosen;
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    textController.dispose();
+    super.dispose();
+  }
+
+    _debounce = Timer(const Duration(milliseconds: 250), () async {
+      suggestions = await ApiService.fetchSearchSuggestions(t);
+      highlightedSuggestion = -1;
+      showSuggestions = suggestions.isNotEmpty;
+      notifyListeners();
+    });
+  }
+
       Future<void> executeSearch(String query) async {
     final q = query.trim();
     if (q.isEmpty) return;
