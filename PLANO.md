@@ -143,3 +143,16 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
   - [x] Navegação D-Pad 2D (`↑ ↓ ← →` + `Enter`) entre barra, carrossel e grade.
 - [ ] **Próximo Passo (Pesquisa v2 - Modo TV)**:
   - [ ] Avaliar e implementar teclado virtual fixo navegável por D-Pad (estilo YouTube TV) exclusivo quando `isTvMode == true`.
+
+## Etapa Concluída — Reestruturação da Tela de Detalhes
+
+- [x] **Modularização da Tela de Detalhes**: Divisão da interface em 4 arquivos especializados (`meta_details_screen.dart`, `details_hero_stage.dart`, `details_stages_view.dart` e `details_extra_cards.dart`) mantendo todos os arquivos enxutos e fáceis de manter.
+- [x] **Layout em 3 Posições Fixas**:
+  - [x] Posição 1: Hero Stage com logo PNG, metadados completos (ano, temporadas, duração, classificação indicativa colorida, IMDb), sinopse inteira, gêneros e botões principais na base com foco inicial em **Reproduzir**.
+  - [x] Posição 2: Temporadas/Episódios (para séries), Emissoras/Produtoras, Elenco/Direção e Coleção (para filmes) com escurecimento de fundo.
+  - [x] Posição 3: Carrossel de **Títulos Semelhantes** fixo na base da tela usando o mesmo padrão visual e expansão do `PosterCard` da Home.
+- [x] **Compilação e Teste Inicial no Windows**: Build validado e rodando com navegação D-Pad entre os estágios.
+
+### Próximos Passos (Backlog)
+- [ ] **Ajustes finos da Tela de Detalhes**: Refinar transições de foco D-Pad nas bordas entre os carrosséis da Posição 2 e as Posições 1 e 3, além de ajustes visuais de espaçamento.
+- [ ] **Integração das Ações da Tela de Detalhes**: Conectar o botão **Reproduzir** ao player/seleção de streams, persistir **Minha Lista** e **Já Visto**, e habilitar clique nos episódios.

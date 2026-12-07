@@ -86,3 +86,11 @@ O aplicativo precisa ser leve o suficiente para rodar com fluidez em dispositivo
 ## Status Atual da Aba Pesquisar
 - **Concluído**: Layout unificado e estável para TV, Desktop e Mobile com títulos fixos **"Resultados do YouTube"** (carrossel horizontal infinito `1,5x` no topo) e **"Resultados do Catálogo"** (grade vertical infinita de 7 colunas abaixo), suporte a entidades circulares com foto e navegação completa via controle remoto (D-Pad).
 - **Em Avaliação**: Teclado virtual fixo navegável por D-Pad para o modo Smart TV (`isTvMode`).
+
+## Atualização de Experiência (UX) — Tela de Detalhes
+
+A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica otimizada para controle remoto (TV/D-Pad) e desktop, eliminando a rolagem vertical tradicional em favor de **3 estágios fixos na tela**:
+
+1. **Imersão Visual no Topo (Posição 1)**: A arte de fundo permanece limpa e deslocada à direita enquanto as informações essenciais (logo oficial, metadados, classificação indicativa, nota IMDb, sinopse completa e ações principais) ficam organizadas à esquerda e na base, com foco imediato no botão **Reproduzir**.
+2. **Exploração Organizada (Posição 2)**: Com um toque para baixo, o fundo escurece suavemente para destacar temporadas e episódios, emissoras/produtoras, elenco com fotos circulares e coleção.
+3. **Descoberta Contínua (Posição 3)**: Ao avançar para o último nível, a fileira de **Títulos Semelhantes** aparece ancorada na base da tela mantendo a mesma identidade visual e fluidez dos carrosséis da tela inicial.

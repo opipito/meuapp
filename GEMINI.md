@@ -70,3 +70,19 @@ Ao concluir **qualquer tarefa, correção ou nova tela**, atualize automaticamen
   - **Carrossel Horizontal Infinito ("Resultados do YouTube")**: cards 16:9 com largura `1,5x` em relação ao pôster do catálogo (`ytW = cardW * 1.5`) e paginação infinita (`loadMoreYoutube`). Canais aparecem em formato circular com diâmetro igual à altura do card do YouTube (`ytH`).
   - **Grade Vertical Infinita ("Resultados do Catálogo")**: `GridView` de 7 colunas com mesma proporção da Home (`cardH = cardW * 1.48`) e paginação infinita (`loadMoreCatalog`). Atores e produtoras aparecem centralizados em formato circular com diâmetro igual à largura do pôster (`cardW`), foto/logo e nome centralizado abaixo.
 - **Navegação D-Pad / Teclado**: suporte completo às setas `↑ ↓ ← →` e `Enter`/`Select` entre barra de busca, filtro, carrossel do YouTube, grade 2D do Catálogo e abertura do menu lateral.
+
+## Atualização — Tela de Detalhes Modularizada (3 Posições Fixas)
+
+A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação estilo TV/D-Pad em **3 posições fixas (estágios)** sem scroll vertical contínuo, mantendo a arte de fundo fixa à direita com degradê escuro para a esquerda e para baixo, e escurecimento dinâmico (`AnimatedOpacity` sobre camada preta `0.78`) nas posições 2 e 3.
+
+### Arquivos Criados e Atualizados
+* **`app/lib/screens/meta_details_screen.dart`**: Controlador principal da tela de detalhes. Gerencia o carregamento de metadados (`ApiService.getMeta`), o fundo deslocado à direita (`_buildBackdrop`), o escurecimento progressivo e a transição por teclas (`↑`, `↓`, `ESC` / `goBack`) entre os 3 estágios (`_stage = 0, 1, 2`).
+* **`app/lib/widgets/details_hero_stage.dart`**: **Posição 1 (Estágio 0)** — Exibe o logo PNG do título, linha de metadados (ano, quantidade de temporadas, duração formatada, badge colorido de classificação indicativa e selo/nota IMDb), sinopse completa sem truncamento, gêneros e os 3 botões grandes na base (`Reproduzir` com `autofocus: true`, `Adicionar à lista` e `Já visto`).
+* **`app/lib/widgets/details_stages_view.dart`**:
+  * **`DetailsStageTwo` (Posição 2 / Estágio 1)**: Carrosséis horizontais para seleção de temporadas e episódios (séries), emissoras ou produtoras, elenco e direção, e filmes da coleção (quando aplicável).
+  * **`DetailsStageThree` (Posição 3 / Estágio 2)**: Carrossel de **Títulos Semelhantes** ancorado fixo na base da tela (`Alignment.bottomLeft`), reutilizando o `PosterCard` da Home com expansão horizontal no foco.
+* **`app/lib/widgets/details_extra_cards.dart`**: Cards interativos com foco D-Pad usados na Posição 2:
+  * `DetailsEpisodeCard`: Thumbnail limpa 16:9 com degradê inferior, número do episódio (`E1`), nota IMDb e título truncado à esquerda, e duração no canto inferior direito.
+  * `DetailsPersonCard`: Foto circular (`96x96`) com borda de foco, nome e papel/função.
+  * `DetailsCompanyCard`: Card claro para logos de emissoras e produtoras.
+  * `DetailsCollectionCard`: Card horizontal 16:9 com backdrop e logo PNG sobreposto.
