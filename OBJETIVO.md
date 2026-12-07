@@ -82,3 +82,7 @@ O aplicativo precisa ser leve o suficiente para rodar com fluidez em dispositivo
 
 * **Fidelidade Visual ao Modelo Moderno:** Implementada a base proporcional da Tela Inicial inspirada no outro app (grade calculada dinamicamente pela largura da viewport para exibir 7,5 pôsteres por fileira, expansão horizontal do card ativo, Hero dividido com arte alinhada ao topo direito e metadados padronizados em PT-BR).
 * **Arquitetura Modular e Versionada:** Projeto estruturado no GitHub (`opipito/meuapp`) com separação clara entre controladores, widgets reutilizáveis e telas, garantindo leveza na execução (Windows, TV Box e Android) e agilidade nas próximas etapas.
+
+## Status Atual da Aba Pesquisar
+- **Concluído**: Layout unificado e estável para TV, Desktop e Mobile com títulos fixos **"Resultados do YouTube"** (carrossel horizontal infinito `1,5x` no topo) e **"Resultados do Catálogo"** (grade vertical infinita de 7 colunas abaixo), suporte a entidades circulares com foto e navegação completa via controle remoto (D-Pad).
+- **Em Avaliação**: Teclado virtual fixo navegável por D-Pad para o modo Smart TV (`isTvMode`).

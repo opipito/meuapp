@@ -60,3 +60,13 @@ Ao concluir **qualquer tarefa, correção ou nova tela**, atualize automaticamen
 - **Duplo teto por bloco de código:** A interface do painel lateral do navegador resume/omite qualquer bloco ```dart``` ou ```js``` que ultrapasse **50 linhas** OU **1.000 caracteres**.
 - **Envio fracionado obrigatório:** Sempre enviar código completo em blocos de **no máximo 45 linhas e até 900 caracteres por vez** (numerados como Parte 1/N, Parte 2/N...), garantindo cópia 100% intacta sem cortes.
 - **Prioridade em arquivos curtos:** Manter cada arquivo abaixo de 150–200 linhas facilita o envio em poucos blocos limpos.
+
+### Aba Pesquisar & Descobrir (`SearchDiscoverScreen`)
+- **Estado Inicial (sem pesquisa)**:
+  - Abre com foco direto na barra de pesquisa (`SearchBarSection`).
+  - Exibe **"Resultados do YouTube"** no topo com os 5 vídeos horizontais mais recentes do canal `@looke` via feed RSS (`/api/search/youtube/initial`, filtrando `/watch?v=` para excluir Shorts).
+  - Exibe **"Resultados do Catálogo"** abaixo em grade vertical de 7 colunas (desktop/TV) ou 3 colunas (mobile) com títulos populares.
+- **Estado com Pesquisa**:
+  - **Carrossel Horizontal Infinito ("Resultados do YouTube")**: cards 16:9 com largura `1,5x` em relação ao pôster do catálogo (`ytW = cardW * 1.5`) e paginação infinita (`loadMoreYoutube`). Canais aparecem em formato circular com diâmetro igual à altura do card do YouTube (`ytH`).
+  - **Grade Vertical Infinita ("Resultados do Catálogo")**: `GridView` de 7 colunas com mesma proporção da Home (`cardH = cardW * 1.48`) e paginação infinita (`loadMoreCatalog`). Atores e produtoras aparecem centralizados em formato circular com diâmetro igual à largura do pôster (`cardW`), foto/logo e nome centralizado abaixo.
+- **Navegação D-Pad / Teclado**: suporte completo às setas `↑ ↓ ← →` e `Enter`/`Select` entre barra de busca, filtro, carrossel do YouTube, grade 2D do Catálogo e abertura do menu lateral.

@@ -134,3 +134,12 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 - **Pendências anotadas**:
   1. Ajustar pontos visuais/funcionais da aba **Pesquisar** conforme feedback do usuário.
   2. Investigar pico de memória virtual (`pagefile.sys`) ao abrir `meuapp.exe` compilado em `--release` no Windows.
+
+- [x] **Tela Pesquisar & Descobrir (v1 estável)**:
+  - [x] Foco automático na barra de pesquisa ao entrar na aba.
+  - [x] Seção superior **"Resultados do YouTube"** em carrossel horizontal infinito com cards `1,5x` (16:9) e carregamento inicial dos 5 vídeos recentes do `@looke` (sem Shorts).
+  - [x] Seção inferior **"Resultados do Catálogo"** em grade vertical infinita (7 colunas) alinhada à proporção da Home.
+  - [x] Cards circulares proporcionais com foto/logo e nome centralizado abaixo para canais do YouTube (`diameter = ytH`) e pessoas/produtoras do catálogo (`diameter = cardW`).
+  - [x] Navegação D-Pad 2D (`↑ ↓ ← →` + `Enter`) entre barra, carrossel e grade.
+- [ ] **Próximo Passo (Pesquisa v2 - Modo TV)**:
+  - [ ] Avaliar e implementar teclado virtual fixo navegável por D-Pad (estilo YouTube TV) exclusivo quando `isTvMode == true`.
