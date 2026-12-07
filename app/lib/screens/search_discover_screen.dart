@@ -283,6 +283,13 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       ),
     );
   }
+    Widget _buildCatalogSection() {
+    if (_ctrl.catalogResults.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [_buildTitle('Resultados no Catálogo'), _buildCatalogList(), const SizedBox(height: 24)],
+    );
+  }
   Widget _buildCatalogList() {
     return SizedBox(
       height: _cardH + 6,
@@ -341,3 +348,20 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       Focus(focusNode: _gridFocusNode, onKeyEvent: _handleGridKey, child: _buildResultsArea()),
     ]);
   }
+  Widget _buildResultsArea() {
+    if (_ctrl.searching) return const Center(child: CircularProgressIndicator());
+    if (!_ctrl.hasQuery) return _buildInitialDiscovery();
+    if (_ctrl.catalogResults.isEmpty && _ctrl.youtubeResults.isEmpty) {
+      return const Text('Nenhum resultado encontrado.', style: AppTypography.synopsis);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildCatalogSection(), _buildYoutubeSection()]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (ctx, box) {
+      _calcMetrics(box.maxWidth);
+      return SingleChildScrollView(padding: const EdgeInsets.all(24), child: _buildBody());
+    });
+  }
+}
