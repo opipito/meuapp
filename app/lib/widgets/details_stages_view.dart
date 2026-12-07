@@ -230,7 +230,6 @@ class DetailsStageThree extends StatelessWidget {
                       width: cardW,
                       height: cardH,
                       expandedWidth: expW,
-                      autofocus: i == 0,
                       onTap: () => Navigator.of(ctx).push(
                         MaterialPageRoute(
                           builder: (_) => MetaDetailsScreen(type: (rec['type'] ?? mediaType).toString(), id: (rec['id'] ?? '').toString()),
