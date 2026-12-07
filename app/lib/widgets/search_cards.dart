@@ -26,9 +26,9 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
   @override
   Widget build(BuildContext context) {
     final initial = widget.name.isNotEmpty ? widget.name[0].toUpperCase() : '?';
-    final active = active  || widget.isSelected;
+    final active = _focused  || widget.isSelected;
     return Focus(
-      onFocusChange: (f) => setState(() => active = f),
+      onFocusChange: (f) => setState(() => _focused = f),
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent &&
             (event.logicalKey == LogicalKeyboardKey.enter ||
@@ -53,8 +53,8 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
                   color: AppColors.surfaceVariant,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: _focused ? AppColors.focusBorder : AppColors.border,
-                    width: _focused ? 2.5 : 1.0,
+                    color: active ? AppColors.focusBorder : AppColors.border,
+                    width: active ? 2.5 : 1.0,
                   ),
                 ),
                 child: widget.imageUrl != null && widget.imageUrl!.isNotEmpty
@@ -77,8 +77,8 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.metadata.copyWith(
-                  color: _focused ? AppColors.textPrimary : AppColors.textSecondary,
-                  fontWeight: _focused ? FontWeight.w600 : FontWeight.w400,
+                  color: active ? AppColors.textPrimary : AppColors.textSecondary,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ],
@@ -112,9 +112,9 @@ class _SearchYoutubeVideoCardState extends State<SearchYoutubeVideoCard> {
 
   @override
   Widget build(BuildContext context) {
-    final active = active || widget.isSelected;
+    final active = _focused || widget.isSelected;
     return Focus(
-      onFocusChange: (f) => setState(() => active = f),
+      onFocusChange: (f) => setState(() => _focused = f),
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent &&
             (event.logicalKey == LogicalKeyboardKey.enter ||
