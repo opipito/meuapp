@@ -4,6 +4,8 @@ import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/details_hero_stage.dart';
 import '../widgets/details_stages_view.dart';
+import '../widgets/stream_picker_dialog.dart';
+
 
 class MetaDetailsScreen extends StatefulWidget {
   final String type;
@@ -129,7 +131,17 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
                 isCompact: isCompact,
                 isFavorite: _isFavorite,
                 isWatched: _isWatched,
-                onPlay: () {},
+                onPlay: () => showDialog(
+                context: context,
+                builder: (_) => StreamPickerDialog(
+                  title: (meta['name'] ?? '').toString(),
+                  type: isSeries ? 'series' : 'movie',
+                  streamId: isSeries
+                      ? '${meta['imdbId'] ?? widget.id}:$_selectedSeason:1'
+                      : (meta['imdbId'] ?? widget.id).toString(),
+                ),
+              ),
+
                 onToggleFavorite: () => setState(() => _isFavorite = !_isFavorite),
                 onToggleWatched: () => setState(() => _isWatched = !_isWatched),
               ),
