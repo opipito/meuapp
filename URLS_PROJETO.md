@@ -28,6 +28,7 @@
 - "https://github.com/opipito/meuapp/blob/main/app/android/settings.gradle.kts"
 - "https://github.com/opipito/meuapp/blob/main/app/flutter_01.png"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/controllers/home_controller.dart"
+- "https://github.com/opipito/meuapp/blob/main/app/lib/controllers/player_controller.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/controllers/search_controller.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/main.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/screens/catalog_screen.dart"

@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.5.1+1")
+}
+
