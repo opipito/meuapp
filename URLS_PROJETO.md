@@ -37,6 +37,7 @@
 - "https://github.com/opipito/meuapp/blob/main/app/lib/screens/live_tv_screen.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/screens/meta_details_screen.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/screens/person_screen.dart"
+- "https://github.com/opipito/meuapp/blob/main/app/lib/screens/player_screen.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/screens/profiles_screen.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/screens/search_discover_screen.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/screens/settings_screen.dart"
