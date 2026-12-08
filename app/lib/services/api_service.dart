@@ -163,4 +163,19 @@ class ApiService {
       return null;
     }
   }
+    static Future<List<Map<String, dynamic>>> getStreams(
+    String type,
+    String streamId,
+  ) async {
+    try {
+      final res = await http
+          .get(Uri.parse('$baseUrl/api/streams/$type/$streamId'))
+          .timeout(const Duration(seconds: 12));
+      if (res.statusCode != 200) return [];
+      final list = (jsonDecode(res.body)['streams'] as List<dynamic>? ?? []);
+      return list.cast<Map<String, dynamic>>();
+    } catch (_) {
+      return [];
+    }
+  }
 }
