@@ -40,7 +40,8 @@ class _StreamPickerDialogState extends State<StreamPickerDialog> {
         {
           'name': 'Teste HLS • 1080p',
           'title': 'Big Buck Bunny (Stream de Teste do Player)',
-          'url': 'https://mux.dev',
+          'url': 'https://mux.dev' '/x36xhzz/x36xhzz.m3u8',
+
         },
       ];
       _loading = false;
