@@ -54,6 +54,7 @@
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/search_bar_section.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/search_cards.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/sidebar_nav.dart"
+- "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/stream_picker_dialog.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/pubspec.lock"
 - "https://github.com/opipito/meuapp/blob/main/app/pubspec.yaml"
 - "https://github.com/opipito/meuapp/blob/main/app/test/widget_test.dart"
