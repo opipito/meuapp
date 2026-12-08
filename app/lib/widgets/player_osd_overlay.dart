@@ -63,10 +63,48 @@ class PlayerOsdOverlay extends StatelessWidget {
           onPressed: onBack,
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
         ),
-                    const SizedBox(width: 8),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: AppTypography.rowTitle, maxLines: 1),
+              if (subtitle != null && subtitle!.isNotEmpty)
+                Text(subtitle!, style: AppTypography.synopsis, maxLines: 1),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBottomBar(double progress) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LinearProgressIndicator(
+          value: progress,
+          minHeight: 5,
+          backgroundColor: Colors.white24,
+          color: AppColors.accentBlue,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            IconButton(
+              autofocus: true,
+              onPressed: controller.togglePlay,
+              icon: Icon(
+                controller.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                color: Colors.white,
+                size: 32,
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               '${_fmt(controller.position)} / ${_fmt(controller.duration)}',
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+              style: AppTypography.synopsis,
             ),
           ],
         ),
@@ -74,3 +112,4 @@ class PlayerOsdOverlay extends StatelessWidget {
     );
   }
 }
+
