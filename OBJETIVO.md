@@ -98,3 +98,8 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 ## Atualização de Marcos — Player Híbrido Leve & VOD
 - **Player Unificado (`UnifiedPlayerController` + `PlayerScreen` + `PlayerOsdOverlay`):** Implementado e validado com reprodução real de VOD no Windows (`libmpv`) e arquitetura pronta para ExoPlayer/Media3 no Android TV.
 - **Fluxo de Reprodução:** Tela de Detalhes conectada ao seletor de fontes (`StreamPickerDialog`) e ao player nativo com controles de teclado/D-Pad.
+
+## Atualização de Marcos — Integração TorBox / AIOStreams (11/12/2026)
+
+- **Configuração Dinâmica na Interface (`SettingsScreen`)**: Adicionada opção na tela de Configurações para inserir, editar ou remover a URL de manifesto do **AIOStreams (TorBox)**, preparando o app para migrar facilmente para o futuro **AIO próprio** sem alterar a UI.
+- **Reprodução Real via TorBox Validada**: Fluxo completo testado no Windows — o seletor de fontes (`StreamPickerDialog`) une resultados da Pluto TV VOD e do AIOStreams/TorBox, abrindo direto no player nativo (`libmpv`).

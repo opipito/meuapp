@@ -91,3 +91,8 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 - **Diretriz de UI/UX TV:** Split Hero, fileiras com expansão horizontal no foco, seletor de fontes e OSD navegável por D-Pad.
 - **Android / Android TV:** Usa exclusivamente `video_player` (AndroidX Media3 / ExoPlayer) + `org.jellyfin.media3:media3-ffmpeg-decoder` (apenas áudio AC3/EAC3/DTS, vídeo no hardware). Nunca empacotar `media_kit_libs_android_video` no APK para manter o app ultra leve em celulares de entrada e TV Boxes.
 - **Windows Desktop:** Usa exclusivamente `media_kit` (`libmpv` via `media_kit_libs_windows_video`) com `--no-enable-impeller` fixado em `app/windows/runner/main.cpp` (motor gráfico Skia, evitando `EGL Context Lost` em GPUs integradas/dedicadas).
+
+## Atualização — Integração AIOStreams / TorBox (11/12/2026)
+
+- **Preferências Locais Leves (`app/lib/services/app_prefs.dart`)**: Persistência nativa em JSON (`prefs.json`) sem dependências externas para armazenar a URL do manifesto do AIOStreams/TorBox (ou futuro AIO próprio).
+- **Pré-aquecimento e Timeout (`ApiService` + `streams.js`)**: `warmUpAddon()` acorda instâncias em *cold start* ao iniciar/salvar, enquanto `/api/streams/:type/:id` consulta Pluto TV VOD e o addon externo em paralelo com timeout de 15s (backend) e 18s (app).

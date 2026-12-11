@@ -163,3 +163,14 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 - **Próximo Ponto de Retomada:**
   1. Remover o item de teste HLS em `stream_picker_dialog.dart` (exibir estado vazio limpo quando não houver stream) e ligar o clique nos episódios do Estágio 1 ao `StreamPickerDialog`.
   2. Integrar **Debrid e Addons externos** no backend (`backend/src/routes/streams.js`) e adicionar seleção de faixas de **Áudio e Legendas** no OSD do player.
+
+## Etapa Concluída — Integração AIOStreams / TorBox & Preferências (11/12/2026)
+
+- **Arquivos Criados/Atualizados**:
+  - `app/lib/services/app_prefs.dart` (novo): persistência local leve em JSON (`aioStreamsUrl`).
+  - `backend/src/routes/streams.js`: consulta paralela Pluto TV VOD + addon externo (`addonUrl` ou `AIOSTREAMS_URL` do `.env`) com timeout de 15s.
+  - `app/lib/services/api_service.dart`, `app/lib/screens/settings_screen.dart` e `app/lib/main.dart`: carga inicial, diálogo de configuração em Configurações, `warmUpAddon()` e envio de `addonUrl` para `getStreams` (timeout 18s).
+- **Próximo Ponto de Retomada**:
+  1. Remover o stream de teste HLS (`Big Buck Bunny`) de `app/lib/widgets/stream_picker_dialog.dart` e exibir estado vazio limpo quando não houver fontes.
+  2. Conectar o clique nos episódios do Estágio 1 (`details_stages_view.dart`) ao `StreamPickerDialog`.
+  3. Adicionar seleção de faixas de **Áudio e Legendas** no OSD do player (`player_osd_overlay.dart`).
