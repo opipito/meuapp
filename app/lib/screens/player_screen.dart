@@ -65,11 +65,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     _ctrl.resetHideTimer();
   }
-    String _trackLabel(String? title, String? language, String fallback) {
-    final parts = [title?.trim() ?? '', language?.trim() ?? '']
-        .where((s) => s.isNotEmpty)
-        .toList();
-    return parts.isEmpty ? fallback : parts.join(' · ');
+      String _trackLabel(String? title, String? language, String fallback) {
+    final t = title?.trim() ?? '';
+    if (t.isNotEmpty) return t;
+    final lang = language?.trim() ?? '';
+    return lang.isNotEmpty ? lang : fallback;
   }
 
   void _openAudioDialog() {
