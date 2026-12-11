@@ -44,6 +44,8 @@
 - "https://github.com/opipito/meuapp/blob/main/app/lib/services/api_service.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/services/app_prefs.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/theme/app_theme.dart"
+- "https://github.com/opipito/meuapp/blob/main/app/lib/utils/player_time_format.dart"
+- "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/app/lib/widgets/player_timeline_row.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/details_extra_cards.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/details_hero_stage.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/details_stages_view.dart"
