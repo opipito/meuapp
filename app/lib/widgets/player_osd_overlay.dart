@@ -10,9 +10,11 @@ class PlayerOsdOverlay extends StatelessWidget {
   final VoidCallback onBack;
   final Duration? previewPosition;
   final bool timelineFocused;
+  final FocusNode? playFocusNode;
   final VoidCallback? onAudio;
   final VoidCallback? onSubtitles;
-  const PlayerOsdOverlay({
+
+    const PlayerOsdOverlay({
     super.key,
     required this.title,
     this.subtitle,
@@ -20,41 +22,23 @@ class PlayerOsdOverlay extends StatelessWidget {
     required this.onBack,
     this.previewPosition,
     this.timelineFocused = false,
+    this.playFocusNode,
     this.onAudio,
     this.onSubtitles,
   });
 
   static const double _btnSize = 44;
   static const double _gap = 8;
-  Widget _btn({
-    required IconData icon,
-    required VoidCallback? onPressed,
-    bool primary = false,
-    bool autofocus = false,
-    double iconSize = 24,
-  }) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(10),
-    );
-    return SizedBox(
-      width: _btnSize,
-      height: _btnSize,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: IconButton(
-          autofocus: autofocus,
-          onPressed: onPressed,
-          padding: EdgeInsets.zero,
-          style: IconButton.styleFrom(shape: shape),
-          icon: Icon(
-            icon,
-            size: iconSize,
-            color: primary ? Colors.white : Colors.white70,
-          ),
-        ),
-      ),
-    );
-  }
+  
+    Widget _btn({
+    required IconData icon, required VoidCallback? onPressed,
+    FocusNode? focusNode, bool primary = false,
+    bool autofocus = false, double iconSize = 24,
+  }) => SizedBox(
+    width: _btnSize, height: _btnSize,
+    child: IconButton(focusNode: focusNode, autofocus: autofocus, onPressed: onPressed,
+      icon: Icon(icon, size: iconSize, color: primary ? Colors.white : Colors.white70)));
+  
   Widget _buildTitleBlock() {
     final sub = subtitle?.trim() ?? '';
     return Column(
@@ -78,35 +62,15 @@ class PlayerOsdOverlay extends StatelessWidget {
     );
   }
 
-  Widget _buildCenterControls() {
-    final playIcon = controller.isPlaying
-        ? Icons.pause_rounded
-        : Icons.play_arrow_rounded;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _btn(
-          icon: Icons.replay_10_rounded,
-          onPressed: () =>
-              controller.seekRelative(const Duration(seconds: -10)),
-        ),
-        const SizedBox(width: _gap),
-        _btn(
-          icon: playIcon,
-          onPressed: controller.togglePlay,
-          primary: true,
-          autofocus: true,
-          iconSize: 34,
-        ),
-        const SizedBox(width: _gap),
-        _btn(
-          icon: Icons.forward_10_rounded,
-          onPressed: () =>
-              controller.seekRelative(const Duration(seconds: 10)),
-        ),
-      ],
-    );
-  }
+    Widget _transportRow(VoidCallback back10, VoidCallback fwd10) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _btn(icon: Icons.replay_10_rounded, onPressed: back10),
+          _btn(icon: Icons.play_arrow_rounded, onPressed: controller.togglePlay, focusNode: playFocusNode, primary: true),
+          _btn(icon: Icons.forward_10_rounded, onPressed: fwd10),
+        ],
+      );
+
   Widget _buildRightActions() {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -151,15 +115,19 @@ class PlayerOsdOverlay extends StatelessWidget {
       ],
     );
   }
-  @override
+    @override
   Widget build(BuildContext ctx) {
     final visible = controller.showControls;
     return AnimatedOpacity(
       opacity: visible ? 1 : 0,
       duration: const Duration(milliseconds: 220),
-      child: IgnorePointer(ignoring: !visible, child: _panel()),
+      child: ExcludeFocus(
+        excluding: !visible,
+        child: IgnorePointer(ignoring: !visible, child: _panel()),
+      ),
     );
   }
+
   Widget _panel() {
     const stops = [Color(0x00000000), Color(0xE6000000)];
     final topRow = Align(alignment: Alignment.topLeft, child: _btn(icon: Icons.arrow_back_rounded, onPressed: onBack));
