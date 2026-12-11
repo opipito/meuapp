@@ -5,46 +5,40 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:video_player/video_player.dart';
 
+class UnifiedPlayerController extends ChangeNotifier {
+  final String url;
+  final Map<String, String> headers;
+  final Duration startPosition;
   double speed = 1.0;
   BoxFit fit = BoxFit.contain;
-
-  static const _speeds = [1.0, 1.25, 1.5, 2.0];
-  static const _fits = [BoxFit.contain, BoxFit.cover, BoxFit.fill];
-  Future<void> seekTo(Duration target) async {
+  static const _rates = [1.0, 1.25, 1.5, 2.0];
+  static const _modes = [BoxFit.contain, BoxFit.cover, BoxFit.fill];
+  bool get isDesktopWin => !kIsWeb && Platform.isWindows;
+  Future<void> bootDeck() async {
+    isReady = true;
+    isBuffering = false;
     resetHideTimer();
-    final clamped = target < Duration.zero
-        ? Duration.zero
-        : (duration > Duration.zero && target > duration
-            ? duration
-            : target);
-    if (isWindows) {
-      await windowsPlayer?.seek(clamped);
-    } else {
-      await androidController?.seekTo(clamped);
-    }
-  }
-
-  Future<void> seekRelative(Duration offset) async {
-    await seekTo(position + offset);
-  }
-  Future<void> cycleSpeed() async {
-    resetHideTimer();
-    final idx = _speeds.indexOf(speed);
-    speed = _speeds[(idx + 1) % _speeds.length];
-    if (isWindows) {
-      await windowsPlayer?.setRate(speed);
-    } else {
-      await androidController?.setPlaybackSpeed(speed);
-    }
     notifyListeners();
   }
-
-  void cycleFit() {
-    resetHideTimer();
-    final idx = _fits.indexOf(fit);
-    fit = _fits[(idx + 1) % _fits.length];
-    notifyListeners();
-  }
+  bool ready = false;
+  bool playing = false;
+  bool buffering = true;
+  bool hudOpen = true;
+  Duration elapsed = Duration.zero;
+  Duration length = Duration.zero;
+Future<void> bootStream() async {
+  try {
+    isWindows ? await _bootDesktop() : await _bootMobile();
+    isReady = true; isBuffering = false;
+    resetHideTimer(); notifyListeners();
+  } catch (err) { errorMessage = '$err'; notifyListeners(); }
+}
+Future<void> jumpToMoment(Duration dest) async {
+  final cap = duration > Duration.zero && dest > duration ? duration : dest;
+  final safe = cap < Duration.zero ? Duration.zero : cap;
+  isWindows ? await windowsPlayer?.seek(safe) : await androidController?.seekTo(safe);
+  resetHideTimer();
+}
   void resetHideTimer() {
     showControls = true;
     notifyListeners();
