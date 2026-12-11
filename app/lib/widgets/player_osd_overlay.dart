@@ -1,115 +1,153 @@
 import 'package:flutter/material.dart';
 import '../controllers/player_controller.dart';
 import '../theme/app_theme.dart';
+import 'player_timeline_row.dart';
 
 class PlayerOsdOverlay extends StatelessWidget {
   final String title;
   final String? subtitle;
   final UnifiedPlayerController controller;
   final VoidCallback onBack;
-
+  final Duration? previewPosition;
+  final bool timelineFocused;
+  final VoidCallback? onAudio;
+  final VoidCallback? onSubtitles;
   const PlayerOsdOverlay({
     super.key,
     required this.title,
     this.subtitle,
     required this.controller,
     required this.onBack,
+    this.previewPosition,
+    this.timelineFocused = false,
+    this.onAudio,
+    this.onSubtitles,
   });
 
-  String _fmt(Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return h > 0 ? '$h:$m:$s' : '$m:$s';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final totalMs = controller.duration.inMilliseconds;
-    final posMs = controller.position.inMilliseconds;
-    final progress = totalMs > 0 ? (posMs / totalMs).clamp(0.0, 1.0) : 0.0;
-
-    return AnimatedOpacity(
-      opacity: controller.showControls ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 220),
-      child: IgnorePointer(
-        ignoring: !controller.showControls,
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xCC000000), Colors.transparent, Color(0xE6000000)],
-              stops: [0.0, 0.45, 1.0],
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildTopBar(),
-              _buildBottomBar(progress),
-            ],
+  static const double _btnSize = 44;
+  static const double _gap = 8;
+  Widget _btn({
+    required IconData icon,
+    required VoidCallback? onPressed,
+    bool primary = false,
+    bool autofocus = false,
+    double iconSize = 24,
+  }) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+    );
+    return SizedBox(
+      width: _btnSize,
+      height: _btnSize,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: IconButton(
+          autofocus: autofocus,
+          onPressed: onPressed,
+          padding: EdgeInsets.zero,
+          style: IconButton.styleFrom(shape: shape),
+          icon: Icon(
+            icon,
+            size: iconSize,
+            color: primary ? Colors.white : Colors.white70,
           ),
         ),
       ),
     );
   }
-
-  Widget _buildTopBar() {
-    return Row(
+  Widget _buildTitleBlock() {
+    final sub = subtitle?.trim() ?? '';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        IconButton(
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+        Text(
+          title,
+          style: AppTypography.rowTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        if (sub.isNotEmpty)
+          Text(
+            sub,
+            style: AppTypography.synopsis,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildCenterControls() {
+    final playIcon = controller.isPlaying
+        ? Icons.pause_rounded
+        : Icons.play_arrow_rounded;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _btn(
+          icon: Icons.replay_10_rounded,
+          onPressed: () =>
+              controller.seekRelative(const Duration(seconds: -10)),
+        ),
+        const SizedBox(width: _gap),
+        _btn(
+          icon: playIcon,
+          onPressed: controller.togglePlay,
+          primary: true,
+          autofocus: true,
+          iconSize: 34,
+        ),
+        const SizedBox(width: _gap),
+        _btn(
+          icon: Icons.forward_10_rounded,
+          onPressed: () =>
+              controller.seekRelative(const Duration(seconds: 10)),
+        ),
+      ],
+    );
+  }
+  Widget _buildRightActions() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _btn(icon: Icons.record_voice_over_rounded, onPressed: onAudio),
+        const SizedBox(width: _gap),
+        _btn(icon: Icons.subtitles_rounded, onPressed: onSubtitles),
+        const SizedBox(width: _gap),
+        _btn(icon: Icons.speed_rounded, onPressed: controller.cycleSpeed),
+        const SizedBox(width: _gap),
+        _btn(icon: Icons.fit_screen_rounded, onPressed: controller.cycleFit),
+      ],
+    );
+  }
+
+  Widget _buildBottomArea() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PlayerTimelineRow(
+          position: controller.position,
+          duration: controller.duration,
+          previewPosition: previewPosition,
+          focused: timelineFocused,
+        ),
+        const SizedBox(height: 14),
+        FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Row(
             children: [
-              Text(title, style: AppTypography.rowTitle, maxLines: 1),
-              if (subtitle != null && subtitle!.isNotEmpty)
-                Text(subtitle!, style: AppTypography.synopsis, maxLines: 1),
+              Expanded(child: _buildTitleBlock()),
+              _buildCenterControls(),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _buildRightActions(),
+                ),
+              ),
             ],
           ),
         ),
       ],
     );
   }
-
-  Widget _buildBottomBar(double progress) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        LinearProgressIndicator(
-          value: progress,
-          minHeight: 5,
-          backgroundColor: Colors.white24,
-          color: AppColors.accentBlue,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            IconButton(
-              autofocus: true,
-              onPressed: controller.togglePlay,
-              icon: Icon(
-                controller.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: Colors.white,
-                size: 32,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${_fmt(controller.position)} / ${_fmt(controller.duration)}',
-              style: AppTypography.synopsis,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
