@@ -121,4 +121,29 @@ class UnifiedPlayerController extends ChangeNotifier {
     windowsPlayer?.dispose();
     super.dispose();
   }
+    List<AudioTrack> get audioTracks {
+    final raw = windowsPlayer?.state.tracks.audio ?? const [];
+    return raw.where((t) => t.id != 'auto' && t.id != 'no').toList();
+  }
+
+  List<SubtitleTrack> get subtitleTracks {
+    final raw = windowsPlayer?.state.tracks.subtitle ?? const [];
+    return raw.where((t) => t.id != 'auto' && t.id != 'no').toList();
+  }
+
+  String get currentAudioId => windowsPlayer?.state.track.audio.id ?? '';
+  String get currentSubtitleId =>
+      windowsPlayer?.state.track.subtitle.id ?? 'no';
+
+  Future<void> setAudioTrack(AudioTrack track) async {
+    resetHideTimer();
+    await windowsPlayer?.setAudioTrack(track);
+    notifyListeners();
+  }
+
+  Future<void> setSubtitleTrack(SubtitleTrack? track) async {
+    resetHideTimer();
+    await windowsPlayer?.setSubtitleTrack(track ?? SubtitleTrack.no());
+    notifyListeners();
+  }
 }

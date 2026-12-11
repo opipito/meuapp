@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 import '../controllers/player_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/player_osd_overlay.dart';
+import '../widgets/player_track_dialog.dart';
 
 class PlayerScreen extends StatefulWidget {
   final String title;
@@ -62,6 +63,58 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     _ctrl.resetHideTimer();
   }
+    String _trackLabel(String? title, String? language, String fallback) {
+    final parts = [title?.trim() ?? '', language?.trim() ?? '']
+        .where((s) => s.isNotEmpty)
+        .toList();
+    return parts.isEmpty ? fallback : parts.join(' · ');
+  }
+
+  void _openAudioDialog() {
+    final options = _ctrl.audioTracks
+        .map(
+          (t) => TrackOption(
+            id: t.id,
+            label: _trackLabel(t.title, t.language, 'Faixa ${t.id}'),
+            onSelect: () => _ctrl.setAudioTrack(t),
+          ),
+        )
+        .toList();
+    showDialog<void>(
+      context: context,
+      builder: (_) => PlayerTrackDialog(
+        title: 'Idiomas',
+        selectedId: _ctrl.currentAudioId,
+        options: options,
+      ),
+    );
+  }
+
+  void _openSubtitleDialog() {
+    final options = <TrackOption>[
+      TrackOption(
+        id: 'no',
+        label: 'Desligada',
+        onSelect: () => _ctrl.setSubtitleTrack(null),
+      ),
+      ..._ctrl.subtitleTracks.map(
+        (t) => TrackOption(
+          id: t.id,
+          label: _trackLabel(t.title, t.language, 'Legenda ${t.id}'),
+          onSelect: () => _ctrl.setSubtitleTrack(t),
+        ),
+      ),
+    ];
+    showDialog<void>(
+      context: context,
+      builder: (_) => PlayerTrackDialog(
+        title: 'Legendas',
+        selectedId: _ctrl.currentSubtitleId,
+        options: options,
+      ),
+    );
+  }
+
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -135,13 +188,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
             _buildVideo(),
             if (_ctrl.isBuffering)
               const Center(child: CircularProgressIndicator()),
-            PlayerOsdOverlay(
+                        PlayerOsdOverlay(
               title: widget.title,
               subtitle: widget.subtitle,
               controller: _ctrl,
               onBack: () => Navigator.of(context).pop(),
               previewPosition: _previewPos,
               timelineFocused: _timelineFocused,
+              onAudio: _openAudioDialog,
+              onSubtitles: _openSubtitleDialog,
             ),
           ],
         ),
