@@ -6,7 +6,7 @@ import '../controllers/player_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/player_osd_overlay.dart';
 
-cclass PlayerScreen extends StatefulWidget {
+class PlayerScreen extends StatefulWidget {
   final String title;
   final String? subtitle;
   final String streamUrl;
