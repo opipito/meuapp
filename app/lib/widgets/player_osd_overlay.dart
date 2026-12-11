@@ -62,14 +62,13 @@ class PlayerOsdOverlay extends StatelessWidget {
     );
   }
 
-      Widget _centerBar(VoidCallback prev, VoidCallback next) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _btn(icon: Icons.replay_10_rounded, onPressed: prev),
-          _btn(icon: Icons.pause_rounded, onPressed: controller.togglePlay),
-          _btn(icon: Icons.forward_10_rounded, onPressed: next),
-        ],
-      );
+        Widget _buildCenterControls() => Row(mainAxisSize: MainAxisSize.min, children: [
+    _btn(icon: Icons.replay_10_rounded, onPressed: () => controller.seekRelative(const Duration(seconds: -10))),
+    const SizedBox(width: _gap),
+    _btn(icon: controller.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, onPressed: controller.togglePlay, focusNode: playFocusNode, primary: true, autofocus: true, iconSize: 34),
+    const SizedBox(width: _gap),
+    _btn(icon: Icons.forward_10_rounded, onPressed: () => controller.seekRelative(const Duration(seconds: 10))),
+  ]);
 
   Widget _buildRightActions() {
     return Row(
