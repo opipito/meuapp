@@ -6,9 +6,10 @@ import '../controllers/player_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/player_osd_overlay.dart';
 
-class VideoStagePage extends StatefulWidget {
-  const VideoStagePage({super.key, required this.label});
-  final String label;
+class PlaybackView extends StatefulWidget {
+  final String mediaLink;
+  const PlaybackView({super.key, required this.mediaLink});
   @override
-  State<VideoStagePage> createState() => _VideoStageState();
+  State<PlaybackView> createState() => _PlaybackViewState();
 }
+
