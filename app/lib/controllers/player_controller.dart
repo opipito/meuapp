@@ -53,39 +53,29 @@ class UnifiedPlayerController extends ChangeNotifier {
       Media(url, httpHeaders: headers, start: startPosition),
     );
   }
-  Future<void> _initAndroid() async {
-    final ctrl = VideoPlayerController.networkUrl(Uri.parse(url), httpHeaders: headers);
+    Future<void> _initAndroid() async {
+    final ctrl = VideoPlayerController.networkUrl(
+      Uri.parse(url),
+      httpHeaders: headers,
+    );
     androidController = ctrl;
     await ctrl.initialize();
     if (startPosition > Duration.zero) await ctrl.seekTo(startPosition);
     await ctrl.play();
+    duration = ctrl.value.duration;
+    _posTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      final v = androidController?.value;
+      if (v == null) return;
+      position = v.position;
+      duration = v.duration;
+      isPlaying = v.isPlaying;
+      isBuffering = v.isBuffering;
+      notifyListeners();
+    });
   }
   Future<void> togglePlay() async {
     resetHideTimer();
-    if (isWindows) return windowsPlayer?.playOrPause();
+    if (isWindows) { await windowsPlayer?.playOrPause(); return; }
     final ac = androidController;
     if (ac != null) await (isPlaying ? ac.pause() : ac.play());
   }
-Future<void> seekTo(Duration target) async {
-  resetHideTimer();
-  final max = duration > Duration.zero ? duration : target;
-  final goal = target < Duration.zero ? Duration.zero : (target > max ? max : target);
-  await (isWindows ? windowsPlayer?.seek(goal) : androidController?.seekTo(goal));
-}
-  void restartOverlayClock() {
-    showControls = true;
-    _hideTimer?.cancel();
-    _hideTimer = Timer(const Duration(seconds: 4), () {
-      if (isPlaying) { showControls = false; notifyListeners(); }
-    });
-    notifyListeners();
-  }
-  @override
-  void dispose() {
-    _hideTimer?.cancel();
-    _posTimer?.cancel();
-    androidController?.dispose();
-    windowsPlayer?.dispose();
-    super.dispose();
-  }
-}
