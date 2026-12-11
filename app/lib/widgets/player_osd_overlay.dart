@@ -160,3 +160,10 @@ class PlayerOsdOverlay extends StatelessWidget {
       child: IgnorePointer(ignoring: !visible, child: _panel()),
     );
   }
+  Widget _panel() {
+    const stops = [Color(0x00000000), Color(0xE6000000)];
+    final topRow = Align(alignment: Alignment.topLeft, child: _btn(icon: Icons.arrow_back_rounded, onPressed: onBack));
+    final body = Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [topRow, _buildBottomArea()]);
+    return Container(padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24), decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: stops)), child: body);
+  }
+}
