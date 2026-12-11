@@ -62,12 +62,12 @@ class PlayerOsdOverlay extends StatelessWidget {
     );
   }
 
-    Widget _transportRow(VoidCallback back10, VoidCallback fwd10) => Row(
+      Widget _centerBar(VoidCallback prev, VoidCallback next) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _btn(icon: Icons.replay_10_rounded, onPressed: back10),
-          _btn(icon: Icons.play_arrow_rounded, onPressed: controller.togglePlay, focusNode: playFocusNode, primary: true),
-          _btn(icon: Icons.forward_10_rounded, onPressed: fwd10),
+          _btn(icon: Icons.replay_10_rounded, onPressed: prev),
+          _btn(icon: Icons.pause_rounded, onPressed: controller.togglePlay),
+          _btn(icon: Icons.forward_10_rounded, onPressed: next),
         ],
       );
 
