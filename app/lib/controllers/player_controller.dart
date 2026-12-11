@@ -79,3 +79,46 @@ class UnifiedPlayerController extends ChangeNotifier {
     final ac = androidController;
     if (ac != null) await (isPlaying ? ac.pause() : ac.play());
   }
+  Future<void> seekTo(Duration dest) async {
+    resetHideTimer();
+    final top = duration > Duration.zero ? duration : dest;
+    final pos = dest < Duration.zero ? Duration.zero : (dest > top ? top : dest);
+    await (isWindows ? windowsPlayer?.seek(pos) : androidController?.seekTo(pos));
+  }
+  Future<void> seekRelative(Duration delta) => seekTo(position + delta);
+
+  Future<void> cycleSpeed() async {
+    resetHideTimer();
+    const list = [1.0, 1.25, 1.5, 2.0];
+    speed = list[(list.indexOf(speed) + 1) % list.length];
+    isWindows ? await windowsPlayer?.setRate(speed) : await androidController?.setPlaybackSpeed(speed);
+    notifyListeners();
+  }
+
+  void cycleFit() {
+    resetHideTimer();
+    const list = [BoxFit.contain, BoxFit.cover, BoxFit.fill];
+    fit = list[(list.indexOf(fit) + 1) % list.length];
+    notifyListeners();
+  }
+  void resetHideTimer() {
+    showControls = true;
+    notifyListeners();
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(seconds: 4), () {
+      if (isPlaying) {
+        showControls = false;
+        notifyListeners();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    _posTimer?.cancel();
+    androidController?.dispose();
+    windowsPlayer?.dispose();
+    super.dispose();
+  }
+}
