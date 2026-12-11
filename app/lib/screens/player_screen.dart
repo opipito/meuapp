@@ -28,10 +28,10 @@ class PlayerScreen extends StatefulWidget {
 }
 class _PlayerScreenState extends State<PlayerScreen> {
   late final UnifiedPlayerController _ctrl;
+  final _playFocus = FocusNode();
   bool _timelineFocused = false;
   Duration? _previewPos;
-
-  @override
+    @override
   void initState() {
     super.initState();
     _ctrl = UnifiedPlayerController(
@@ -46,9 +46,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    _playFocus.dispose();
     _ctrl.dispose();
     super.dispose();
   }
+
   Duration _clampPos(Duration target) {
     final max = _ctrl.duration;
     if (target < Duration.zero) return Duration.zero;
@@ -115,48 +117,55 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 
-  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+    void _focusPlay() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _playFocus.requestFocus();
+    });
+  }
+    KeyEventResult _handleKey(FocusNode node, KeyEvent ev) {
+    if (ev is! KeyDownEvent && ev is! KeyRepeatEvent) return KeyEventResult.ignored;
+    final k = ev.logicalKey;
+    final ok = k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.select;
+    if (!_ctrl.showControls) {
+      if (ok) { _ctrl.resetHideTimer(); _focusPlay(); _ctrl.togglePlay(); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowUp) { _ctrl.resetHideTimer(); _focusPlay(); return KeyEventResult.handled; }
       return KeyEventResult.ignored;
     }
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowUp && !_timelineFocused) {
-      setState(() {
-        _timelineFocused = true;
-        _previewPos = _ctrl.position;
-      });
+    if (k == LogicalKeyboardKey.arrowUp && !_timelineFocused) {
+      setState(() { _timelineFocused = true; _previewPos = _ctrl.position; });
       _ctrl.resetHideTimer();
       return KeyEventResult.handled;
     }
     if (!_timelineFocused) return KeyEventResult.ignored;
-    if (key == LogicalKeyboardKey.arrowLeft) {
+    if (k == LogicalKeyboardKey.arrowLeft) {
       _stepPreview(const Duration(seconds: -10));
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.arrowRight) {
+    if (k == LogicalKeyboardKey.arrowRight) {
       _stepPreview(const Duration(seconds: 10));
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.arrowDown ||
-        key == LogicalKeyboardKey.escape) {
+    if (k == LogicalKeyboardKey.arrowDown || k == LogicalKeyboardKey.escape) {
       setState(() {
         _timelineFocused = false;
         _previewPos = null;
       });
+      _focusPlay();
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.select) {
+    if (ok) {
       final target = _previewPos;
       setState(() {
         _timelineFocused = false;
         _previewPos = null;
       });
+      _focusPlay();
       if (target != null) _ctrl.seekTo(target);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
   }
+
   Widget _buildVideo() {
     if (_ctrl.isWindows) {
       final vc = _ctrl.windowsVideoController;
@@ -188,13 +197,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
             _buildVideo(),
             if (_ctrl.isBuffering)
               const Center(child: CircularProgressIndicator()),
-                        PlayerOsdOverlay(
+            PlayerOsdOverlay(
               title: widget.title,
               subtitle: widget.subtitle,
               controller: _ctrl,
               onBack: () => Navigator.of(context).pop(),
               previewPosition: _previewPos,
               timelineFocused: _timelineFocused,
+              playFocusNode: _playFocus,
               onAudio: _openAudioDialog,
               onSubtitles: _openSubtitleDialog,
             ),
