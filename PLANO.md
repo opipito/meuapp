@@ -156,3 +156,10 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 ### Próximos Passos (Backlog)
 - [ ] **Ajustes finos da Tela de Detalhes**: Refinar transições de foco D-Pad nas bordas entre os carrosséis da Posição 2 e as Posições 1 e 3, além de ajustes visuais de espaçamento.
 - [ ] **Integração das Ações da Tela de Detalhes**: Conectar o botão **Reproduzir** ao player/seleção de streams, persistir **Minha Lista** e **Já Visto**, e habilitar clique nos episódios.
+
+## Etapa Concluída — Player Unificado (Media3 + libmpv) e Conexão VOD
+- **Dependências & Nativo:** `video_player` + `media3-ffmpeg-decoder` (Android), `media_kit` + `media_kit_libs_windows_video` (Windows) e Skia (`--no-enable-impeller`) fixado em `app/windows/runner/main.cpp`.
+- **Arquivos Criados/Atualizados:** `app/lib/controllers/player_controller.dart`, `app/lib/widgets/player_osd_overlay.dart`, `app/lib/screens/player_screen.dart`, `app/lib/widgets/stream_picker_dialog.dart`, `app/lib/services/api_service.dart` (`getStreams`) e `app/lib/screens/meta_details_screen.dart` (`onPlay`).
+- **Próximo Ponto de Retomada:**
+  1. Remover o item de teste HLS em `stream_picker_dialog.dart` (exibir estado vazio limpo quando não houver stream) e ligar o clique nos episódios do Estágio 1 ao `StreamPickerDialog`.
+  2. Integrar **Debrid e Addons externos** no backend (`backend/src/routes/streams.js`) e adicionar seleção de faixas de **Áudio e Legendas** no OSD do player.

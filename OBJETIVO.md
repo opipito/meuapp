@@ -94,3 +94,7 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 1. **Imersão Visual no Topo (Posição 1)**: A arte de fundo permanece limpa e deslocada à direita enquanto as informações essenciais (logo oficial, metadados, classificação indicativa, nota IMDb, sinopse completa e ações principais) ficam organizadas à esquerda e na base, com foco imediato no botão **Reproduzir**.
 2. **Exploração Organizada (Posição 2)**: Com um toque para baixo, o fundo escurece suavemente para destacar temporadas e episódios, emissoras/produtoras, elenco com fotos circulares e coleção.
 3. **Descoberta Contínua (Posição 3)**: Ao avançar para o último nível, a fileira de **Títulos Semelhantes** aparece ancorada na base da tela mantendo a mesma identidade visual e fluidez dos carrosséis da tela inicial.
+
+## Atualização de Marcos — Player Híbrido Leve & VOD
+- **Player Unificado (`UnifiedPlayerController` + `PlayerScreen` + `PlayerOsdOverlay`):** Implementado e validado com reprodução real de VOD no Windows (`libmpv`) e arquitetura pronta para ExoPlayer/Media3 no Android TV.
+- **Fluxo de Reprodução:** Tela de Detalhes conectada ao seletor de fontes (`StreamPickerDialog`) e ao player nativo com controles de teclado/D-Pad.

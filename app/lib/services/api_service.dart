@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'app_prefs.dart';
 
 class MediaItem {
   final String id;
@@ -163,14 +164,22 @@ class ApiService {
       return null;
     }
   }
-    static Future<List<Map<String, dynamic>>> getStreams(
+  static void warmUpAddon() {
+    final url = AppPrefs.aioStreamsUrl.trim();
+    if (url.isEmpty) return;
+    final clean = url.replaceAll(RegExp(r'/manifest\.json$', caseSensitive: false), '');
+    http.get(Uri.parse('$clean/manifest.json')).timeout(const Duration(seconds: 12)).catchError((_) => http.Response('', 200));
+  }
+
+  static Future<List<Map<String, dynamic>>> getStreams(
     String type,
     String streamId,
   ) async {
     try {
-      final res = await http
-          .get(Uri.parse('$baseUrl/api/streams/$type/$streamId'))
-          .timeout(const Duration(seconds: 12));
+      final addon = AppPrefs.aioStreamsUrl.trim();
+      final query = addon.isNotEmpty ? '?addonUrl=${Uri.encodeQueryComponent(addon)}' : '';
+      final uri = Uri.parse('$baseUrl/api/streams/$type/$streamId$query');
+      final res = await http.get(uri).timeout(const Duration(seconds: 18));
       if (res.statusCode != 200) return [];
       final list = (jsonDecode(res.body)['streams'] as List<dynamic>? ?? []);
       return list.cast<Map<String, dynamic>>();

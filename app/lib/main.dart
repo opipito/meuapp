@@ -12,11 +12,16 @@ import 'screens/catalog_screen.dart';
 import 'screens/live_tv_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/profiles_screen.dart';
+import 'services/api_service.dart';
+import 'services/app_prefs.dart';
+
 
 bool get isWindowsDesktop => !kIsWeb && Platform.isWindows;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppPrefs.load();
+  ApiService.warmUpAddon();
   if (isWindowsDesktop) {
     MediaKit.ensureInitialized();
     await windowManager.ensureInitialized();

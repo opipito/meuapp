@@ -86,3 +86,8 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
   * `DetailsPersonCard`: Foto circular (`96x96`) com borda de foco, nome e papel/função.
   * `DetailsCompanyCard`: Card claro para logos de emissoras e produtoras.
   * `DetailsCollectionCard`: Card horizontal 16:9 com backdrop e logo PNG sobreposto.
+
+## Motores de Vídeo e Gráficos por Plataforma (Decisão Fixada)
+- **Diretriz de UI/UX TV:** Split Hero, fileiras com expansão horizontal no foco, seletor de fontes e OSD navegável por D-Pad.
+- **Android / Android TV:** Usa exclusivamente `video_player` (AndroidX Media3 / ExoPlayer) + `org.jellyfin.media3:media3-ffmpeg-decoder` (apenas áudio AC3/EAC3/DTS, vídeo no hardware). Nunca empacotar `media_kit_libs_android_video` no APK para manter o app ultra leve em celulares de entrada e TV Boxes.
+- **Windows Desktop:** Usa exclusivamente `media_kit` (`libmpv` via `media_kit_libs_windows_video`) com `--no-enable-impeller` fixado em `app/windows/runner/main.cpp` (motor gráfico Skia, evitando `EGL Context Lost` em GPUs integradas/dedicadas).
