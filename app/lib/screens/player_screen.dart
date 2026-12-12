@@ -65,11 +65,32 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     _ctrl.resetHideTimer();
   }
-      String _trackLabel(String? title, String? language, String fallback) {
+  static const _langNames = {
+    'por': 'Português', 'pt': 'Português', 'pt-br': 'Português', 'pt_br': 'Português',
+    'eng': 'Inglês', 'en': 'Inglês', 'en-us': 'Inglês', 'en-gb': 'Inglês',
+    'spa': 'Espanhol', 'es': 'Espanhol', 'es-la': 'Espanhol', 'es-419': 'Espanhol',
+    'fre': 'Francês', 'fra': 'Francês', 'fr': 'Francês',
+    'ita': 'Italiano', 'it': 'Italiano',
+    'ger': 'Alemão', 'deu': 'Alemão', 'de': 'Alemão',
+    'jpn': 'Japonês', 'ja': 'Japonês',
+    'kor': 'Coreano', 'ko': 'Coreano',
+    'rus': 'Russo', 'ru': 'Russo',
+    'chi': 'Chinês', 'zho': 'Chinês', 'zh': 'Chinês',
+  };
+
+  String _trackLabel(String? title, String? language, String fallback) {
     final t = title?.trim() ?? '';
-    if (t.isNotEmpty) return t;
     final lang = language?.trim() ?? '';
-    return lang.isNotEmpty ? lang : fallback;
+    final forced = RegExp(r'for[çc]ad|forced', caseSensitive: false).hasMatch('$t $lang');
+    String base = _langNames[lang.toLowerCase()] ?? (t.isNotEmpty ? t : lang);
+    base = base.replaceAll(RegExp(r'\s*\([^)]*\)'), '').trim();
+    if (base.isEmpty || RegExp(r'^for[çc]ad[oa]?$|^forced$', caseSensitive: false).hasMatch(base)) {
+      base = _langNames[lang.toLowerCase()] ?? fallback;
+    }
+    if (base == 'English') base = 'Inglês';
+    if (base == 'Spanish') base = 'Espanhol';
+    if (base == 'French') base = 'Francês';
+    return forced ? '$base (F)' : base;
   }
 
   void _openAudioDialog() {
@@ -82,11 +103,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
         )
         .toList();
+    final sel = _ctrl.currentAudioId;
+    final selectedId = (sel.isEmpty || sel == 'auto') && options.isNotEmpty
+        ? options.first.id
+        : sel;
     showDialog<void>(
       context: context,
       builder: (_) => PlayerTrackDialog(
         title: 'Idiomas',
-        selectedId: _ctrl.currentAudioId,
+        selectedId: selectedId,
         options: options,
       ),
     );
@@ -112,6 +137,52 @@ class _PlayerScreenState extends State<PlayerScreen> {
       builder: (_) => PlayerTrackDialog(
         title: 'Legendas',
         selectedId: _ctrl.currentSubtitleId,
+        options: options,
+      ),
+    );
+  }
+
+  void _openSpeedDialog() {
+    const speeds = [1.0, 1.25, 1.5, 1.75, 2.0];
+    final options = speeds
+        .map(
+          (s) => TrackOption(
+            id: s.toString(),
+            label: '${s == s.toInt() ? s.toInt() : s}x',
+            onSelect: () => _ctrl.setSpeed(s),
+          ),
+        )
+        .toList();
+    showDialog<void>(
+      context: context,
+      builder: (_) => PlayerTrackDialog(
+        title: 'Velocidades',
+        selectedId: _ctrl.speed.toString(),
+        options: options,
+      ),
+    );
+  }
+
+  void _openFitDialog() {
+    const fits = [
+      (BoxFit.contain, 'Conter'),
+      (BoxFit.cover, 'Preencher'),
+      (BoxFit.fill, 'Esticar'),
+    ];
+    final options = fits
+        .map(
+          (f) => TrackOption(
+            id: f.$1.name,
+            label: f.$2,
+            onSelect: () => _ctrl.setFit(f.$1),
+          ),
+        )
+        .toList();
+    showDialog<void>(
+      context: context,
+      builder: (_) => PlayerTrackDialog(
+        title: 'Ajustes',
+        selectedId: _ctrl.fit.name,
         options: options,
       ),
     );
@@ -207,6 +278,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
               playFocusNode: _playFocus,
               onAudio: _openAudioDialog,
               onSubtitles: _openSubtitleDialog,
+              onSpeed: _openSpeedDialog,
+              onFit: _openFitDialog,
             ),
           ],
         ),

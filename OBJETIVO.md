@@ -115,3 +115,8 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
   - **Filmes**: exibe apenas o título do filme alinhado à esquerda (sem subtítulo da fonte).
   - **Séries/Desenhos e Canais**: exibe o título da série/emissora em cima e `T1:E1 • Nome do Episódio` (ou nome do programa) em tamanho menor abaixo.
 - **Episódios Conectados (`MetaDetailsScreen` + `DetailsStageTwo`)**: Clique em qualquer episódio da temporada abre o `StreamPickerDialog` com temporada, número (`ep['episode']`) e título corretos.
+
+## Atualização — Player OSD e Caixas de Seleção Compactas (12/12/2026)
+
+- **Botões e Alinhamento do OSD**: Play/Pause central destacado e alinhado, e grupo de ações à direita alinhado ao timer da timeline.
+- **Caixas de Seleção Compactas (4:3)**: Diálogos de **Idiomas**, **Legendas**, **Velocidades** e **Ajustes** posicionados no canto inferior direito acima da timeline, com navegação D-Pad visível, check à esquerda da opção ativa, nomes completos de idiomas e marcação ` (F)` para legendas forçadas.

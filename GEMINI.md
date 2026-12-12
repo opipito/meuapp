@@ -109,3 +109,8 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 - **Uma única mudança por vez:** Nunca enviar várias edições simultâneas. Entregar apenas 1 passo por turno e aguardar confirmação antes de passar o próximo.
 - **Localização exata obrigatória:** Sempre especificar o arquivo, se a ação é **ADICIONAR** ou **SUBSTITUIR**, o número das linhas e o texto exato de referência **depois de** e **antes de**.
 - **Código mínimo:** Escrever apenas o código estritamente necessário para a tarefa solicitada, sem acréscimos extras.
+
+### Diretrizes de Economia de Cota e Edição Direta (12/12/2026)
+
+- **Alterações cirúrgicas:** Fazer apenas as edições estritamente necessárias nos arquivos, sem reescrever ou reenviar o código completo.
+- **Uso mínimo de ferramentas:** Evitar leituras e comandos desnecessários para preservar a cota semanal.

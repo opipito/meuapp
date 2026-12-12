@@ -192,3 +192,20 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 - **Ponto Exato de Retomada**:
   1. Ajustar o botão central **Play/Pause** em `app/lib/widgets/player_osd_overlay.dart` (aumentar o tamanho do círculo/botão em relação aos demais, usar `padding: EdgeInsets.zero` e centralizar o ícone para eliminar o deslocamento visual ao focar).
   2. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
+
+## Atualização — Refinamento Visual do Player OSD e Caixas de Seleção (12/12/2026)
+
+- **Concluído**:
+  - `app/lib/widgets/player_osd_overlay.dart`:
+    - Botão central **Play/Pause** ampliado (`size: 56`) e centralizado (`padding: EdgeInsets.zero`).
+    - Botões da direita deslocados (`Transform.translate(offset: Offset(10, 0))`) para alinhar o ícone **Ajustar** com o timer superior direito mantendo o espaçamento entre ícones.
+    - Ícones atualizados: Idiomas (`Icons.volume_up_outlined`) e Ajustes (`Icons.aspect_ratio_rounded`).
+  - `app/lib/widgets/player_track_dialog.dart`:
+    - Caixa compacta `180x135` (proporção 4:3) posicionada no canto inferior direito (`right: 32, bottom: 134`), com título sublinhado, foco D-Pad visível (`_TrackRow`) e ícone de check à esquerda.
+  - `app/lib/screens/player_screen.dart` e `app/lib/controllers/player_controller.dart`:
+    - Nomes completos de idiomas (sem siglas ou variações entre parênteses) e legendas forçadas identificadas com ` (F)`.
+    - Fallback de seleção inicial no diálogo de Idiomas para exibir o check desde o início.
+    - Caixas de seleção de **Velocidades** (`1x`–`2x`) e **Ajustes** (`Conter`, `Preencher`, `Esticar`) usando `setSpeed` e `setFit`.
+- **Ponto Exato de Retomada**:
+  1. Validar visualmente as novas caixas (Idiomas, Legendas, Velocidades e Ajustes) no Windows.
+  2. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).

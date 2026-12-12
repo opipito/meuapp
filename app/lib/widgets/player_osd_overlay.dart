@@ -13,6 +13,8 @@ class PlayerOsdOverlay extends StatelessWidget {
   final FocusNode? playFocusNode;
   final VoidCallback? onAudio;
   final VoidCallback? onSubtitles;
+  final VoidCallback? onSpeed;
+  final VoidCallback? onFit;
 
     const PlayerOsdOverlay({
     super.key,
@@ -25,6 +27,8 @@ class PlayerOsdOverlay extends StatelessWidget {
     this.playFocusNode,
     this.onAudio,
     this.onSubtitles,
+    this.onSpeed,
+    this.onFit,
   });
 
   static const double _btnSize = 44;
@@ -33,10 +37,10 @@ class PlayerOsdOverlay extends StatelessWidget {
     Widget _btn({
     required IconData icon, required VoidCallback? onPressed,
     FocusNode? focusNode, bool primary = false,
-    bool autofocus = false, double iconSize = 24,
+    bool autofocus = false, double iconSize = 24, double size = _btnSize,
   }) => SizedBox(
-    width: _btnSize, height: _btnSize,
-    child: IconButton(focusNode: focusNode, autofocus: autofocus, onPressed: onPressed,
+    width: size, height: size,
+    child: IconButton(padding: EdgeInsets.zero, focusNode: focusNode, autofocus: autofocus, onPressed: onPressed,
       icon: Icon(icon, size: iconSize, color: primary ? Colors.white : Colors.white70)));
   
   Widget _buildTitleBlock() {
@@ -65,7 +69,7 @@ class PlayerOsdOverlay extends StatelessWidget {
         Widget _buildCenterControls() => Row(mainAxisSize: MainAxisSize.min, children: [
     _btn(icon: Icons.replay_10_rounded, onPressed: () => controller.seekRelative(const Duration(seconds: -10))),
     const SizedBox(width: _gap),
-    _btn(icon: controller.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, onPressed: controller.togglePlay, focusNode: playFocusNode, primary: true, autofocus: true, iconSize: 34),
+    _btn(icon: controller.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, onPressed: controller.togglePlay, focusNode: playFocusNode, primary: true, autofocus: true, iconSize: 34, size: 56),
     const SizedBox(width: _gap),
     _btn(icon: Icons.forward_10_rounded, onPressed: () => controller.seekRelative(const Duration(seconds: 10))),
   ]);
@@ -74,13 +78,13 @@ class PlayerOsdOverlay extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _btn(icon: Icons.record_voice_over_rounded, onPressed: onAudio),
+        _btn(icon: Icons.volume_up_outlined, onPressed: onAudio),
         const SizedBox(width: _gap),
         _btn(icon: Icons.subtitles_rounded, onPressed: onSubtitles),
         const SizedBox(width: _gap),
-        _btn(icon: Icons.speed_rounded, onPressed: controller.cycleSpeed),
+        _btn(icon: Icons.speed_rounded, onPressed: onSpeed ?? controller.cycleSpeed),
         const SizedBox(width: _gap),
-        _btn(icon: Icons.fit_screen_rounded, onPressed: controller.cycleFit),
+        _btn(icon: Icons.aspect_ratio_rounded, onPressed: onFit ?? controller.cycleFit),
       ],
     );
   }
@@ -105,7 +109,10 @@ class PlayerOsdOverlay extends StatelessWidget {
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: _buildRightActions(),
+                  child: Transform.translate(
+                    offset: const Offset(10, 0),
+                    child: _buildRightActions(),
+                  ),
                 ),
               ),
             ],
