@@ -162,7 +162,7 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
                 onReachTop: () => _setStage(0, maxStage),
                 onReachBottom: () => _setStage(2, maxStage),
                 onSelectEpisode: (ep) {
-                  final n = (ep['episodeNumber'] as num?)?.toInt() ?? 1;
+                  final n = (ep['episode'] as num?)?.toInt() ?? 1;
                   final t = (ep['name'] ?? ep['title'] ?? '').toString();
                   openPicker(ep: n, epName: t);
                 },

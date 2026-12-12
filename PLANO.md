@@ -183,3 +183,12 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
   - `app/lib/widgets/player_track_dialog.dart`: diálogo navegável por D-Pad para seleção de **Idiomas** e **Legendas**.
   - `app/lib/controllers/player_controller.dart`, `player_screen.dart` e `player_osd_overlay.dart`: integração de faixas de áudio/legendas, velocidade (`1.0x`–`2.0x`), `BoxFit` e navegação D-Pad no OSD.
   - `app/lib/widgets/stream_picker_dialog.dart`: removido stream de teste HLS; exibe estado vazio limpo quando não há fontes.
+
+## Atualização — Episódios e Subtítulo Limpo no Player (12/12/2026)
+
+- **Concluído**:
+  - Removido subtítulo de fonte em filmes (`meta_details_screen.dart` passa `subtitle: null` para filmes e `T{s}:E{e} • {título}` para séries).
+  - Conectado clique nos cards de episódios (`details_stages_view.dart` -> `meta_details_screen.dart`) usando `ep['episode']` para carregar fontes do episódio selecionado.
+- **Ponto Exato de Retomada**:
+  1. Ajustar o botão central **Play/Pause** em `app/lib/widgets/player_osd_overlay.dart` (aumentar o tamanho do círculo/botão em relação aos demais, usar `padding: EdgeInsets.zero` e centralizar o ícone para eliminar o deslocamento visual ao focar).
+  2. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).

@@ -103,3 +103,9 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 - **Player OSD Modularizado (`app/lib/screens/player_screen.dart` + `player_osd_overlay.dart`)**:
   - Timeline navegável por D-Pad (`player_timeline_row.dart`) com avanço/recuo prévio via `← / →` e confirmação no `Enter`.
   - Seleção de faixas de **Áudio** e **Legendas** (`player_track_dialog.dart`), velocidade de reprodução (`1.0x`–`2.0x`) e proporção de tela (`contain`, `cover`, `fill`).
+
+### Protocolo de Edição Passo a Passo (12/12/2026)
+
+- **Uma única mudança por vez:** Nunca enviar várias edições simultâneas. Entregar apenas 1 passo por turno e aguardar confirmação antes de passar o próximo.
+- **Localização exata obrigatória:** Sempre especificar o arquivo, se a ação é **ADICIONAR** ou **SUBSTITUIR**, o número das linhas e o texto exato de referência **depois de** e **antes de**.
+- **Código mínimo:** Escrever apenas o código estritamente necessário para a tarefa solicitada, sem acréscimos extras.

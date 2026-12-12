@@ -108,3 +108,10 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 
 - **Controles Completos de Reprodução (OSD TV/Desktop)**: Implementada barra de progresso interativa via controle remoto (com pré-visualização de tempo antes de saltar), além de troca de faixas de **Áudio** e **Legendas**, velocidade (`1.0x` a `2.0x`) e ajuste de tela (`contain`, `cover`, `fill`).
 - **Seletor de Fontes em Produção (`StreamPickerDialog`)**: Removido o vídeo de demonstração; agora exibe apenas fontes reais vindas da Pluto TV VOD e do AIOStreams/TorBox.
+
+## Atualização — Detalhes e Metadados no OSD do Player (12/12/2026)
+
+- **Exibição Limpa no Player (`PlayerOsdOverlay`)**:
+  - **Filmes**: exibe apenas o título do filme alinhado à esquerda (sem subtítulo da fonte).
+  - **Séries/Desenhos e Canais**: exibe o título da série/emissora em cima e `T1:E1 • Nome do Episódio` (ou nome do programa) em tamanho menor abaixo.
+- **Episódios Conectados (`MetaDetailsScreen` + `DetailsStageTwo`)**: Clique em qualquer episódio da temporada abre o `StreamPickerDialog` com temporada, número (`ep['episode']`) e título corretos.
