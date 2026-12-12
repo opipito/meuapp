@@ -103,3 +103,8 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 
 - **Configuração Dinâmica na Interface (`SettingsScreen`)**: Adicionada opção na tela de Configurações para inserir, editar ou remover a URL de manifesto do **AIOStreams (TorBox)**, preparando o app para migrar facilmente para o futuro **AIO próprio** sem alterar a UI.
 - **Reprodução Real via TorBox Validada**: Fluxo completo testado no Windows — o seletor de fontes (`StreamPickerDialog`) une resultados da Pluto TV VOD e do AIOStreams/TorBox, abrindo direto no player nativo (`libmpv`).
+
+## Atualização de Marcos — Controles Avançados do Player (12/12/2026)
+
+- **Controles Completos de Reprodução (OSD TV/Desktop)**: Implementada barra de progresso interativa via controle remoto (com pré-visualização de tempo antes de saltar), além de troca de faixas de **Áudio** e **Legendas**, velocidade (`1.0x` a `2.0x`) e ajuste de tela (`contain`, `cover`, `fill`).
+- **Seletor de Fontes em Produção (`StreamPickerDialog`)**: Removido o vídeo de demonstração; agora exibe apenas fontes reais vindas da Pluto TV VOD e do AIOStreams/TorBox.

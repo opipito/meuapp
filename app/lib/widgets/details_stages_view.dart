@@ -14,6 +14,8 @@ class DetailsStageTwo extends StatelessWidget {
   final ValueChanged<int> onSelectSeason;
   final VoidCallback onReachTop;
   final VoidCallback onReachBottom;
+  final ValueChanged<Map<String, dynamic>>? onSelectEpisode;
+
   const DetailsStageTwo({
     super.key,
     required this.meta,
@@ -23,6 +25,7 @@ class DetailsStageTwo extends StatelessWidget {
     required this.onSelectSeason,
     required this.onReachTop,
     required this.onReachBottom,
+             this.onSelectEpisode,
   });
 
   @override
@@ -109,10 +112,13 @@ class DetailsStageTwo extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         itemCount: episodes.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-        itemBuilder: (_, i) => DetailsEpisodeCard(
-          episode: episodes[i] as Map<String, dynamic>,
-          onTap: () {},
-        ),
+        itemBuilder: (_, i) {
+          final ep = episodes[i] as Map<String, dynamic>;
+          return DetailsEpisodeCard(
+            episode: ep,
+            onTap: () => onSelectEpisode?.call(ep),
+          );
+        },
       ),
     );
   }

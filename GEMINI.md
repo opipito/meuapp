@@ -96,3 +96,10 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 
 - **Preferências Locais Leves (`app/lib/services/app_prefs.dart`)**: Persistência nativa em JSON (`prefs.json`) sem dependências externas para armazenar a URL do manifesto do AIOStreams/TorBox (ou futuro AIO próprio).
 - **Pré-aquecimento e Timeout (`ApiService` + `streams.js`)**: `warmUpAddon()` acorda instâncias em *cold start* ao iniciar/salvar, enquanto `/api/streams/:type/:id` consulta Pluto TV VOD e o addon externo em paralelo com timeout de 15s (backend) e 18s (app).
+
+## Atualização — Player OSD, Faixas e Seletor Limpo (12/12/2026)
+
+- **Seletor de Fontes Limpo (`app/lib/widgets/stream_picker_dialog.dart`)**: Removido o stream de teste HLS; exibe estado vazio limpo (`Nenhuma fonte encontrada.`) com foco D-Pad no botão `Fechar`.
+- **Player OSD Modularizado (`app/lib/screens/player_screen.dart` + `player_osd_overlay.dart`)**:
+  - Timeline navegável por D-Pad (`player_timeline_row.dart`) com avanço/recuo prévio via `← / →` e confirmação no `Enter`.
+  - Seleção de faixas de **Áudio** e **Legendas** (`player_track_dialog.dart`), velocidade de reprodução (`1.0x`–`2.0x`) e proporção de tela (`contain`, `cover`, `fill`).

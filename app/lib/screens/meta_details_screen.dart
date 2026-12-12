@@ -110,6 +110,23 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
         (!isSeries && meta['collection'] != null);
     final recs = (meta['recommendations'] as List<dynamic>? ?? []);
     final maxStage = recs.isNotEmpty ? 2 : (hasStage2 ? 1 : 0);
+
+    void openPicker({int? ep, String? epName}) {
+      final baseId = (meta['imdbId'] ?? widget.id).toString();
+      final sub = (isSeries && ep != null)
+          ? 'T$_selectedSeason:E$ep${(epName ?? '').isNotEmpty ? ' • $epName' : ''}'
+          : null;
+      showDialog(
+        context: context,
+        builder: (_) => StreamPickerDialog(
+          title: (meta['name'] ?? '').toString(),
+          subtitle: sub,
+          type: isSeries ? 'series' : 'movie',
+          streamId: isSeries ? '$baseId:$_selectedSeason:${ep ?? 1}' : baseId,
+        ),
+      );
+    }
+
     return Focus(
       onKeyEvent: (node, event) => _handleKey(node, event, maxStage, hasStage2),
       child: Scaffold(
@@ -131,17 +148,7 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
                 isCompact: isCompact,
                 isFavorite: _isFavorite,
                 isWatched: _isWatched,
-                onPlay: () => showDialog(
-                context: context,
-                builder: (_) => StreamPickerDialog(
-                  title: (meta['name'] ?? '').toString(),
-                  type: isSeries ? 'series' : 'movie',
-                  streamId: isSeries
-                      ? '${meta['imdbId'] ?? widget.id}:$_selectedSeason:1'
-                      : (meta['imdbId'] ?? widget.id).toString(),
-                ),
-              ),
-
+                onPlay: () => openPicker(ep: isSeries ? 1 : null),
                 onToggleFavorite: () => setState(() => _isFavorite = !_isFavorite),
                 onToggleWatched: () => setState(() => _isWatched = !_isWatched),
               ),
@@ -154,6 +161,11 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
                 onSelectSeason: (s) => setState(() => _selectedSeason = s),
                 onReachTop: () => _setStage(0, maxStage),
                 onReachBottom: () => _setStage(2, maxStage),
+                onSelectEpisode: (ep) {
+                  final n = (ep['episodeNumber'] as num?)?.toInt() ?? 1;
+                  final t = (ep['name'] ?? ep['title'] ?? '').toString();
+                  openPicker(ep: n, epName: t);
+                },
               ),
             if (_stage == 2)
               DetailsStageThree(

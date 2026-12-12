@@ -41,13 +41,13 @@ class _StreamPickerDialogState extends State<StreamPickerDialog> {
       _loading = false;
     });
   }
-  void _openPlayer(Map<String, dynamic> stream) {
+    void _openPlayer(Map<String, dynamic> stream) {
     Navigator.of(context).pop();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => PlayerScreen(
           title: widget.title,
-          subtitle: widget.subtitle ?? stream['name']?.toString(),
+          subtitle: widget.subtitle,
           streamUrl: stream['url'].toString(),
         ),
       ),

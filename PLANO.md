@@ -174,3 +174,12 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
   1. Remover o stream de teste HLS (`Big Buck Bunny`) de `app/lib/widgets/stream_picker_dialog.dart` e exibir estado vazio limpo quando não houver fontes.
   2. Conectar o clique nos episódios do Estágio 1 (`details_stages_view.dart`) ao `StreamPickerDialog`.
   3. Adicionar seleção de faixas de **Áudio e Legendas** no OSD do player (`player_osd_overlay.dart`).
+
+## Etapa Concluída — Refinamento do Player OSD e Faixas (12/12/2026)
+
+- **Arquivos Criados/Atualizados no Player**:
+  - `app/lib/utils/player_time_format.dart`: formatação de tempo (`HH:MM:SS`).
+  - `app/lib/widgets/player_timeline_row.dart`: barra de progresso com foco D-Pad e preview de salto.
+  - `app/lib/widgets/player_track_dialog.dart`: diálogo navegável por D-Pad para seleção de **Idiomas** e **Legendas**.
+  - `app/lib/controllers/player_controller.dart`, `player_screen.dart` e `player_osd_overlay.dart`: integração de faixas de áudio/legendas, velocidade (`1.0x`–`2.0x`), `BoxFit` e navegação D-Pad no OSD.
+  - `app/lib/widgets/stream_picker_dialog.dart`: removido stream de teste HLS; exibe estado vazio limpo quando não há fontes.
