@@ -136,3 +136,10 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 
 - **Splash de Carregamento**: Antes do início da reprodução, exibe o background do título em tela cheia com degradê inferior e o logo oficial pulsando suavemente no centro, fazendo transição suave direto para o vídeo sem OSD aberto.
 - **Indicador de Carregamento**: `CircularProgressIndicator` global atualizado com pontas arredondadas (`StrokeCap.round`).
+
+## Atualização — AIO Próprio, Seletor Inline de Fontes e Idiomas (13/12/2026)
+
+- **Agregador Próprio Integrado (`backend/`):** Substituída a dependência do AIOStreams externo por agregação direta no backend (`aio_aggregator.js` + `torbox.js` + `stream_formatter.js`), unindo Pluto TV VOD, streams HTTP diretos, TorBox Library e torrents com deduplicação por `infoHash` e checagem de cache oficial.
+- **Reprodução Instantânea e Seletor Inline (`DetailsHeroStage` + `SourceSelectorButton`):** Pré-carregamento imediato das fontes ao abrir a página de detalhes com a 1ª melhor opção pré-selecionada para abrir direto no **Reproduzir**, acompanhada do botão/caixa compacto com `ResolutionBadge` metálico e bandeirinhas vetoriais (`Idiomas:` / `Legendas:`).
+- **Padronização de Idiomas:** Lista filtrada e ordenada em `pt`, `original`, `it`, `es`, `en` e `fr` (sem duplicar o idioma original) tanto nas fontes quanto nas caixas de Áudio e Legendas do player.
+

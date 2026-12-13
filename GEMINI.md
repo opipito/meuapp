@@ -127,3 +127,8 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 ### Diretrizes de Carregamento e Transições do Player (13/12/2026)
 
 - **Splash de Carregamento:** Ao iniciar um conteúdo, exibir apenas a arte de fundo, degradê inferior e logo pulsando suavemente, iniciando a reprodução com o OSD oculto.
+
+### Diretrizes do AIO Próprio, Seletor Inline e Idiomas (13/12/2026)
+- **AIO Próprio no Backend:** Agregação paralela de fontes HTTP diretas e indexadores de torrent com deduplicação por `infoHash` (priorizando maior `seeds`), validação de cache/Library via API oficial do TorBox (`TORBOX_API_KEY` e `ADDON_URLS` apenas em variáveis de ambiente), pré-resolução da 1ª melhor fonte e rota `POST /api/streams/resolve`.
+- **Ordenação e Limites de Fontes:** Dublado PT (ilimitado) -> Legendado PT (máx. 3) -> Italiano áudio/legenda (máx. 3), ordenados internamente por disponibilidade (`Oficial/Cache TorBox` > `HTTP Direto` > `TorBox sob demanda`), resolução, qualidade e sementes.
+- **Filtro de Idiomas e Bandeirinhas:** Exibir apenas `pt`, `original`, `it`, `es`, `en` e `fr` nessa ordem (sem repetir o idioma original) tanto no botão/lista de fontes quanto no OSD do player.

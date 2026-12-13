@@ -260,3 +260,18 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 - **Ponto Exato de Retomada**:
   1. Testar a nova tela de carregamento no Windows assim que as fontes voltarem a retornar resultados.
   2. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
+
+  ## Atualização — AIO Próprio, Seletor Inline e Filtro de Idiomas (13/12/2026)
+
+- **Concluído no `backend/`**:
+  - `backend/src/utils/stream_formatter.js`: detecção de resolução, qualidade, tags (`DV`/`HDR`/`Atmos`/`5.1`), tamanho, filtro/ordem de idiomas (`pt`, `original`, `it`, `es`, `en`, `fr`), agrupamento (`Dublado PT` ilimitado -> `Legendado PT` máx. 3 -> `Italiano` máx. 3) e ordenação por disponibilidade, resolução, qualidade e `seeds`.
+  - `backend/src/services/torbox.js`: checagem em lote (`checkcached`), leitura da `Library` pessoal e resolução de torrents (`createtorrent` + `requestdl`).
+  - `backend/src/services/aio_aggregator.js`: consulta paralela aos manifestos em `ADDON_URLS` (timeout 4,5s) e deduplicação por `infoHash` priorizando maior `seeds`.
+  - `backend/src/routes/streams.js`: cache em memória (15 min), pré-resolução da 1ª melhor fonte e rota `POST /api/streams/resolve`.
+- **Concluído no `app/`**:
+  - `app/lib/widgets/resolution_badge.dart`, `lang_flag_icon.dart` e `source_selector_button.dart`: 4º botão na base da `DetailsHeroStage` exibindo resolução metálica e bandeirinhas (`Idiomas:` / `Legendas:`) fechado, e lista completa navegável por D-Pad aberto.
+  - `app/lib/services/api_service.dart`, `meta_details_screen.dart` e `player_screen.dart`: pré-carregamento ao abrir detalhes, reprodução direta no **Reproduzir**, resolução sob demanda e filtro ordenado de faixas no OSD.
+- **Ponto Exato de Retomada (Handoff Antigravity — 13/12/2026 20:09)**:
+  1. Verificar se o servidor local `backend/` está lendo `TORBOX_API_KEY` e `ADDON_URLS` do `backend/.env` (`http://localhost:3000/api/streams/movie/tt0133093`) e garantir que nenhum parâmetro/assinatura no `MetaDetailsScreen` ou `PlayerScreen` (`streamUrl` vs `url`) impeça a compilação (`flutter analyze` / `flutter run -d windows`).
+  2. Ajustar altura/borda do `SourceSelectorButton` (`height: 50`, `BorderRadius.circular(28)`) caso precise alinhar ao pixel com `_HeroBigButton`.
+  3. Iniciar a aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
