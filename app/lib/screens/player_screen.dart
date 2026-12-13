@@ -17,6 +17,7 @@ class PlayerScreen extends StatefulWidget {
   final String streamUrl;
   final Map<String, String> headers;
   final Duration startPosition;
+  final String? originalLanguage;
 
   const PlayerScreen({
     super.key,
@@ -27,6 +28,7 @@ class PlayerScreen extends StatefulWidget {
     required this.streamUrl,
     this.headers = const {},
     this.startPosition = Duration.zero,
+    this.originalLanguage,
   });
 
   @override
@@ -113,58 +115,44 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return forced ? '$base (F)' : base;
   }
 
-  void _openAudioDialog() {
-    final options = _ctrl.audioTracks
-        .map(
-          (t) => TrackOption(
-            id: t.id,
-            label: _trackLabel(t.title, t.language, 'Faixa ${t.id}'),
-            onSelect: () => _ctrl.setAudioTrack(t),
-          ),
-        )
-        .toList();
-    final sel = _ctrl.currentAudioId;
-    final selectedId = (sel.isEmpty || sel == 'auto') && options.isNotEmpty
-        ? options.first.id
-        : sel;
-    showDialog<void>(
-      context: context,
-      builder: (_) => PlayerTrackDialog(
-        title: 'Idiomas',
-        selectedId: selectedId,
-        options: options,
-        controller: _ctrl,
-      ),
-    );
+    String _normCode(String? lang, String? title) {
+    final v = '${lang ?? ''} ${title ?? ''}'.toLowerCase();
+    if (RegExp(r'\b(por|pt|pt-br|pt_br|portugu[eê]s|dub)\b').hasMatch(v)) return 'pt';
+    if (RegExp(r'\b(ita|it|italian[oa]?)\b').hasMatch(v)) return 'it';
+    if (RegExp(r'\b(spa|es|espa[nñ]ol|latino)\b').hasMatch(v)) return 'es';
+    if (RegExp(r'\b(eng|en|english|ingl[eê]s)\b').hasMatch(v)) return 'en';
+    if (RegExp(r'\b(fre|fra|fr|french|franc[eê]s)\b').hasMatch(v)) return 'fr';
+    return (lang ?? '').trim().toLowerCase();
   }
 
-  void _openSubtitleDialog() {
-    final options = <TrackOption>[
-      TrackOption(
-        id: 'no',
-        label: 'Desligada',
-        onSelect: () => _ctrl.setSubtitleTrack(null),
-      ),
-      ..._ctrl.subtitleTracks.map(
-        (t) => TrackOption(
-          id: t.id,
-          label: _trackLabel(t.title, t.language, 'Legenda ${t.id}'),
-          onSelect: () => _ctrl.setSubtitleTrack(t),
-        ),
-      ),
-    ];
-    final subId = _ctrl.currentSubtitleId;
-    final selectedSubId = (subId.isEmpty || subId == 'auto') ? 'no' : subId;
-    showDialog<void>(
-      context: context,
-      builder: (_) => PlayerTrackDialog(
-        title: 'Legendas',
-        selectedId: selectedSubId,
-        options: options,
-        controller: _ctrl,
-      ),
-    );
+  List<PlayerTrack> _filterAndSortTracks(List<PlayerTrack> tracks) {
+    final orig = _normCode(widget.originalLanguage, null);
+    final order = <String>{'pt', if (orig.isNotEmpty) orig, 'it', 'es', 'en', 'fr'}.toList();
+    final filtered = tracks.where((t) {
+      final c = _normCode(t.language, t.title);
+      return order.contains(c);
+    }).toList();
+    final base = filtered.isNotEmpty ? filtered : tracks;
+    base.sort((a, b) {
+      final ia = order.indexOf(_normCode(a.language, a.title));
+      final ib = order.indexOf(_normCode(b.language, b.title));
+      return (ia < 0 ? 99 : ia).compareTo(ib < 0 ? 99 : ib);
+    });
+    return base;
   }
+  void _openAudioDialog() {
+    final list = _filterAndSortTracks(_ctrl.audioTracks);
+    final opts = list.map((t) => TrackOption(id: t.id, label: _trackLabel(t.title, t.language, 'Faixa ${t.id}'), onSelect: () => _ctrl.setAudioTrack(t))).toList();
+    final sel = (_ctrl.currentAudioId.isEmpty || _ctrl.currentAudioId == 'auto') && opts.isNotEmpty ? opts.first.id : _ctrl.currentAudioId;
+    showDialog<void>(context: context, builder: (_) => PlayerTrackDialog(title: 'Idiomas', selectedId: sel, options: opts, controller: _ctrl));
+  }
+  void _openSubtitleDialog() {
+    final list = _filterAndSortTracks(_ctrl.subtitleTracks);
+    final opts = [TrackOption(id: 'no', label: 'Desligada', onSelect: () => _ctrl.setSubtitleTrack(null)), ...list.map((t) => TrackOption(id: t.id, label: _trackLabel(t.title, t.language, 'Legenda ${t.id}'), onSelect: () => _ctrl.setSubtitleTrack(t)))];
+    final sel = (_ctrl.currentSubtitleId.isEmpty || _ctrl.currentSubtitleId == 'auto') ? 'no' : _ctrl.currentSubtitleId;
+    showDialog<void>(context: context, builder: (_) => PlayerTrackDialog(title: 'Legendas', selectedId: sel, options: opts, controller: _ctrl));
+  }
+
 
   static const _speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 

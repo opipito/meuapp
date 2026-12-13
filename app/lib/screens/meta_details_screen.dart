@@ -24,7 +24,7 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
   bool _isFavorite = false;
   bool _isWatched = false;
   List<Map<String, dynamic>> _streams = [];
-  int _selectedStream = 0;
+  int _selectedStreamIndex = 0;
   bool _loadingStreams = false;
 
 
@@ -55,7 +55,7 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
     if (!baseId.startsWith('tt')) return;
     setState(() {
       _loadingStreams = true;
-      _selectedStream = 0;
+      _selectedStreamIndex = 0;
     });
     final list = await ApiService.getStreams(
       isSeries ? 'series' : 'movie',
@@ -137,6 +137,46 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
         (!isSeries && meta['collection'] != null);
     final recs = (meta['recommendations'] as List<dynamic>? ?? []);
     final maxStage = recs.isNotEmpty ? 2 : (hasStage2 ? 1 : 0);
+
+    Future<void> _playSelected({int? ep}) async {
+      if (_streams.isEmpty) {
+        openPicker(ep: ep);
+        return;
+      }
+      final idx = _selectedStreamIndex.clamp(0, _streams.length - 1);
+      final chosen = Map<String, dynamic>.from(_streams[idx]);
+      String url = (chosen['url'] ?? '').toString();
+      if (url.isEmpty && chosen['needsResolve'] == true) {
+        final res = await ApiService.resolveStream(
+          hash: chosen['infoHash']?.toString(),
+          magnet: chosen['magnet']?.toString(),
+          season: isSeries ? _selectedSeason : null,
+          episode: isSeries ? (ep ?? 1) : null,
+        );
+        if (!mounted) return;
+        url = (res['url'] ?? '').toString();
+        if (url.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text((res['message'] ?? 'Aguardando cache no TorBox.').toString())),
+          );
+          return;
+        }
+        setState(() => _streams[idx]['url'] = url);
+      }
+      if (!mounted || url.isEmpty) return;
+      final sub = (isSeries && ep != null) ? 'T$_selectedSeason:E$ep' : null;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => PlayerScreen(
+            url: url,
+            title: (meta['name'] ?? '').toString(),
+            subtitle: sub,
+            backdropUrl: meta['background']?.toString(),
+            logoUrl: meta['logo']?.toString(),
+          ),
+        ),
+      );
+    }
 
     void openPicker({int? ep, String? epName}) {
       final baseId = (meta['imdbId'] ?? widget.id).toString();
