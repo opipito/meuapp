@@ -16,7 +16,7 @@ class UnifiedPlayerController extends ChangeNotifier {
   VideoController? windowsVideoController;
   bool isReady = false, isPlaying = false, isBuffering = true, showControls = true;
   String? errorMessage;
-  Duration position = Duration.zero, duration = Duration.zero;
+  Duration position = Duration.zero, duration = Duration.zero, buffered = Duration.zero;
   double speed = 1.0;
   BoxFit fit = BoxFit.contain;
   Timer? _hideTimer, _posTimer;
@@ -43,6 +43,10 @@ class UnifiedPlayerController extends ChangeNotifier {
     });
     windowsPlayer!.stream.position.listen((v) {
       position = v;
+      notifyListeners();
+    });
+    windowsPlayer!.stream.buffer.listen((v) {
+      buffered = v;
       notifyListeners();
     });
     windowsPlayer!.stream.duration.listen((v) {
@@ -79,8 +83,8 @@ class UnifiedPlayerController extends ChangeNotifier {
     final ac = androidController;
     if (ac != null) await (isPlaying ? ac.pause() : ac.play());
   }
-  Future<void> seekTo(Duration dest) async {
-    resetHideTimer();
+  Future<void> seekTo(Duration dest, {bool showOsd = true}) async {
+    if (showOsd) resetHideTimer();
     final top = duration > Duration.zero ? duration : dest;
     final pos = dest < Duration.zero ? Duration.zero : (dest > top ? top : dest);
     await (isWindows ? windowsPlayer?.seek(pos) : androidController?.seekTo(pos));
@@ -110,15 +114,20 @@ class UnifiedPlayerController extends ChangeNotifier {
     const list = [BoxFit.contain, BoxFit.cover, BoxFit.fill];
     setFit(list[(list.indexOf(fit) + 1) % list.length]);
   }
+  void hideControls() {
+    _hideTimer?.cancel();
+    if (!showControls) return;
+    showControls = false;
+    notifyListeners();
+  }
+
   void resetHideTimer() {
     showControls = true;
     notifyListeners();
     _hideTimer?.cancel();
     _hideTimer = Timer(const Duration(seconds: 4), () {
-      if (isPlaying) {
-        showControls = false;
-        notifyListeners();
-      }
+      showControls = false;
+      notifyListeners();
     });
   }
 

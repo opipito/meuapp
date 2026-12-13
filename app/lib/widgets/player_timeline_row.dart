@@ -5,6 +5,7 @@ import '../utils/player_time_format.dart';
 class PlayerTimelineRow extends StatelessWidget {
   final Duration position;
   final Duration duration;
+  final Duration buffered;
   final Duration? previewPosition;
   final bool focused;
 
@@ -12,6 +13,7 @@ class PlayerTimelineRow extends StatelessWidget {
     super.key,
     required this.position,
     required this.duration,
+    this.buffered = Duration.zero,
     this.previewPosition,
     required this.focused,
   });
@@ -26,21 +28,64 @@ class PlayerTimelineRow extends StatelessWidget {
     final active = previewPosition ?? position;
     final remaining = duration - active;
     final fill = _ratio(active);
+    final buf = _ratio(buffered);
     final accent = Theme.of(context).colorScheme.primary;
+    final barH = focused ? 6.0 : 4.0;
+    final dotSize = focused ? 12.0 : 10.0;
     return Row(
       children: [
         Text(formatSmartDuration(active)),
         const SizedBox(width: 12),
         Expanded(
           child: SizedBox(
-            height: focused ? 6 : 4,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: LinearProgressIndicator(
-                value: fill,
-                backgroundColor: Colors.white24,
-                valueColor: AlwaysStoppedAnimation(accent),
-              ),
+            height: dotSize,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final w = constraints.maxWidth;
+                final dotLeft = (w * fill - dotSize / 2).clamp(0.0, (w - dotSize).clamp(0.0, w));
+                return Stack(
+                  alignment: Alignment.centerLeft,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      height: barH,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                    if (buf > 0)
+                      Container(
+                        width: w * buf,
+                        height: barH,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    if (fill > 0)
+                      Container(
+                        width: w * fill,
+                        height: barH,
+                        decoration: BoxDecoration(
+                          color: accent,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    Positioned(
+                      left: dotLeft,
+                      child: Container(
+                        width: dotSize,
+                        height: dotSize,
+                        decoration: BoxDecoration(
+                          color: accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),

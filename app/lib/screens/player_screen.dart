@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -28,9 +29,14 @@ class PlayerScreen extends StatefulWidget {
 }
 class _PlayerScreenState extends State<PlayerScreen> {
   late final UnifiedPlayerController _ctrl;
+  final _rootFocus = FocusNode();
   final _playFocus = FocusNode();
+  final _replayFocus = FocusNode();
+  FocusNode? _lastBottomFocus;
   bool _timelineFocused = false;
+  bool _timelineOnly = false;
   Duration? _previewPos;
+  Timer? _timelineOnlyTimer;
     @override
   void initState() {
     super.initState();
@@ -46,7 +52,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    _timelineOnlyTimer?.cancel();
+    _rootFocus.dispose();
     _playFocus.dispose();
+    _replayFocus.dispose();
     _ctrl.dispose();
     super.dispose();
   }
@@ -113,6 +122,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         title: 'Idiomas',
         selectedId: selectedId,
         options: options,
+        controller: _ctrl,
       ),
     );
   }
@@ -132,19 +142,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
         ),
       ),
     ];
+    final subId = _ctrl.currentSubtitleId;
+    final selectedSubId = (subId.isEmpty || subId == 'auto') ? 'no' : subId;
     showDialog<void>(
       context: context,
       builder: (_) => PlayerTrackDialog(
         title: 'Legendas',
-        selectedId: _ctrl.currentSubtitleId,
+        selectedId: selectedSubId,
         options: options,
+        controller: _ctrl,
       ),
     );
   }
 
+  static const _speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+
+  void _stepSpeed(int delta) {
+    final idx = _speeds.indexOf(_ctrl.speed);
+    final cur = idx >= 0 ? idx : _speeds.indexOf(1.0);
+    final next = (cur + delta).clamp(0, _speeds.length - 1);
+    _ctrl.setSpeed(_speeds[next]);
+  }
+
   void _openSpeedDialog() {
-    const speeds = [1.0, 1.25, 1.5, 1.75, 2.0];
-    final options = speeds
+    final options = _speeds
         .map(
           (s) => TrackOption(
             id: s.toString(),
@@ -159,6 +180,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         title: 'Velocidades',
         selectedId: _ctrl.speed.toString(),
         options: options,
+        controller: _ctrl,
       ),
     );
   }
@@ -184,6 +206,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         title: 'Ajustes',
         selectedId: _ctrl.fit.name,
         options: options,
+        controller: _ctrl,
       ),
     );
   }
@@ -193,21 +216,94 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (mounted) _playFocus.requestFocus();
     });
   }
-    KeyEventResult _handleKey(FocusNode node, KeyEvent ev) {
+    void _stepTimelineOnly(Duration delta) {
+    final base = _previewPos ?? _ctrl.position;
+    setState(() {
+      _timelineOnly = true;
+      _timelineFocused = true;
+      _previewPos = _clampPos(base + delta);
+    });
+    _timelineOnlyTimer?.cancel();
+    _timelineOnlyTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() { _timelineOnly = false; _timelineFocused = false; _previewPos = null; });
+    });
+  }
+
+  void _closeTimelineOnly() {
+    _timelineOnlyTimer?.cancel();
+    setState(() { _timelineOnly = false; _timelineFocused = false; _previewPos = null; });
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent ev) {
     if (ev is! KeyDownEvent && ev is! KeyRepeatEvent) return KeyEventResult.ignored;
     final k = ev.logicalKey;
-    final ok = k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.select;
+    if (k == LogicalKeyboardKey.add ||
+        k == LogicalKeyboardKey.numpadAdd ||
+        ev.character == '+') {
+      _stepSpeed(1);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.minus ||
+        k == LogicalKeyboardKey.numpadSubtract ||
+        ev.character == '-') {
+      _stepSpeed(-1);
+      return KeyEventResult.handled;
+    }
+    final ok = k == LogicalKeyboardKey.enter ||
+        k == LogicalKeyboardKey.select ||
+        k == LogicalKeyboardKey.space;
+    if (_timelineOnly) {
+      if (k == LogicalKeyboardKey.arrowLeft) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowRight) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
+      if (ok) {
+        final target = _previewPos;
+        _closeTimelineOnly();
+        if (target != null) {
+          _ctrl.seekTo(target, showOsd: false);
+        }
+        return KeyEventResult.handled;
+      }
+      _closeTimelineOnly();
+      return KeyEventResult.handled;
+    }
+    if (_ctrl.showControls &&
+        (k == LogicalKeyboardKey.arrowLeft ||
+            k == LogicalKeyboardKey.arrowRight ||
+            k == LogicalKeyboardKey.arrowUp ||
+            k == LogicalKeyboardKey.arrowDown)) {
+      _ctrl.resetHideTimer();
+    }
     if (!_ctrl.showControls) {
+      if (k == LogicalKeyboardKey.arrowLeft) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowRight) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
       if (ok) { _ctrl.resetHideTimer(); _focusPlay(); _ctrl.togglePlay(); return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowUp) { _ctrl.resetHideTimer(); _focusPlay(); return KeyEventResult.handled; }
       return KeyEventResult.ignored;
     }
-    if (k == LogicalKeyboardKey.arrowUp && !_timelineFocused) {
-      setState(() { _timelineFocused = true; _previewPos = _ctrl.position; });
-      _ctrl.resetHideTimer();
+    if (!_timelineFocused) {
+      if (k == LogicalKeyboardKey.arrowLeft && _replayFocus.hasFocus) {
+        return KeyEventResult.handled;
+      }
+      if (k == LogicalKeyboardKey.arrowDown) {
+        _ctrl.hideControls();
+        return KeyEventResult.handled;
+      }
+      if (k == LogicalKeyboardKey.arrowUp) {
+        _lastBottomFocus = FocusManager.instance.primaryFocus;
+        _rootFocus.requestFocus();
+        setState(() { _timelineFocused = true; _previewPos = _ctrl.position; });
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+    if (k == LogicalKeyboardKey.arrowUp) {
+      setState(() {
+        _timelineFocused = false;
+        _previewPos = null;
+      });
+      _ctrl.hideControls();
       return KeyEventResult.handled;
     }
-    if (!_timelineFocused) return KeyEventResult.ignored;
     if (k == LogicalKeyboardKey.arrowLeft) {
       _stepPreview(const Duration(seconds: -10));
       return KeyEventResult.handled;
@@ -221,7 +317,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _timelineFocused = false;
         _previewPos = null;
       });
-      _focusPlay();
+      if (_lastBottomFocus != null && _lastBottomFocus!.canRequestFocus) {
+        _lastBottomFocus!.requestFocus();
+      } else {
+        _focusPlay();
+      }
       return KeyEventResult.handled;
     }
     if (ok) {
@@ -261,27 +361,37 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Focus(
+        focusNode: _rootFocus,
+        autofocus: true,
         onKeyEvent: _handleKey,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _buildVideo(),
-            if (_ctrl.isBuffering)
-              const Center(child: CircularProgressIndicator()),
-            PlayerOsdOverlay(
-              title: widget.title,
-              subtitle: widget.subtitle,
-              controller: _ctrl,
-              onBack: () => Navigator.of(context).pop(),
-              previewPosition: _previewPos,
-              timelineFocused: _timelineFocused,
-              playFocusNode: _playFocus,
-              onAudio: _openAudioDialog,
-              onSubtitles: _openSubtitleDialog,
-              onSpeed: _openSpeedDialog,
-              onFit: _openFitDialog,
-            ),
-          ],
+        child: MouseRegion(
+          cursor: (_ctrl.showControls || _timelineOnly)
+              ? SystemMouseCursors.basic
+              : SystemMouseCursors.none,
+          onHover: (_) => _ctrl.resetHideTimer(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _buildVideo(),
+              if (_ctrl.isBuffering)
+                const Center(child: CircularProgressIndicator()),
+              PlayerOsdOverlay(
+                title: widget.title,
+                subtitle: widget.subtitle,
+                controller: _ctrl,
+                onBack: () => Navigator.of(context).pop(),
+                previewPosition: _previewPos,
+                timelineFocused: _timelineFocused,
+                timelineOnly: _timelineOnly,
+                playFocusNode: _playFocus,
+                replayFocusNode: _replayFocus,
+                onAudio: _openAudioDialog,
+                onSubtitles: _openSubtitleDialog,
+                onSpeed: _openSpeedDialog,
+                onFit: _openFitDialog,
+              ),
+            ],
+          ),
         ),
       ),
     );

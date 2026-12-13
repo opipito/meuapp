@@ -10,7 +10,9 @@ class PlayerOsdOverlay extends StatelessWidget {
   final VoidCallback onBack;
   final Duration? previewPosition;
   final bool timelineFocused;
+  final bool timelineOnly;
   final FocusNode? playFocusNode;
+  final FocusNode? replayFocusNode;
   final VoidCallback? onAudio;
   final VoidCallback? onSubtitles;
   final VoidCallback? onSpeed;
@@ -24,7 +26,9 @@ class PlayerOsdOverlay extends StatelessWidget {
     required this.onBack,
     this.previewPosition,
     this.timelineFocused = false,
+    this.timelineOnly = false,
     this.playFocusNode,
+    this.replayFocusNode,
     this.onAudio,
     this.onSubtitles,
     this.onSpeed,
@@ -67,7 +71,7 @@ class PlayerOsdOverlay extends StatelessWidget {
   }
 
         Widget _buildCenterControls() => Row(mainAxisSize: MainAxisSize.min, children: [
-    _btn(icon: Icons.replay_10_rounded, onPressed: () => controller.seekRelative(const Duration(seconds: -10))),
+    _btn(icon: Icons.replay_10_rounded, focusNode: replayFocusNode, onPressed: () => controller.seekRelative(const Duration(seconds: -10))),
     const SizedBox(width: _gap),
     _btn(icon: controller.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, onPressed: controller.togglePlay, focusNode: playFocusNode, primary: true, autofocus: true, iconSize: 34, size: 56),
     const SizedBox(width: _gap),
@@ -96,34 +100,38 @@ class PlayerOsdOverlay extends StatelessWidget {
         PlayerTimelineRow(
           position: controller.position,
           duration: controller.duration,
+          buffered: controller.buffered,
           previewPosition: previewPosition,
           focused: timelineFocused,
         ),
-        const SizedBox(height: 14),
-        FocusTraversalGroup(
-          policy: OrderedTraversalPolicy(),
-          child: Row(
-            children: [
-              Expanded(child: _buildTitleBlock()),
-              _buildCenterControls(),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Transform.translate(
-                    offset: const Offset(10, 0),
-                    child: _buildRightActions(),
+        if (!timelineOnly) ...[
+          const SizedBox(height: 14),
+          FocusTraversalGroup(
+            policy: OrderedTraversalPolicy(),
+            child: Row(
+              children: [
+                Expanded(child: _buildTitleBlock()),
+                _buildCenterControls(),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Transform.translate(
+                      offset: const Offset(10, 0),
+                      child: _buildRightActions(),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ] else
+          const SizedBox(height: 70),
       ],
     );
   }
     @override
   Widget build(BuildContext ctx) {
-    final visible = controller.showControls;
+    final visible = controller.showControls || timelineOnly;
     return AnimatedOpacity(
       opacity: visible ? 1 : 0,
       duration: const Duration(milliseconds: 220),
@@ -136,7 +144,9 @@ class PlayerOsdOverlay extends StatelessWidget {
 
   Widget _panel() {
     const stops = [Color(0x00000000), Color(0xE6000000)];
-    final topRow = Align(alignment: Alignment.topLeft, child: _btn(icon: Icons.arrow_back_rounded, onPressed: onBack));
+    final topRow = timelineOnly
+        ? const SizedBox.shrink()
+        : Align(alignment: Alignment.topLeft, child: _btn(icon: Icons.arrow_back_rounded, onPressed: onBack));
     final body = Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [topRow, _buildBottomArea()]);
     return Container(padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24), decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: stops)), child: body);
   }
