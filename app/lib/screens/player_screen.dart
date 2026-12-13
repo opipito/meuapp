@@ -45,6 +45,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
       headers: widget.headers,
       startPosition: widget.startPosition,
     )..addListener(() {
+        if (!_ctrl.showControls &&
+            !_timelineOnly &&
+            (_previewPos != null || _timelineFocused)) {
+          _previewPos = null;
+          _timelineFocused = false;
+        }
         if (mounted) setState(() {});
       });
     _ctrl.init();
@@ -372,7 +378,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              _buildVideo(),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _ctrl.togglePlay,
+                child: _buildVideo(),
+              ),
               if (_ctrl.isBuffering)
                 const Center(child: CircularProgressIndicator()),
               PlayerOsdOverlay(
@@ -389,6 +399,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 onSubtitles: _openSubtitleDialog,
                 onSpeed: _openSpeedDialog,
                 onFit: _openFitDialog,
+                onSeek: (d) {
+                  setState(() { _previewPos = null; _timelineFocused = false; });
+                  _ctrl.seekTo(d);
+                },
+                onPreview: (d) {
+                  setState(() { _previewPos = d; _timelineFocused = true; });
+                  _ctrl.resetHideTimer();
+                },
               ),
             ],
           ),

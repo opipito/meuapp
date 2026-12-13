@@ -8,6 +8,8 @@ class PlayerTimelineRow extends StatelessWidget {
   final Duration buffered;
   final Duration? previewPosition;
   final bool focused;
+  final ValueChanged<Duration>? onSeek;
+  final ValueChanged<Duration>? onPreview;
 
   const PlayerTimelineRow({
     super.key,
@@ -16,6 +18,8 @@ class PlayerTimelineRow extends StatelessWidget {
     this.buffered = Duration.zero,
     this.previewPosition,
     required this.focused,
+    this.onSeek,
+    this.onPreview,
   });
 
   double _ratio(Duration value) {
@@ -43,7 +47,15 @@ class PlayerTimelineRow extends StatelessWidget {
               builder: (context, constraints) {
                 final w = constraints.maxWidth;
                 final dotLeft = (w * fill - dotSize / 2).clamp(0.0, (w - dotSize).clamp(0.0, w));
-                return Stack(
+                Duration posAt(double dx) {
+                  final r = w > 0 ? (dx / w).clamp(0.0, 1.0) : 0.0;
+                  return Duration(milliseconds: (duration.inMilliseconds * r).round());
+                }
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: onSeek == null ? null : (d) => onSeek!(posAt(d.localPosition.dx)),
+                  onHorizontalDragUpdate: onPreview == null ? null : (d) => onPreview!(posAt(d.localPosition.dx)),
+                  child: Stack(
                   alignment: Alignment.centerLeft,
                   clipBehavior: Clip.none,
                   children: [
@@ -84,6 +96,7 @@ class PlayerTimelineRow extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
                 );
               },
             ),

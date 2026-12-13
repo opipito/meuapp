@@ -17,6 +17,8 @@ class PlayerOsdOverlay extends StatelessWidget {
   final VoidCallback? onSubtitles;
   final VoidCallback? onSpeed;
   final VoidCallback? onFit;
+  final ValueChanged<Duration>? onSeek;
+  final ValueChanged<Duration>? onPreview;
 
     const PlayerOsdOverlay({
     super.key,
@@ -33,6 +35,8 @@ class PlayerOsdOverlay extends StatelessWidget {
     this.onSubtitles,
     this.onSpeed,
     this.onFit,
+    this.onSeek,
+    this.onPreview,
   });
 
   static const double _btnSize = 44;
@@ -103,6 +107,8 @@ class PlayerOsdOverlay extends StatelessWidget {
           buffered: controller.buffered,
           previewPosition: previewPosition,
           focused: timelineFocused,
+          onSeek: onSeek,
+          onPreview: onPreview,
         ),
         if (!timelineOnly) ...[
           const SizedBox(height: 14),
@@ -147,7 +153,19 @@ class PlayerOsdOverlay extends StatelessWidget {
     final topRow = timelineOnly
         ? const SizedBox.shrink()
         : Align(alignment: Alignment.topLeft, child: _btn(icon: Icons.arrow_back_rounded, onPressed: onBack));
-    final body = Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [topRow, _buildBottomArea()]);
+    final body = Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        topRow,
+        Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: controller.togglePlay,
+          ),
+        ),
+        _buildBottomArea(),
+      ],
+    );
     return Container(padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24), decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: stops)), child: body);
   }
 }

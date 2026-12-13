@@ -126,3 +126,8 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 - **Navegação TV/Desktop no OSD**: Suporte a `Enter`/`Espaço` desde o início, navegação em grade entre timeline e botões, atalhos `+`/`-` para velocidade (`0.25x` a `2.0x`), modo somente-timeline com `←`/`→` quando o OSD está oculto e ocultamento automático do cursor do mouse por inatividade.
 - **Timeline com Buffer**: Exibição simultânea do progresso de reprodução, avanço de buffer em azul claro e marcador circular na posição atual.
 - **Caixas de Seleção Sincronizadas**: Diálogos de Idiomas, Legendas, Velocidades e Ajustes integrados ao timer do OSD, com foco D-Pad livre em toda a lista e centralização automática na opção ativa.
+
+## Atualização — Controles de Mouse no Player (13/12/2026)
+
+- **Mouse no Player**: Clique na área do vídeo (com OSD aberto ou fechado) alterna Play/Pause; clique na timeline salta direto para o ponto; arrastar a bolinha pré-visualiza o tempo e retorna à reprodução atual caso o OSD oculte sem confirmação.
+- **Caixas de Seleção**: Barra de rolagem posicionada à direita do contorno de foco para manter o visual limpo.

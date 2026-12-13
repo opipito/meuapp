@@ -119,3 +119,7 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 
 - **Edição incremental:** Fazer uma mudança por vez quando solicitado, evitando reescritas completas.
 - **Regras do Player OSD:** Navegação em grade (restaurar foco do botão ao descer da timeline), barreiras laterais/verticais nos diálogos de seleção e ocultamento sincronizado de OSD, caixas de seleção e cursor do mouse por inatividade.
+
+### Diretrizes de Interação Mouse + Timeline no Player (13/12/2026)
+
+- **Mouse e Toque no Player:** Clique sobre o vídeo (mesmo com o OSD aberto, acima da timeline) alterna Play/Pause; clique na timeline salta imediatamente; arrastar na timeline altera apenas o preview até confirmação ou ocultamento do OSD.

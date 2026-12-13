@@ -231,3 +231,16 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
     - Lista explícita de `FocusNode` (`_nodes`) com `Scrollable.ensureVisible` e `ScrollController` centralizando a opção ativa (`1x` em Velocidades) e barreiras nas 4 direções.
 - **Ponto Exato de Retomada**:
   1. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
+
+  ## Atualização — Interação com Mouse no Player e Scroll das Caixas (13/12/2026)
+
+- **Concluído**:
+  - `app/lib/screens/player_screen.dart` e `app/lib/widgets/player_osd_overlay.dart`:
+    - Clique sobre o vídeo (`GestureDetector` no vídeo e área `Expanded` acima da timeline no OSD) alterna Play/Pause mesmo com o OSD aberto.
+    - Preview de salto (`_previewPos` / `_timelineFocused`) é limpo automaticamente sempre que o OSD se oculta, mantendo a bolinha sincronizada com a reprodução na próxima abertura.
+  - `app/lib/widgets/player_timeline_row.dart`:
+    - Clique na timeline (`onTapDown`) salta e reproduz imediatamente; arrastar (`onHorizontalDragUpdate`) move apenas o preview.
+  - `app/lib/widgets/player_track_dialog.dart`:
+    - Adicionado `padding: EdgeInsets.only(right: 8)` no `SingleChildScrollView` e ajustado padding direito do `Container` para `6`, posicionando a barra de rolagem à direita do contorno de foco.
+- **Ponto Exato de Retomada**:
+  1. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).

@@ -103,6 +103,7 @@ class _PlayerTrackDialogState extends State<PlayerTrackDialog> {
         ? Center(child: Text('Nenhuma faixa disponível.', style: AppTypography.synopsis.copyWith(fontSize: 12)))
         : SingleChildScrollView(
             controller: _scroll,
+            padding: const EdgeInsets.only(right: 8),
             child: FocusTraversalGroup(
               policy: OrderedTraversalPolicy(),
               child: Column(
@@ -150,7 +151,7 @@ class _PlayerTrackDialogState extends State<PlayerTrackDialog> {
                 child: Container(
                   width: 180,
                   height: 135,
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 6, 8),
                   decoration: BoxDecoration(
                     color: AppColors.backgroundElevated,
                     borderRadius: BorderRadius.circular(10),
