@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'home_hero_banner.dart';
+import 'source_selector_button.dart';
 
 class DetailsHeroStage extends StatelessWidget {
   final Map<String, dynamic> meta;
@@ -12,6 +13,11 @@ class DetailsHeroStage extends StatelessWidget {
   final VoidCallback onPlay;
   final VoidCallback onToggleFavorite;
   final VoidCallback onToggleWatched;
+  final List<Map<String, dynamic>> streams;
+  final int selectedStreamIndex;
+  final bool loadingStreams;
+  final ValueChanged<int> onSelectStream;
+
 
   const DetailsHeroStage({
     super.key,
@@ -24,6 +30,10 @@ class DetailsHeroStage extends StatelessWidget {
     required this.onPlay,
     required this.onToggleFavorite,
     required this.onToggleWatched,
+    this.streams = const [],
+    this.selectedStreamIndex = 0,
+    this.loadingStreams = false,
+    required this.onSelectStream,
   });
   @override
   Widget build(BuildContext context) {
@@ -116,6 +126,13 @@ class DetailsHeroStage extends StatelessWidget {
                     label: 'Já visto',
                     onTap: onToggleWatched,
                   ),
+                  SourceSelectorButton(
+                    streams: streams,
+                    selectedIndex: selectedStreamIndex,
+                    loading: loadingStreams,
+                    onSelect: onSelectStream,
+                  ),
+
                 ],
               ),
             ],

@@ -171,20 +171,46 @@ class ApiService {
     http.get(Uri.parse('$clean/manifest.json')).timeout(const Duration(seconds: 12)).catchError((_) => http.Response('', 200));
   }
 
-  static Future<List<Map<String, dynamic>>> getStreams(
+    static Future<List<Map<String, dynamic>>> getStreams(
     String type,
-    String streamId,
-  ) async {
+    String streamId, {
+    String origLang = 'en',
+  }) async {
     try {
-      final addon = AppPrefs.aioStreamsUrl.trim();
-      final query = addon.isNotEmpty ? '?addonUrl=${Uri.encodeQueryComponent(addon)}' : '';
-      final uri = Uri.parse('$baseUrl/api/streams/$type/$streamId$query');
+      final lang = Uri.encodeQueryComponent(origLang);
+      final uri = Uri.parse('$baseUrl/api/streams/$type/$streamId?origLang=$lang');
       final res = await http.get(uri).timeout(const Duration(seconds: 18));
       if (res.statusCode != 200) return [];
       final list = (jsonDecode(res.body)['streams'] as List<dynamic>? ?? []);
       return list.cast<Map<String, dynamic>>();
     } catch (_) {
       return [];
+    }
+  }
+  static Future<Map<String, dynamic>> resolveStream({
+    String? hash,
+    String? magnet,
+    int? season,
+    int? episode,
+  }) async {
+    try {
+      final uri = Uri.parse('$baseUrl/api/streams/resolve');
+      final res = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'hash': hash,
+              'magnet': magnet,
+              'season': season,
+              'episode': episode,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) return {'status': 'error'};
+      return jsonDecode(res.body) as Map<String, dynamic>;
+    } catch (_) {
+      return {'status': 'error'};
     }
   }
 }

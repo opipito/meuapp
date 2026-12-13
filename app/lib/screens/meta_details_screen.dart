@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../widgets/details_hero_stage.dart';
 import '../widgets/details_stages_view.dart';
 import '../widgets/stream_picker_dialog.dart';
+import 'player_screen.dart';
 
 
 class MetaDetailsScreen extends StatefulWidget {
@@ -22,6 +23,10 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
   int _selectedSeason = 1;
   bool _isFavorite = false;
   bool _isWatched = false;
+  List<Map<String, dynamic>> _streams = [];
+  int _selectedStream = 0;
+  bool _loadingStreams = false;
+
 
   @override
   void initState() {
@@ -40,8 +45,30 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
       _meta = data;
       _selectedSeason = first;
       _loading = false;
+      _preloadStreams(data, first);
     });
   }
+  Future<void> _preloadStreams(Map<String, dynamic>? data, int season) async {
+    if (data == null) return;
+    final isSeries = widget.type == 'series' || widget.type == 'tv';
+    final baseId = (data['imdbId'] ?? widget.id).toString();
+    if (!baseId.startsWith('tt')) return;
+    setState(() {
+      _loadingStreams = true;
+      _selectedStream = 0;
+    });
+    final list = await ApiService.getStreams(
+      isSeries ? 'series' : 'movie',
+      isSeries ? '$baseId:$season:1' : baseId,
+      origLang: (data['originalLanguage'] ?? 'en').toString(),
+    );
+    if (!mounted) return;
+    setState(() {
+      _streams = list;
+      _loadingStreams = false;
+    });
+  }
+
   void _setStage(int next, int maxStage) {
     final target = next.clamp(0, maxStage);
     if (target != _stage) setState(() => _stage = target);
@@ -142,7 +169,7 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
               opacity: _stage == 0 ? 0.0 : 0.78,
               child: const ColoredBox(color: Colors.black),
             ),
-            if (_stage == 0)
+                        if (_stage == 0)
               DetailsHeroStage(
                 meta: meta,
                 isSeries: isSeries,
@@ -150,7 +177,11 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
                 isCompact: isCompact,
                 isFavorite: _isFavorite,
                 isWatched: _isWatched,
-                onPlay: () => openPicker(ep: isSeries ? 1 : null),
+                streams: _streams,
+                selectedStreamIndex: _selectedStreamIndex,
+                loadingStreams: _loadingStreams,
+                onSelectStream: (i) => setState(() => _selectedStreamIndex = i),
+                onPlay: () => _playSelected(ep: isSeries ? 1 : null),
                 onToggleFavorite: () => setState(() => _isFavorite = !_isFavorite),
                 onToggleWatched: () => setState(() => _isWatched = !_isWatched),
               ),
