@@ -6,6 +6,8 @@ import '../theme/app_theme.dart';
 class StreamPickerDialog extends StatefulWidget {
   final String title;
   final String? subtitle;
+  final String? backdropUrl;
+  final String? logoUrl;
   final String type;
   final String streamId;
 
@@ -13,6 +15,8 @@ class StreamPickerDialog extends StatefulWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.backdropUrl,
+    this.logoUrl,
     required this.type,
     required this.streamId,
   });
@@ -48,6 +52,8 @@ class _StreamPickerDialogState extends State<StreamPickerDialog> {
         builder: (_) => PlayerScreen(
           title: widget.title,
           subtitle: widget.subtitle,
+          backdropUrl: widget.backdropUrl,
+          logoUrl: widget.logoUrl,
           streamUrl: stream['url'].toString(),
         ),
       ),

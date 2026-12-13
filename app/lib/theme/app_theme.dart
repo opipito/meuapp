@@ -151,6 +151,9 @@ class AppTheme {
     return ThemeData(
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        strokeCap: StrokeCap.round,
+      ),
       colorScheme: const ColorScheme.dark(
         primary: AppColors.accentBlue,
         secondary: AppColors.accentBlue,

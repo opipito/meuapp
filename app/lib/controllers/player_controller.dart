@@ -14,7 +14,7 @@ class UnifiedPlayerController extends ChangeNotifier {
   VideoPlayerController? androidController;
   Player? windowsPlayer;
   VideoController? windowsVideoController;
-  bool isReady = false, isPlaying = false, isBuffering = true, showControls = true;
+  bool isReady = false, isPlaying = false, isBuffering = true, showControls = false;
   String? errorMessage;
   Duration position = Duration.zero, duration = Duration.zero, buffered = Duration.zero;
   double speed = 1.0;
@@ -24,7 +24,7 @@ class UnifiedPlayerController extends ChangeNotifier {
   Future<void> init() async {
     try {
       await (isWindows ? _initWindows() : _initAndroid());
-      isReady = true; isBuffering = false; resetHideTimer();
+      isReady = true; isBuffering = false;
     } catch (err) {
       errorMessage = '$err'; isBuffering = false;
     }

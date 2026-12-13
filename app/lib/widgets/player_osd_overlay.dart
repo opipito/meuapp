@@ -137,7 +137,8 @@ class PlayerOsdOverlay extends StatelessWidget {
   }
     @override
   Widget build(BuildContext ctx) {
-    final visible = controller.showControls || timelineOnly;
+    if (timelineOnly) return _panel();
+    final visible = controller.showControls;
     return AnimatedOpacity(
       opacity: visible ? 1 : 0,
       duration: const Duration(milliseconds: 220),

@@ -121,6 +121,8 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
         builder: (_) => StreamPickerDialog(
           title: (meta['name'] ?? '').toString(),
           subtitle: sub,
+          backdropUrl: meta['background']?.toString(),
+          logoUrl: meta['logo']?.toString(),
           type: isSeries ? 'series' : 'movie',
           streamId: isSeries ? '$baseId:$_selectedSeason:${ep ?? 1}' : baseId,
         ),

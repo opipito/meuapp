@@ -5,12 +5,15 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:video_player/video_player.dart';
 import '../controllers/player_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/player_loading_splash.dart';
 import '../widgets/player_osd_overlay.dart';
 import '../widgets/player_track_dialog.dart';
 
 class PlayerScreen extends StatefulWidget {
   final String title;
   final String? subtitle;
+  final String? backdropUrl;
+  final String? logoUrl;
   final String streamUrl;
   final Map<String, String> headers;
   final Duration startPosition;
@@ -19,6 +22,8 @@ class PlayerScreen extends StatefulWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.backdropUrl,
+    this.logoUrl,
     required this.streamUrl,
     this.headers = const {},
     this.startPosition = Duration.zero,
@@ -383,8 +388,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 onTap: _ctrl.togglePlay,
                 child: _buildVideo(),
               ),
-              if (_ctrl.isBuffering)
+              if (_ctrl.isBuffering && _ctrl.position > Duration.zero)
                 const Center(child: CircularProgressIndicator()),
+              PlayerLoadingSplash(
+                backdropUrl: widget.backdropUrl,
+                logoUrl: widget.logoUrl,
+                title: widget.title,
+                visible: !_ctrl.isReady ||
+                    (_ctrl.isBuffering && _ctrl.position == Duration.zero),
+              ),
               PlayerOsdOverlay(
                 title: widget.title,
                 subtitle: widget.subtitle,

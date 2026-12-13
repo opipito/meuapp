@@ -51,6 +51,7 @@
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_carousel_row.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_content_body.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/home_hero_banner.dart"
+- "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/player_loading_splash.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/player_osd_overlay.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/player_timeline_row.dart"
 - "https://github.com/opipito/meuapp/blob/main/app/lib/widgets/player_track_dialog.dart"
