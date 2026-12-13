@@ -120,3 +120,9 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 
 - **Botões e Alinhamento do OSD**: Play/Pause central destacado e alinhado, e grupo de ações à direita alinhado ao timer da timeline.
 - **Caixas de Seleção Compactas (4:3)**: Diálogos de **Idiomas**, **Legendas**, **Velocidades** e **Ajustes** posicionados no canto inferior direito acima da timeline, com navegação D-Pad visível, check à esquerda da opção ativa, nomes completos de idiomas e marcação ` (F)` para legendas forçadas.
+
+## Atualização — Experiência Completa do Player (13/12/2026)
+
+- **Navegação TV/Desktop no OSD**: Suporte a `Enter`/`Espaço` desde o início, navegação em grade entre timeline e botões, atalhos `+`/`-` para velocidade (`0.25x` a `2.0x`), modo somente-timeline com `←`/`→` quando o OSD está oculto e ocultamento automático do cursor do mouse por inatividade.
+- **Timeline com Buffer**: Exibição simultânea do progresso de reprodução, avanço de buffer em azul claro e marcador circular na posição atual.
+- **Caixas de Seleção Sincronizadas**: Diálogos de Idiomas, Legendas, Velocidades e Ajustes integrados ao timer do OSD, com foco D-Pad livre em toda a lista e centralização automática na opção ativa.

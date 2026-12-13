@@ -209,3 +209,25 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 - **Ponto Exato de Retomada**:
   1. Validar visualmente as novas caixas (Idiomas, Legendas, Velocidades e Ajustes) no Windows.
   2. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
+
+  ## Atualização — Navegação D-Pad, Timeline e Caixas do Player (13/12/2026)
+
+- **Concluído**:
+  - `app/lib/controllers/player_controller.dart`:
+    - Adicionado `buffered` (stream de buffer do `libmpv`) e parâmetro `showOsd` em `seekTo()`.
+    - Adicionado `hideControls()` e ajustado `resetHideTimer()` para ocultar o OSD após 4s de inatividade mesmo quando pausado.
+    - Adicionados `setSpeed()` e `setFit()`.
+  - `app/lib/widgets/player_timeline_row.dart`:
+    - Barra de progresso em camadas (cinza não carregado, azul claro de buffer e azul padrão de reprodução) com bolinha na cor `accent`.
+  - `app/lib/screens/player_screen.dart` e `app/lib/widgets/player_osd_overlay.dart`:
+    - `Enter`, `Espaço` e `Select` funcionam desde o início da reprodução; setas mantêm o OSD ativo durante a navegação.
+    - Navegação em grade (`_lastBottomFocus` + `_rootFocus`), barreira à esquerda do botão retroceder (`_replayFocus`), e ocultamento imediato com `↑` na timeline ou `↓` nos botões.
+    - Modo somente-timeline (`_timelineOnly`) na mesma altura ao pressionar `←`/`→` com OSD oculto, sem piscar o OSD ao confirmar salto.
+    - Cursor do mouse ocultado automaticamente (`SystemMouseCursors.none`) quando o OSD está inativo.
+    - Atalhos `+` e `-` no teclado e lista de velocidades `0.25x`–`2.0x` (passo `0.25x`, padrão `1x`).
+  - `app/lib/widgets/player_track_dialog.dart`:
+    - Seleção inicial em `Legendas` com fallback `'no'` (**Desligada**).
+    - Caixas de seleção sincronizadas com o timer do OSD (mantêm ativo ao navegar e fecham juntas com `addPostFrameCallback` + `isCurrent` sem derrubar o player).
+    - Lista explícita de `FocusNode` (`_nodes`) com `Scrollable.ensureVisible` e `ScrollController` centralizando a opção ativa (`1x` em Velocidades) e barreiras nas 4 direções.
+- **Ponto Exato de Retomada**:
+  1. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).

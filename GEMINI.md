@@ -114,3 +114,8 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 
 - **Alterações cirúrgicas:** Fazer apenas as edições estritamente necessárias nos arquivos, sem reescrever ou reenviar o código completo.
 - **Uso mínimo de ferramentas:** Evitar leituras e comandos desnecessários para preservar a cota semanal.
+
+### Diretrizes de Economia de Cota e Navegação no Player (13/12/2026)
+
+- **Edição incremental:** Fazer uma mudança por vez quando solicitado, evitando reescritas completas.
+- **Regras do Player OSD:** Navegação em grade (restaurar foco do botão ao descer da timeline), barreiras laterais/verticais nos diálogos de seleção e ocultamento sincronizado de OSD, caixas de seleção e cursor do mouse por inatividade.
