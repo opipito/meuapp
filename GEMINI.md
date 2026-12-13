@@ -123,3 +123,7 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 ### Diretrizes de Interação Mouse + Timeline no Player (13/12/2026)
 
 - **Mouse e Toque no Player:** Clique sobre o vídeo (mesmo com o OSD aberto, acima da timeline) alterna Play/Pause; clique na timeline salta imediatamente; arrastar na timeline altera apenas o preview até confirmação ou ocultamento do OSD.
+
+### Diretrizes de Carregamento e Transições do Player (13/12/2026)
+
+- **Splash de Carregamento:** Ao iniciar um conteúdo, exibir apenas a arte de fundo, degradê inferior e logo pulsando suavemente, iniciando a reprodução com o OSD oculto.

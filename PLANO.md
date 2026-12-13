@@ -244,3 +244,19 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
     - Adicionado `padding: EdgeInsets.only(right: 8)` no `SingleChildScrollView` e ajustado padding direito do `Container` para `6`, posicionando a barra de rolagem à direita do contorno de foco.
 - **Ponto Exato de Retomada**:
   1. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
+
+  ## Atualização — Tela de Carregamento do Player e Ajustes Visuais (13/12/2026)
+
+- **Concluído**:
+  - `app/lib/widgets/player_osd_overlay.dart`:
+    - Corrigido flash do OSD completo ao fechar o modo somente-timeline (`if (timelineOnly) return _panel();` antes do `AnimatedOpacity`).
+  - `app/lib/theme/app_theme.dart`:
+    - Adicionado `progressIndicatorTheme: ProgressIndicatorThemeData(strokeCap: StrokeCap.round)` para arredondar as pontas do indicador de carregamento em todo o app.
+  - `app/lib/widgets/player_loading_splash.dart` (novo):
+    - Tela de carregamento com background em tela cheia, degradê escuro do meio para baixo e logo/título pulsando suavemente (`1800ms`, `0.97`–`1.03`), com transição `AnimatedOpacity` de `500ms`.
+  - `app/lib/controllers/player_controller.dart`, `player_screen.dart`, `stream_picker_dialog.dart` e `meta_details_screen.dart`:
+    - `showControls` inicia como `false` (OSD oculto durante o carregamento e no início da reprodução).
+    - Repassados `backdropUrl` e `logoUrl` da tela de detalhes até o `PlayerScreen`.
+- **Ponto Exato de Retomada**:
+  1. Testar a nova tela de carregamento no Windows assim que as fontes voltarem a retornar resultados.
+  2. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).

@@ -131,3 +131,8 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 
 - **Mouse no Player**: Clique na área do vídeo (com OSD aberto ou fechado) alterna Play/Pause; clique na timeline salta direto para o ponto; arrastar a bolinha pré-visualiza o tempo e retorna à reprodução atual caso o OSD oculte sem confirmação.
 - **Caixas de Seleção**: Barra de rolagem posicionada à direita do contorno de foco para manter o visual limpo.
+
+## Atualização — Tela de Carregamento Cinematográfica do Player (13/12/2026)
+
+- **Splash de Carregamento**: Antes do início da reprodução, exibe o background do título em tela cheia com degradê inferior e o logo oficial pulsando suavemente no centro, fazendo transição suave direto para o vídeo sem OSD aberto.
+- **Indicador de Carregamento**: `CircularProgressIndicator` global atualizado com pontas arredondadas (`StrokeCap.round`).
