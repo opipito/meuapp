@@ -140,7 +140,19 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
 
     Future<void> _playSelected({int? ep}) async {
       if (_streams.isEmpty) {
-        openPicker(ep: ep);
+        final baseId = (meta['imdbId'] ?? widget.id).toString();
+        final sub = (isSeries && ep != null) ? 'T$_selectedSeason:E$ep' : null;
+        showDialog<void>(
+          context: context,
+          builder: (_) => StreamPickerDialog(
+            title: (meta['name'] ?? '').toString(),
+            subtitle: sub,
+            backdropUrl: meta['background']?.toString(),
+            logoUrl: meta['logo']?.toString(),
+            type: isSeries ? 'series' : 'movie',
+            streamId: isSeries ? '$baseId:$_selectedSeason:${ep ?? 1}' : baseId,
+          ),
+        );
         return;
       }
       final idx = _selectedStreamIndex.clamp(0, _streams.length - 1);
@@ -168,7 +180,7 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => PlayerScreen(
-            url: url,
+            streamUrl: url,
             title: (meta['name'] ?? '').toString(),
             subtitle: sub,
             backdropUrl: meta['background']?.toString(),

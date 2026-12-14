@@ -125,29 +125,33 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return (lang ?? '').trim().toLowerCase();
   }
 
-  List<PlayerTrack> _filterAndSortTracks(List<PlayerTrack> tracks) {
+  List<T> _filterAndSortTracks<T>(
+    List<T> tracks,
+    String? Function(T) getLang,
+    String? Function(T) getTitle,
+  ) {
     final orig = _normCode(widget.originalLanguage, null);
     final order = <String>{'pt', if (orig.isNotEmpty) orig, 'it', 'es', 'en', 'fr'}.toList();
     final filtered = tracks.where((t) {
-      final c = _normCode(t.language, t.title);
+      final c = _normCode(getLang(t), getTitle(t));
       return order.contains(c);
     }).toList();
-    final base = filtered.isNotEmpty ? filtered : tracks;
+    final base = filtered.isNotEmpty ? filtered : List<T>.from(tracks);
     base.sort((a, b) {
-      final ia = order.indexOf(_normCode(a.language, a.title));
-      final ib = order.indexOf(_normCode(b.language, b.title));
+      final ia = order.indexOf(_normCode(getLang(a), getTitle(a)));
+      final ib = order.indexOf(_normCode(getLang(b), getTitle(b)));
       return (ia < 0 ? 99 : ia).compareTo(ib < 0 ? 99 : ib);
     });
     return base;
   }
   void _openAudioDialog() {
-    final list = _filterAndSortTracks(_ctrl.audioTracks);
+    final list = _filterAndSortTracks(_ctrl.audioTracks, (t) => t.language, (t) => t.title);
     final opts = list.map((t) => TrackOption(id: t.id, label: _trackLabel(t.title, t.language, 'Faixa ${t.id}'), onSelect: () => _ctrl.setAudioTrack(t))).toList();
     final sel = (_ctrl.currentAudioId.isEmpty || _ctrl.currentAudioId == 'auto') && opts.isNotEmpty ? opts.first.id : _ctrl.currentAudioId;
     showDialog<void>(context: context, builder: (_) => PlayerTrackDialog(title: 'Idiomas', selectedId: sel, options: opts, controller: _ctrl));
   }
   void _openSubtitleDialog() {
-    final list = _filterAndSortTracks(_ctrl.subtitleTracks);
+    final list = _filterAndSortTracks(_ctrl.subtitleTracks, (t) => t.language, (t) => t.title);
     final opts = [TrackOption(id: 'no', label: 'Desligada', onSelect: () => _ctrl.setSubtitleTrack(null)), ...list.map((t) => TrackOption(id: t.id, label: _trackLabel(t.title, t.language, 'Legenda ${t.id}'), onSelect: () => _ctrl.setSubtitleTrack(t)))];
     final sel = (_ctrl.currentSubtitleId.isEmpty || _ctrl.currentSubtitleId == 'auto') ? 'no' : _ctrl.currentSubtitleId;
     showDialog<void>(context: context, builder: (_) => PlayerTrackDialog(title: 'Legendas', selectedId: sel, options: opts, controller: _ctrl));

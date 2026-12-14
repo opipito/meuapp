@@ -14,7 +14,7 @@ const List<NavItemData> appNavItems = [
   NavItemData('Início', Icons.home_rounded),
   NavItemData('Catálogo', Icons.collections_bookmark_rounded),
   NavItemData('Ao Vivo', Icons.live_tv_rounded),
-  NavItemData('Favoritos', Icons.favorite_rounded),
+  NavItemData('Favoritos', Icons.bookmarks_rounded),
 ];
 
 class SidebarNavController extends ChangeNotifier {

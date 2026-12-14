@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BadgeTheme;
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import 'lang_flag_icon.dart';
@@ -92,14 +92,14 @@ class _SourceSelectorButtonState extends State<SourceSelectorButton> {
       child: GestureDetector(
         onTap: _openPicker,
         child: Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          height: 54,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           decoration: BoxDecoration(
             color: _focused ? Colors.white.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(99),
             border: Border.all(
-              color: _focused ? AppColors.accent : Colors.white24,
-              width: _focused ? 2 : 1,
+              color: _focused ? Theme.of(context).colorScheme.primary : Colors.white24,
+              width: 2,
             ),
           ),
           child: widget.loading && !hasItems
@@ -112,7 +112,7 @@ class _SourceSelectorButtonState extends State<SourceSelectorButton> {
                   ],
                 )
               : !hasItems
-                  ? const Center(child: Text('Sem fontes', style: TextStyle(color: Colors.white54, fontSize: 13)))
+                  ? const Row(mainAxisSize: MainAxisSize.min, children: [Text('Sem fontes', style: TextStyle(color: Colors.white54, fontSize: 13))])
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -182,9 +182,9 @@ class _SourceListDialog extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: active ? AppColors.accent.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.05),
+                          color: active ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: active ? AppColors.accent : Colors.white12),
+                          border: Border.all(color: active ? Theme.of(context).colorScheme.primary : Colors.white12),
                         ),
                         child: Row(
                           children: [

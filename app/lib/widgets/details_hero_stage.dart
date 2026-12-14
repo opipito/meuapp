@@ -107,23 +107,23 @@ class DetailsHeroStage extends StatelessWidget {
                 children: [
                   _HeroBigButton(
                     icon: Icons.play_arrow_rounded,
-                    label: 'Reproduzir',
+                    label: 'Assistir',
                     primary: true,
                     autofocus: true,
                     onTap: onPlay,
                   ),
-                  _HeroBigButton(
+                  _HeroRoundButton(
                     icon: isFavorite
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_border_rounded,
-                    label: isFavorite ? 'Na minha lista' : 'Adicionar à lista',
+                        ? Icons.bookmark_added_rounded
+                        : Icons.bookmark_add_rounded,
+                    active: isFavorite,
                     onTap: onToggleFavorite,
                   ),
-                  _HeroBigButton(
+                  _HeroRoundButton(
                     icon: isWatched
-                        ? Icons.check_circle_rounded
-                        : Icons.check_circle_outline_rounded,
-                    label: 'Já visto',
+                        ? Icons.visibility_rounded
+                        : Icons.visibility_off_rounded,
+                    active: isWatched,
                     onTap: onToggleWatched,
                   ),
                   SourceSelectorButton(
@@ -232,24 +232,75 @@ class _HeroBigButtonState extends State<_HeroBigButton> {
       onTap: widget.onTap,
       onFocusChange: (f) => setState(() => _focused = f),
       onHover: (h) => setState(() => _focused = h),
-            borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(99),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        height: 54,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(99),
           border: Border.all(
             color: _focused ? AppColors.focusBorder : Colors.white24,
-            width: _focused ? 2.5 : 1.0,
+            width: 2.0,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(widget.icon, color: fg, size: 22),
-            const SizedBox(width: 10),
-            Text(widget.label, style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
+            Icon(widget.icon, color: fg, size: 24),
+            const SizedBox(width: 6),
+            Text(widget.label, style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700, height: 1.0)),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroRoundButton extends StatefulWidget {
+  final IconData icon;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _HeroRoundButton({
+    required this.icon,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  State<_HeroRoundButton> createState() => _HeroRoundButtonState();
+}
+
+class _HeroRoundButtonState extends State<_HeroRoundButton> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(27);
+    return InkWell(
+      borderRadius: radius,
+      onFocusChange: (v) => setState(() => _focused = v),
+      onTap: widget.onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        width: 54,
+        height: 54,
+        decoration: BoxDecoration(
+          color: widget.active
+              ? Colors.white
+              : (_focused ? Colors.white24 : Colors.white.withValues(alpha: 0.08)),
+          borderRadius: radius,
+          border: Border.all(
+            color: _focused ? Theme.of(context).colorScheme.primary : Colors.white24,
+            width: 2,
+          ),
+        ),
+        child: Icon(
+          widget.icon,
+          size: 24,
+          color: widget.active ? Colors.black : Colors.white,
         ),
       ),
     );

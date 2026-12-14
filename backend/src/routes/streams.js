@@ -5,7 +5,8 @@ const { buscarStreamsAgregados } = require('../services/aio_aggregator');
 const { formatAndSortStreams } = require('../utils/stream_formatter');
 
 const router = express.Router();
-const cache = new Map();
+const cacheStreams = new Map();
+const CACHE_TTL_MS = 15 * 60 * 1000;
 
 async function getPlutoList(baseUrl, type, imdbId, temp, ep) {
   try {
@@ -79,7 +80,7 @@ router.get('/:type/:id', async (req, res) => {
   const baseUrl = `${req.protocol}://${req.get('host')}`;
   const apiKey = process.env.TORBOX_API_KEY || '';
   const [plutoList, aggList] = await Promise.all([
-    buscarPlutoStreams(baseUrl, type, imdbId, season, episode),
+    getPlutoList(baseUrl, type, imdbId, season, episode),
     buscarStreamsAgregados({ type, id, season, episode, apiKey }),
   ]);
 
