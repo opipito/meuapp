@@ -275,3 +275,19 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
   1. Verificar se o servidor local `backend/` está lendo `TORBOX_API_KEY` e `ADDON_URLS` do `backend/.env` (`http://localhost:3000/api/streams/movie/tt0133093`) e garantir que nenhum parâmetro/assinatura no `MetaDetailsScreen` ou `PlayerScreen` (`streamUrl` vs `url`) impeça a compilação (`flutter analyze` / `flutter run -d windows`).
   2. Ajustar altura/borda do `SourceSelectorButton` (`height: 50`, `BorderRadius.circular(28)`) caso precise alinhar ao pixel com `_HeroBigButton`.
   3. Iniciar a aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
+
+## Atualização — Correções do AIO Próprio, Barra Lateral, Tipografia e Tela de Detalhes (14/12/2026)
+
+- **Backend (`backend/`)**:
+  - `src/routes/streams.js`: corrigido `cacheStreams` / `CACHE_TTL_MS` e chamada `getPlutoList`.
+  - `src/services/aio_aggregator.js`: `libraryList` agora marca apenas `cached: true` nos `infoHash` do título atual (`libraryHashes`), sem injetar itens aleatórios da Library.
+  - `src/services/tmdb.js` e `src/routes/meta.js`: configurados tamanhos `w1280` (backdrops), `w780` (pôsteres) e `w500` (logos), priorizando logos `pt-BR` (`iso_3166_1 === 'BR'`).
+- **App (`app/`)**:
+  - `pubspec.yaml` e `lib/theme/app_theme.dart`: adicionada fonte `Inter` local (`assets/fonts/`) como padrão global; pôsteres padronizados em `120x180`, raio `8dp`.
+  - `lib/main.dart`: adicionados atalhos `numpad4/8/6/2`, `PointerDeviceKind.mouse` no `scrollBehavior` e `SidebarNav` sobreposta em `Stack`.
+  - `lib/widgets/sidebar_nav.dart`: corrigido overflow de abertura (`OverflowBox`), removidos deslocamentos de borda e fundo esbranquiçado no item ativo, e padronizados ícones/textos com `AppTypography.rowTitle` (`Favoritos` com `Icons.bookmarks_rounded`).
+  - `lib/widgets/details_hero_stage.dart` e `source_selector_button.dart`: botão principal renomeado para **Assistir** (`height: 54`, raio máximo), botões redondos (`54x54`) para Lista e Já Assisti, foco D-Pad na caixa de fontes e formato `qualidade • nome do arquivo` + `✓ PRONTO` à direita.
+  - `lib/screens/meta_details_screen.dart`: background em tela cheia com degradê mais claro e scroll vertical contínuo (`SingleChildScrollView`).
+  - `lib/controllers/player_controller.dart` e `player_screen.dart`: seleção automática de áudio `pt` e legenda desligada ao iniciar no Windows, e `_filterAndSortTracks<T>` genérico.
+- **Ponto Exato de Retomada**:
+  1. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).

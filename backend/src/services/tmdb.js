@@ -12,6 +12,7 @@ const {
 const BASE_URL = 'https://api.' + 'themoviedb.org/3';
 const IMG_W500 = 'https://image.' + 'tmdb.org/t/p/w500';
 const IMG_W780 = 'https://image.' + 'tmdb.org/t/p/w780';
+const IMG_W1280 = 'https://image.' + 'tmdb.org/t/p/w1280';
 const IMG_W185 = 'https://image.' + 'tmdb.org/t/p/w185';
 const IMG_ORIGINAL = 'https://image.' + 'tmdb.org/t/p/original';
 
@@ -229,8 +230,8 @@ function formatMeta(item, type, customId = null) {
     tmdbId: item.id,
     type,
     name: item.title || item.name,
-    poster: item.poster_path ? `${IMG_W500}${item.poster_path}` : null,
-    background: item.backdrop_path ? `${IMG_W780}${item.backdrop_path}` : null,
+    poster: item.poster_path ? `${IMG_W780}${item.poster_path}` : null,
+    background: item.backdrop_path ? `${IMG_W1280}${item.backdrop_path}` : null,
     logo: item.logo_path ? `${IMG_W500}${item.logo_path}` : null,
     genres,
     certification: item.certification || null,

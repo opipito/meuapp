@@ -58,10 +58,10 @@ class AppColors {
 }
 
 class AppSizes {
-  static const double posterWidth = 148.0;
-  static const double posterHeight = 220.0;
+  static const double posterWidth = 120.0;
+  static const double posterHeight = 180.0;
   static const double posterExpandedWidth = 310.0;
-  static const double posterRadius = 12.0;
+  static const double posterRadius = 8.0;
 
   static const double continueWatchingWidth = 280.0;
   static const double continueWatchingHeight = 158.0;

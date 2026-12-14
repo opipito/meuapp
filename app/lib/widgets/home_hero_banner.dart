@@ -79,7 +79,6 @@ class HomeHeroBanner extends StatelessWidget {
                             bgUrl,
                             fit: BoxFit.cover,
                             alignment: Alignment.topRight,
-                            cacheWidth: 1280,
                             errorBuilder: (ctx, err, stack) =>
                                 Container(color: AppColors.background),
                           ),

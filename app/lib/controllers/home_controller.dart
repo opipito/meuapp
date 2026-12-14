@@ -80,13 +80,13 @@ class HomeController extends ChangeNotifier {
 
     final loadedRows = <CatalogRowData>[
       if (results[0].isNotEmpty)
-        CatalogRowData('Últimos Lançamentos - Filme', results[0]),
+        CatalogRowData('Filmes Lançamentos', results[0]),
       if (results[1].isNotEmpty)
-        CatalogRowData('Popular - Filme', results[1]),
+        CatalogRowData('Filmes Populares', results[1]),
       if (results[2].isNotEmpty)
-        CatalogRowData('Melhores Avaliações - Filme', results[2]),
+        CatalogRowData('Filmes Com Melhores Avaliações', results[2]),
       if (results[3].isNotEmpty)
-        CatalogRowData('Melhores Avaliações - Série', results[3]),
+        CatalogRowData('Séries Com Melhores Avaliações', results[3]),
     ];
 
     for (final c in rowScrollControllers) {

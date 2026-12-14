@@ -208,98 +208,100 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
       );
     }
 
-    return Focus(
-      onKeyEvent: (node, event) => _handleKey(node, event, maxStage, hasStage2),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            _buildBackdrop(meta['background'] as String?),
-            AnimatedOpacity(
-              duration: const Duration(milliseconds: 220),
-              opacity: _stage == 0 ? 0.0 : 0.78,
-              child: const ColoredBox(color: Colors.black),
-            ),
-                        if (_stage == 0)
-              DetailsHeroStage(
-                meta: meta,
-                isSeries: isSeries,
-                horizontalPad: pad,
-                isCompact: isCompact,
-                isFavorite: _isFavorite,
-                isWatched: _isWatched,
-                streams: _streams,
-                selectedStreamIndex: _selectedStreamIndex,
-                loadingStreams: _loadingStreams,
-                onSelectStream: (i) => setState(() => _selectedStreamIndex = i),
-                onPlay: () => _playSelected(ep: isSeries ? 1 : null),
-                onToggleFavorite: () => setState(() => _isFavorite = !_isFavorite),
-                onToggleWatched: () => setState(() => _isWatched = !_isWatched),
-              ),
-            if (_stage == 1)
-              DetailsStageTwo(
-                meta: meta,
-                isSeries: isSeries,
-                selectedSeason: _selectedSeason,
-                horizontalPad: pad,
-                onSelectSeason: (s) => setState(() => _selectedSeason = s),
-                onReachTop: () => _setStage(0, maxStage),
-                onReachBottom: () => _setStage(2, maxStage),
-                onSelectEpisode: (ep) {
-                  final n = (ep['episode'] as num?)?.toInt() ?? 1;
-                  final t = (ep['name'] ?? ep['title'] ?? '').toString();
-                  openPicker(ep: n, epName: t);
-                },
-              ),
-            if (_stage == 2)
-              DetailsStageThree(
-                recommendations: recs,
-                mediaType: widget.type,
-                horizontalPad: pad,
-              ),
-            Positioned(
-              top: 14,
-              left: 16,
-              child: SafeArea(
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                  onPressed: () {
-                    if (_stage > 0) {
-                      _setStage(_stage - 1, maxStage);
-                    } else {
-                      Navigator.of(context).pop();
-                    }
-                  },
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          _buildBackdrop(meta['background'] as String?),
+          Positioned.fill(
+            child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  height: MediaQuery.of(context).size.height,
+                  child: DetailsHeroStage(
+                    meta: meta,
+                    isSeries: isSeries,
+                    horizontalPad: pad,
+                    isCompact: isCompact,
+                    isFavorite: _isFavorite,
+                    isWatched: _isWatched,
+                    streams: _streams,
+                    selectedStreamIndex: _selectedStreamIndex,
+                    loadingStreams: _loadingStreams,
+                    onSelectStream: (i) => setState(() => _selectedStreamIndex = i),
+                    onPlay: () => _playSelected(ep: isSeries ? 1 : null),
+                    onToggleFavorite: () => setState(() => _isFavorite = !_isFavorite),
+                    onToggleWatched: () => setState(() => _isWatched = !_isWatched),
+                  ),
                 ),
+                if (hasStage2)
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width,
+                    height: 520,
+                    child: DetailsStageTwo(
+                      meta: meta,
+                      isSeries: isSeries,
+                      selectedSeason: _selectedSeason,
+                      horizontalPad: pad,
+                      onReachTop: () {},
+                      onReachBottom: () {},
+                      onSelectSeason: (s) => setState(() => _selectedSeason = s),
+                      onSelectEpisode: (ep) {
+                        final n = (ep['episode'] as num?)?.toInt() ?? 1;
+                        final t = (ep['name'] ?? ep['title'] ?? '').toString();
+                        openPicker(ep: n, epName: t);
+                      },
+                    ),
+                  ),
+                if (recs.isNotEmpty)
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width,
+                    height: 300,
+                    child: DetailsStageThree(
+                      recommendations: recs,
+                      mediaType: widget.type,
+                      horizontalPad: pad,
+                    ),
+                  ),
+                const SizedBox(height: 40),
+              ],
+            ),
+          ),
+          ),
+          Positioned(
+            top: 14,
+            left: 16,
+            child: SafeArea(
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
   Widget _buildBackdrop(String? url) {
     if (url == null || url.isEmpty) return const SizedBox.shrink();
-    return Align(
-      alignment: Alignment.topRight,
-      child: FractionallySizedBox(
-        widthFactor: 0.78,
-        heightFactor: 0.88,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.network(url, fit: BoxFit.cover, alignment: Alignment.topCenter),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerRight,
-                  end: Alignment.centerLeft,
-                  stops: [0.0, 0.55, 1.0],
-                  colors: [Colors.transparent, Color(0x99000000), AppColors.background],
-                ),
-              ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.network(url, fit: BoxFit.cover, alignment: Alignment.topCenter),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerRight,
+              end: Alignment.centerLeft,
+              stops: [0.0, 0.55, 1.0],
+              colors: [Colors.transparent, Color(0x66000000), Color(0xCC0C0C0E)],
             ),
+          ),
+        ),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -311,8 +313,6 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
               ),
             ),
           ],
-        ),
-      ),
     );
   }
 }

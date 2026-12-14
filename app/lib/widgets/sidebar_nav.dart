@@ -14,7 +14,7 @@ const List<NavItemData> appNavItems = [
   NavItemData('Início', Icons.home_rounded),
   NavItemData('Catálogo', Icons.collections_bookmark_rounded),
   NavItemData('Ao Vivo', Icons.live_tv_rounded),
-  NavItemData('Favoritos', Icons.bookmarks_rounded),
+  NavItemData('Salvos', Icons.bookmarks_rounded),
 ];
 
 class SidebarNavController extends ChangeNotifier {
@@ -337,9 +337,7 @@ shape: BoxShape.circle,
 child: Icon(
 item.icon,
 size: AppSizes.sidebarIconSize,
-color: isSelected
-? Colors.white
-: Colors.white70,
+color: AppColors.textPrimary,
 ),
 ),
 if (showExpanded) ...[
@@ -347,19 +345,8 @@ const SizedBox(width: 12),
 Expanded(
 child: Text(
 item.label,
-overflow:
-TextOverflow.ellipsis,
-style: TextStyle(
-fontFamily: AppTypography
-.fontFamily,
-color: isSelected
-? Colors.white
-: AppColors.textSecondary,
-fontSize: 14,
-fontWeight: isSelected
-? FontWeight.w600
-: FontWeight.normal,
-),
+overflow: TextOverflow.ellipsis,
+style: AppTypography.rowTitle,
 ),
 ),
 ],

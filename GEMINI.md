@@ -132,3 +132,10 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 - **AIO Próprio no Backend:** Agregação paralela de fontes HTTP diretas e indexadores de torrent com deduplicação por `infoHash` (priorizando maior `seeds`), validação de cache/Library via API oficial do TorBox (`TORBOX_API_KEY` e `ADDON_URLS` apenas em variáveis de ambiente), pré-resolução da 1ª melhor fonte e rota `POST /api/streams/resolve`.
 - **Ordenação e Limites de Fontes:** Dublado PT (ilimitado) -> Legendado PT (máx. 3) -> Italiano áudio/legenda (máx. 3), ordenados internamente por disponibilidade (`Oficial/Cache TorBox` > `HTTP Direto` > `TorBox sob demanda`), resolução, qualidade e sementes.
 - **Filtro de Idiomas e Bandeirinhas:** Exibir apenas `pt`, `original`, `it`, `es`, `en` e `fr` nessa ordem (sem repetir o idioma original) tanto no botão/lista de fontes quanto no OSD do player.
+
+### Diretrizes Visuais, Imagens e Navegação (14/12/2026)
+
+- **Imagens TMDB:** Backdrops em `w1280`, pôsteres em `w780` e logos em `w500` (priorizando `pt-BR` sobre `pt-PT`), sem `cacheWidth` nos cards principais.
+- **Pôsteres Verticais:** Padronizados em `120x180`, `BorderRadius` de `8dp` e sem borda quando não focados.
+- **Fonte Global:** `Inter` (`Regular`, `Medium`, `Bold`) empacotada em `assets/fonts/` e definida como padrão global no `ThemeData`.
+- **Navegação Desktop/TV:** Suporte global a `numpad4/8/6/2` (Num Lock desligado) e arraste com mouse (`PointerDeviceKind.mouse`) nos carrosséis.

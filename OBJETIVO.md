@@ -143,3 +143,8 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 - **Reprodução Instantânea e Seletor Inline (`DetailsHeroStage` + `SourceSelectorButton`):** Pré-carregamento imediato das fontes ao abrir a página de detalhes com a 1ª melhor opção pré-selecionada para abrir direto no **Reproduzir**, acompanhada do botão/caixa compacto com `ResolutionBadge` metálico e bandeirinhas vetoriais (`Idiomas:` / `Legendas:`).
 - **Padronização de Idiomas:** Lista filtrada e ordenada em `pt`, `original`, `it`, `es`, `en` e `fr` (sem duplicar o idioma original) tanto nas fontes quanto nas caixas de Áudio e Legendas do player.
 
+## Atualização — Refinamento Visual Global, Fonte Inter e Detalhes Contínuos (14/12/2026)
+
+- **Identidade Visual Padronizada**: Fonte **Inter** empacotada como padrão global do app, pôsteres verticais `120x180` (`8dp`, sem borda inativa) e barra lateral sobreposta sem empurrar o layout.
+- **Tela de Detalhes**: Background em tela cheia com degradê suave, scroll vertical contínuo entre sinopse, episódios/elenco e semelhantes, botão **Assistir** em pílula e ações circulares para Lista e Já Assisti.
+- **Mouse e Teclado**: Arraste com mouse habilitado em todos os carrosséis e suporte às setas do teclado numérico (`4, 8, 6, 2`).

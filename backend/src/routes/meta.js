@@ -127,8 +127,12 @@ router.get('/:type/:id', async (req, res) => {
 
     // Logo oficial corrigida (PT prioritário, fallback EN)
     const logos = item.images?.logos || [];
-    const ptLogo = logos.find(l => l.iso_639_1 === 'pt') || logos[0];
-    meta.logo = ptLogo ? `${IMG_ORIGINAL}${ptLogo.file_path}` : null;
+    const ptLogo = logos.find(l => l.iso_639_1 === 'pt' && l.iso_3166_1 === 'BR')
+      || logos.find(l => l.iso_639_1 === 'pt' && l.iso_3166_1 !== 'PT')
+      || logos.find(l => l.iso_639_1 === 'pt')
+      || logos.find(l => l.iso_639_1 === 'en')
+      || logos[0];
+    meta.logo = ptLogo ? `https://image.tmdb.org/t/p/w500${ptLogo.file_path}` : null;
 
     // Trailers do YouTube
     const ytTrailers = (item.videos?.results || []).filter(

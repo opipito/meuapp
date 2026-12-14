@@ -14,10 +14,10 @@ class LibraryScreen extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(horizontalPad, 28, horizontalPad, 24),
       children: [
-        const Text('Biblioteca', style: AppTypography.heroTitle),
+        const Text('Conteúdos Salvos', style: AppTypography.heroTitle),
         const SizedBox(height: 8),
         Text(
-          'Seus favoritos, lista pessoal e itens salvos para assistir depois.',
+          'Lista pessoal de favoritos e para assistir depois.',
           style: AppTypography.synopsis.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 28),
@@ -33,7 +33,7 @@ class LibraryScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 12),
                 Text(
-                  'Sua lista de favoritos aparecerá aqui.',
+                  'Os conteúdos aparecerão aqui.',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ],

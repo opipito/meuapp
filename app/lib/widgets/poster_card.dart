@@ -165,8 +165,8 @@ class _PosterCardState extends State<PosterCard> {
           foregroundDecoration: BoxDecoration(
             borderRadius: radius,
             border: Border.all(
-              color: _isActive ? AppColors.accentBlue : AppColors.border,
-              width: _isActive ? AppSizes.focusBorderWidth : 1.0,
+              color: _isActive ? AppColors.accentBlue : Colors.transparent,
+              width: AppSizes.focusBorderWidth,
             ),
           ),
           child: ClipRRect(
@@ -178,7 +178,6 @@ class _PosterCardState extends State<PosterCard> {
                   Image.network(
                     activeImage,
                     fit: BoxFit.cover,
-                    cacheWidth: showExpanded ? 640 : 300,
                     errorBuilder: (ctx, err, stack) => const Center(
                       child: Icon(
                         Icons.movie_outlined,
