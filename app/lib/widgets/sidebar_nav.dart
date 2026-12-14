@@ -172,12 +172,10 @@ class _SidebarNavState extends State<SidebarNav> {
           decoration: BoxDecoration(
             color: isFocused ? AppColors.focusBackground : Colors.transparent,
             borderRadius: BorderRadius.circular(24),
-            border: isFocused
-                ? Border.all(
-                    color: AppColors.accentBlue,
-                    width: AppSizes.focusBorderWidth,
-                  )
-                : null,
+            border: Border.all(
+              color: isFocused ? AppColors.accentBlue : Colors.transparent,
+              width: AppSizes.focusBorderWidth,
+            ),
           ),
           child: Row(
             mainAxisAlignment: showExpanded
@@ -260,7 +258,11 @@ class _SidebarNavState extends State<SidebarNav> {
           ),
           child: targetWidth == 0
               ? const SizedBox.shrink()
-              : Padding(
+              : OverflowBox(
+                  minWidth: targetWidth,
+                  maxWidth: targetWidth,
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: 20,
                     horizontal: 10,
@@ -308,18 +310,13 @@ class _SidebarNavState extends State<SidebarNav> {
                                       decoration: BoxDecoration(
                                         color: isFocused
                                             ? AppColors.focusBackground
-: (isSelected
-? AppColors.surface
-: Colors.transparent),
+: Colors.transparent,
 borderRadius:
 BorderRadius.circular(26),
-border: isFocused
-? Border.all(
-color: AppColors.accentBlue,
-width:
-AppSizes.focusBorderWidth,
-)
-: null,
+border: Border.all(
+  color: isFocused ? AppColors.accentBlue : Colors.transparent,
+  width: AppSizes.focusBorderWidth,
+),
 ),
 child: Row(
 mainAxisAlignment: showExpanded
@@ -377,6 +374,7 @@ fontWeight: isSelected
 ),
 ),
 ],
+),
 ),
 ),
 ),

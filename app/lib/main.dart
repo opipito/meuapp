@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,6 +42,21 @@ class MeuApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       title: 'MeuApp',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+          PointerDeviceKind.stylus,
+        },
+      ),
+      shortcuts: <ShortcutActivator, Intent>{
+        ...WidgetsApp.defaultShortcuts,
+        const SingleActivator(LogicalKeyboardKey.numpad4): const DirectionalFocusIntent(TraversalDirection.left),
+        const SingleActivator(LogicalKeyboardKey.numpad8): const DirectionalFocusIntent(TraversalDirection.up),
+        const SingleActivator(LogicalKeyboardKey.numpad6): const DirectionalFocusIntent(TraversalDirection.right),
+        const SingleActivator(LogicalKeyboardKey.numpad2): const DirectionalFocusIntent(TraversalDirection.down),
+      },
       theme: AppTheme.darkTheme,
       builder: (context, child) {
         return Focus(
@@ -325,27 +341,33 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildDesktopTvShell(bool effectiveTvMode) {
     return Scaffold(
-      body: Row(
+      body: Stack(
         children: [
-          SidebarNav(
-            selectedIndex: _selectedIndex,
-            onSelect: (i) {
-              setState(() => _selectedIndex = i);
-              _focusCurrentPage();
-            },
-            profileName: _currentProfile,
-            onOpenProfiles: _openProfiles,
-            isTvMode: effectiveTvMode,
-            controller: _sidebarController,
-            onExitRight: _focusCurrentPage,
+          Positioned.fill(
+            child: Focus(
+              focusNode: _pageFocusNode,
+              child: _buildActivePage(effectiveTvMode),
+            ),
           ),
-          Expanded(child: Focus(
-focusNode: _pageFocusNode,
-child: _buildActivePage(effectiveTvMode),
-),
-),
-],
-),
-);
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: SidebarNav(
+              selectedIndex: _selectedIndex,
+              onSelect: (i) {
+                setState(() => _selectedIndex = i);
+                _focusCurrentPage();
+              },
+              profileName: _currentProfile,
+              onOpenProfiles: _openProfiles,
+              isTvMode: effectiveTvMode,
+              controller: _sidebarController,
+              onExitRight: _focusCurrentPage,
+            ),
+          ),
+        ],
+      ),
+    );
 }
 }

@@ -53,6 +53,21 @@ class UnifiedPlayerController extends ChangeNotifier {
       duration = v;
       notifyListeners();
     });
+    var appliedDefaults = false;
+    windowsPlayer!.stream.tracks.listen((tracks) {
+      if (appliedDefaults) return;
+      final realAudio = tracks.audio.where((t) => t.id != 'auto' && t.id != 'no').toList();
+      if (realAudio.isEmpty) return;
+      appliedDefaults = true;
+      final pt = realAudio.where((t) {
+        final s = '${t.language ?? ''} ${t.title ?? ''}'.toLowerCase();
+        return s.contains('por') || s.contains('pt') || s.contains('portug');
+      }).firstOrNull;
+      if (pt != null) {
+        windowsPlayer!.setAudioTrack(pt);
+      }
+      windowsPlayer!.setSubtitleTrack(SubtitleTrack.no());
+    });
     await windowsPlayer!.open(
       Media(url, httpHeaders: headers, start: startPosition),
     );

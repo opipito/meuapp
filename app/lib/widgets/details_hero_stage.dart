@@ -127,6 +127,7 @@ class DetailsHeroStage extends StatelessWidget {
                     onTap: onToggleWatched,
                   ),
                   SourceSelectorButton(
+                    title: (meta['name'] ?? '').toString(),
                     streams: streams,
                     selectedIndex: selectedStreamIndex,
                     loading: loadingStreams,
@@ -293,7 +294,7 @@ class _HeroRoundButtonState extends State<_HeroRoundButton> {
               : (_focused ? Colors.white24 : Colors.white.withValues(alpha: 0.08)),
           borderRadius: radius,
           border: Border.all(
-            color: _focused ? Theme.of(context).colorScheme.primary : Colors.white24,
+            color: _focused ? Theme.of(context).colorScheme.primary : Colors.transparent,
             width: 2,
           ),
         ),

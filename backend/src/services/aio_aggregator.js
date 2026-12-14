@@ -94,18 +94,9 @@ async function buscarStreamsAgregados({ type, id, season, episode, apiKey }) {
   const byHash = new Map();
   const httpStreams = [];
 
-  for (const lib of libraryList) {
-    if (!lib.hash) continue;
-    byHash.set(lib.hash, {
-      source: 'torbox_library',
-      addonName: 'Library',
-      name: lib.name,
-      title: lib.name,
-      infoHash: lib.hash,
-      seeds: 9999,
-      cached: true,
-    });
-  }
+  const libraryHashes = new Set(
+    libraryList.map((lib) => lib.hash).filter(Boolean),
+  );
 
   for (const res of addonSettled) {
     if (res.status !== 'fulfilled') continue;
@@ -152,7 +143,7 @@ async function buscarStreamsAgregados({ type, id, season, episode, apiKey }) {
 
   const torrentStreams = [];
   for (const [hash, item] of byHash.entries()) {
-    const isCached = Boolean(item.cached || cachedSet.has(hash));
+    const isCached = Boolean(item.cached || libraryHashes.has(hash) || cachedSet.has(hash));
     torrentStreams.push({
       ...item,
       cached: isCached,

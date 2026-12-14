@@ -5,6 +5,7 @@ import 'lang_flag_icon.dart';
 import 'resolution_badge.dart';
 
 class SourceSelectorButton extends StatefulWidget {
+  final String title;
   final List<Map<String, dynamic>> streams;
   final int selectedIndex;
   final bool loading;
@@ -12,6 +13,7 @@ class SourceSelectorButton extends StatefulWidget {
 
   const SourceSelectorButton({
     super.key,
+    this.title = '',
     required this.streams,
     required this.selectedIndex,
     required this.loading,
@@ -64,6 +66,7 @@ class _SourceSelectorButtonState extends State<SourceSelectorButton> {
     final chosen = await showDialog<int>(
       context: context,
       builder: (ctx) => _SourceListDialog(
+        title: widget.title,
         streams: widget.streams,
         selectedIndex: widget.selectedIndex,
         badgeBuilder: _badgeFor,
@@ -98,7 +101,7 @@ class _SourceSelectorButtonState extends State<SourceSelectorButton> {
             color: _focused ? Colors.white.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(99),
             border: Border.all(
-              color: _focused ? Theme.of(context).colorScheme.primary : Colors.white24,
+              color: _focused ? Theme.of(context).colorScheme.primary : Colors.transparent,
               width: 2,
             ),
           ),
@@ -137,12 +140,14 @@ class _SourceSelectorButtonState extends State<SourceSelectorButton> {
   }
 }
 class _SourceListDialog extends StatelessWidget {
+  final String title;
   final List<Map<String, dynamic>> streams;
   final int selectedIndex;
   final ResolutionBadge Function(String) badgeBuilder;
   final Widget Function(String, List<dynamic>) langRowBuilder;
 
   const _SourceListDialog({
+    required this.title,
     required this.streams,
     required this.selectedIndex,
     required this.badgeBuilder,
@@ -170,22 +175,39 @@ class _SourceListDialog extends StatelessWidget {
                   itemBuilder: (ctx, i) {
                     final s = streams[i];
                     final active = i == selectedIndex;
-                    final cached = s['cached'] == true;
+                    final cached = s['cached'] == true || s['isDirectHttp'] == true || s['isOfficial'] == true;
                     final qual = (s['quality'] ?? '').toString();
                     final size = (s['sizeLabel'] ?? '').toString();
                     final addon = (s['addonName'] ?? s['source'] ?? '').toString();
                     final tags = [...(s['visualTags'] ?? []), ...(s['audioTags'] ?? [])].join(' • ');
-                    return InkWell(
-                      autofocus: active,
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => Navigator.of(ctx).pop(i),
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: active ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: active ? Theme.of(context).colorScheme.primary : Colors.white12),
-                        ),
+                    final fileName = (s['title'] ?? s['name'] ?? 'Fonte').toString();
+                    final line1 = qual.isNotEmpty ? '$qual • $fileName' : fileName;
+                    final infoLeft = [
+                      if (size.isNotEmpty) size,
+                      if (addon.isNotEmpty) addon,
+                      if (tags.isNotEmpty) tags,
+                    ].join(' • ');
+                    bool focused = false;
+                    return StatefulBuilder(
+                      builder: (_, setTile) => InkWell(
+                        autofocus: active,
+                        borderRadius: BorderRadius.circular(10),
+                        onFocusChange: (v) => setTile(() => focused = v),
+                        onTap: () => Navigator.of(ctx).pop(i),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: focused
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : (active ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.05)),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: focused
+                                  ? Colors.white
+                                  : (active ? Theme.of(context).colorScheme.primary : Colors.white12),
+                              width: 2,
+                            ),
+                          ),
                         child: Row(
                           children: [
                             badgeBuilder((s['resolution'] ?? 'unknown').toString()),
@@ -195,7 +217,7 @@ class _SourceListDialog extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${qual.isNotEmpty ? "$qual • " : ""}${s['title'] ?? s['name'] ?? 'Fonte'}',
+                                    line1,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
@@ -210,9 +232,32 @@ class _SourceListDialog extends StatelessWidget {
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    [if (size.isNotEmpty) size, if (addon.isNotEmpty) addon, if (tags.isNotEmpty) tags, cached ? '✅ PRONTO' : '⬜ BAIXAR NO TORBOX'].join(' • '),
-                                    style: TextStyle(color: cached ? Colors.greenAccent : Colors.white60, fontSize: 11),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          infoLeft,
+                                          style: const TextStyle(color: Colors.white60, fontSize: 11),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Icon(
+                                        Icons.check_rounded,
+                                        size: 14,
+                                        color: cached ? Colors.greenAccent : Colors.white60,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'PRONTO',
+                                        style: TextStyle(
+                                          color: cached ? Colors.greenAccent : Colors.white60,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -220,6 +265,7 @@ class _SourceListDialog extends StatelessWidget {
                           ],
                         ),
                       ),
+                    ),
                     );
                   },
                 ),
