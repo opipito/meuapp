@@ -169,7 +169,7 @@ class _SidebarNavState extends State<SidebarNav> {
             ),
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.start
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               CircleAvatar(
                 radius: 17,
@@ -281,7 +281,7 @@ border: Border.all(
 ),
 ),
 child: Row(
-mainAxisAlignment: MainAxisAlignment.start
+mainAxisAlignment: MainAxisAlignment.start,
 children: [
 Container(
 width:
@@ -308,7 +308,7 @@ overflow: TextOverflow.ellipsis,
 style: AppTypography.rowTitle,
 ),
 ),
-],
+
 ],
 ),
 ),
@@ -319,7 +319,7 @@ style: AppTypography.rowTitle,
 ),
 ),
 ),
-
+],
 ),
 ),
 ),
