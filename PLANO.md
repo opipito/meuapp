@@ -302,3 +302,26 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 - **Ponto Exato de Retomada**:
   1. Rodar `sync` no PowerShell para atualizar `URLS_PROJETO.md` e enviar ao GitHub.
   2. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
+
+---
+
+## Checkpoint — Unificação de Input, Barra Lateral 2 Estados e Varredura Global (15/12/2026)
+
+### Concluído nesta etapa:
+1. **Utilitário Global `app/lib/utils/input_nav.dart` (Novo):**
+   * Unificação de teclas direcionais (`arrowUp/Down/Left/Right` + `numpad8/2/4/6`) e confirmação (`enter`, `numpadEnter`, `select`, `space`).
+   * Gerenciamento centralizado de `InputNav.keyboardMode`, `lastPointerPos`, `hoveredNode`, `isPlayerActive` e `focusNearest(context)`.
+2. **Shell Principal (`app/lib/main.dart`) e Barra Lateral (`app/lib/widgets/sidebar_nav.dart`):**
+   * Remoção definitiva do estado recolhido (`sidebarCollapsedWidth`) e da bifurcação de modos janela vs. tela cheia.
+   * Gatilho de abertura da barra lateral nos **5% esquerdos da tela** com o mouse (`openAtHome(withFocus: false)`), fechamento automático ao sair com o cursor e ocultação global do ponteiro ao usar setas.
+   * Largura da barra ajustada para `185.0dp`, bordas de foco em `AppSizes.posterRadius` (`8.0dp`) e tipografia `AppTypography.rowTitle` (`18px`, `FontWeight.w700`) aplicada inclusive ao nome do perfil.
+3. **Varredura e Unificação em Todas as Telas:**
+   * **Homepage (`home_screen.dart`, `home_content_body.dart`, `home_carousel_row.dart`, `poster_card.dart`):** Scrollbar interativa e arraste horizontal liberados; foco visual exclusivo entre hover do mouse e teclado.
+   * **Pesquisa (`search_discover_screen.dart`, `search_bar_section.dart`):** Navegação completa por numpad e eliminação de duplo foco.
+   * **Catálogo (`catalog_screen.dart`) e Ao Vivo (`live_tv_screen.dart`):** Conexão de `contentFocusNode` ao primeiro controle real (`Filmes` e canal ativo) e troca de canal via D-Pad/numpad no Ao Vivo.
+   * **Detalhes (`details_stages_view.dart`, `details_extra_cards.dart`) e Player (`player_screen.dart`):** Ativação do clique/foco nas Produtoras/Emissoras (`PersonScreen`), eliminação de hover duplicado nos cards internos e suporte total ao numpad + ocultação de cursor no player.
+
+### Próximos passos (Retomada):
+* Rodar `sync` no PowerShell para atualizar `URLS_PROJETO.md` com o novo arquivo `app/lib/utils/input_nav.dart`.
+* Implementar persistência de **Salvos/Favoritos** (`library_screen.dart` + botão Salvar no `MetaDetailsScreen`).
+* Conectar streams reais na aba **Ao Vivo (TV)** (`live_tv_screen.dart`).

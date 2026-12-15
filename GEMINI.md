@@ -139,3 +139,15 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
 - **Pôsteres Verticais:** Padronizados em `120x180`, `BorderRadius` de `8dp` e sem borda quando não focados.
 - **Fonte Global:** `Inter` (`Regular`, `Medium`, `Bold`) empacotada em `assets/fonts/` e definida como padrão global no `ThemeData`.
 - **Navegação Desktop/TV:** Suporte global a `numpad4/8/6/2` (Num Lock desligado) e arraste com mouse (`PointerDeviceKind.mouse`) nos carrosséis.
+
+---
+
+## Regras Permanentes de Navegação Unificada e Barra Lateral (Atualizado em 15/12/2026)
+
+* **Proibido separar modos visuais (`isTvMode` / Janela vs. Tela Cheia):** A interface deve ter comportamento e aparência 100% idênticos em modo janela, tela cheia e Android TV.
+* **Controlador Único de Input (`app/lib/utils/input_nav.dart`):** Toda leitura de teclas direcionais e confirmação deve usar exclusivamente `InputNav` (`isUp`, `isDown`, `isLeft`, `isRight`, `isDirection`, `isSelect`), garantindo suporte idêntico às setas normais, teclado numérico (`4`, `8`, `6`, `2`, `NumpadEnter`), controle remoto (`Select`) e `Space`.
+* **Alternância Exclusiva Mouse ↔ Setas (`InputNav.keyboardMode`):**
+  * Ao mover o mouse (`_onMouseMove`): o cursor reaparece, `InputNav.keyboardMode.value = false` e `FocusManager.instance.primaryFocus?.unfocus()` limpa imediatamente qualquer foco de teclado para nunca haver dois destaques visuais na tela.
+  * Ao apertar qualquer seta (`_onShellKey`): `InputNav.keyboardMode.value = true`, o cursor some (`SystemMouseCursors.none`) e o foco vai para o elemento sob o ponteiro ou para o nó focável mais próximo (`InputNav.focusNearest`), exceto dentro do `PlayerScreen` (`InputNav.isPlayerActive = true`), onde o foco vai direto para o botão central Play/Pause.
+* **Barra Lateral em 2 Estados (`sidebar_nav.dart`):** Apenas **Oculta (`0.0dp`)** e **Expandida (`185.0dp`)** (removido o modo recolhido intermediário). Abre com setas na borda esquerda ou ao encostar o mouse nos **5% esquerdos da tela** (`withFocus: false`), e fecha ao sair com o ponteiro ou apertar seta direita.
+* **Foco Inicial Real nas Telas:** Toda página vinculada ao `AppShell` deve receber `contentFocusNode` e redirecionar imediatamente o foco para o seu primeiro widget interativo real (nunca deixando o foco cair no vazio ao fechar a barra lateral).

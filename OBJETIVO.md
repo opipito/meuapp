@@ -153,3 +153,17 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 
 - **Identidade Visual ("play")**: Aplicativo renomeado para **play** com logo vetorial própria (`PlayLogo` em Dart `CustomPainter` no azul padrão `#1D7AFC`) e splash inicial (`AppStartupSplash`) exibindo logo + `CircularProgressIndicator` sobre o fundo `#0D0D0D`, liberando a tela inicial somente após o carregamento completo dos catálogos e do Hero.
 - **Ícones e Janela Nativa**: Barra superior escura no Windows (`#0D0D0D`), splash nativo escuro no Android/TV e ícones/banner (`app_icon.ico`, `ic_launcher.png` e `banner.png` Leanback) gerados em azul `#1D7AFC` com símbolo branco.
+
+---
+
+## Refinos de UX, Tipografia e Navegação Unificada (15/12/2026)
+
+* **Barra Lateral Minimalista (2 Estados):** A barra lateral deixou de ter estado recolhido fixo, permanecendo 100% oculta durante a navegação para maximizar a área útil da tela e expandindo suavemente (`185dp`) tanto pelo D-Pad/teclado quanto ao aproximar o mouse dos **5% esquerdos da tela**.
+* **Consistência Visual e Tipográfica:**
+  * Padronização de todos os títulos de seção, itens do menu lateral e nome do perfil ativo com `AppTypography.rowTitle` (**18px Bold**, utilizando diretamente a fonte empacotada `Inter_24pt-Bold.ttf`).
+  * Arredondamento do foco dos botões da barra lateral alinhado aos pôsteres (`AppSizes.posterRadius = 8.0dp`).
+* **Experiência Híbrida Fluida (Controle Remoto, Teclado Numérico e Mouse):**
+  * Suporte nativo completo às teclas numéricas (`4`, `8`, `6`, `2` e `NumpadEnter`) em todas as telas e no player.
+  * Transição automática entre mouse e setas: o cursor desaparece ao navegar por teclas e o foco inteligente seleciona o card mais próximo da última posição do ponteiro (ou o botão Play/Pause no player).
+  * Liberação completa de rolagem/arraste com mouse na Homepage, foco automático direto no primeiro item útil nas abas Catálogo e Ao Vivo, e navegação habilitada para páginas de Produtoras/Emissoras na tela de detalhes.
+
