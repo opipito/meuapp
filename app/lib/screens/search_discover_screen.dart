@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../controllers/search_controller.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 import '../widgets/poster_card.dart';
 import '../widgets/search_bar_section.dart';
 import '../widgets/search_cards.dart';
@@ -132,7 +133,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
   KeyEventResult _handleGridKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final k = event.logicalKey;
-    if (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.select) {
+    if (InputNav.isSelect(k)) {
       _activateCurrent();
       return KeyEventResult.handled;
     }
@@ -140,21 +141,21 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     return _handleCatKey(k);
   }
   KeyEventResult _handleYtKey(LogicalKeyboardKey k) {
-    if (k == LogicalKeyboardKey.arrowUp) {
+    if (InputNav.isUp(k)) {
       _focusSearch();
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.arrowDown && _catLen > 0) {
+    if (InputNav.isDown(k) && _catLen > 0) {
       setState(() => _zone = 1);
       _scrollCat(_catIdx);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.arrowRight && _ytIdx + 1 < _ytList.length) {
+    if (InputNav.isRight(k) && _ytIdx + 1 < _ytList.length) {
       setState(() => _ytIdx++);
       _scrollYt(_ytIdx);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.arrowLeft) {
+    if (InputNav.isLeft(k)) {
       if (_ytIdx > 0) {
         setState(() => _ytIdx--);
         _scrollYt(_ytIdx);
@@ -166,7 +167,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     return KeyEventResult.ignored;
   }
   KeyEventResult _handleCatKey(LogicalKeyboardKey k) {
-    if (k == LogicalKeyboardKey.arrowUp) {
+    if (InputNav.isUp(k)) {
       if (_catIdx >= _cols) {
         setState(() => _catIdx -= _cols);
         _scrollCat(_catIdx);
@@ -177,7 +178,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       }
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.arrowDown && _catIdx + _cols < _catLen) {
+    if (InputNav.isDown(k) && _catIdx + _cols < _catLen) {
       setState(() => _catIdx += _cols);
       _scrollCat(_catIdx);
       return KeyEventResult.handled;
@@ -185,12 +186,12 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     return _handleCatHorizontal(k);
   }
   KeyEventResult _handleCatHorizontal(LogicalKeyboardKey k) {
-    if (k == LogicalKeyboardKey.arrowRight && _catIdx + 1 < _catLen) {
+    if (InputNav.isRight(k) && _catIdx + 1 < _catLen) {
       setState(() => _catIdx++);
       _scrollCat(_catIdx);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.arrowLeft) {
+    if (InputNav.isLeft(k)) {
       if (_catIdx % _cols == 0) {
         widget.onOpenSidebar?.call();
       } else {
@@ -258,7 +259,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
   }
 
   Widget _buildPoster(MediaItem item, int i) {
-    final active = _gridFocusNode.hasFocus && _zone == 1 && _catIdx == i;
+    final active = InputNav.keyboardMode.value && _gridFocusNode.hasFocus && _zone == 1 && _catIdx == i;
     return PosterCard(
       imageUrl: item.poster,
       backdropUrl: item.background,
@@ -268,7 +269,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       height: _cardH,
       expandedWidth: _expW,
       isSelectedSlot: active,
-      allowMouseHover: !widget.isTvMode,
+      allowMouseHover: true,
       onTap: () => _openDetail(item),
     );
   }
@@ -294,7 +295,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     );
   }
   Widget _buildYtItem(Map<String, dynamic> yt, int i) {
-    final active = _gridFocusNode.hasFocus && _zone == 0 && _ytIdx == i;
+    final active = InputNav.keyboardMode.value && _gridFocusNode.hasFocus && _zone == 0 && _ytIdx == i;
     if ((yt['kind'] ?? 'video') == 'channel') {
       return SearchCircleEntityCard(
         name: '${yt['title'] ?? ''}',
@@ -338,7 +339,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     final raw = _ctrl.catalogResults[i];
     final kind = (raw['kind'] ?? 'media').toString();
     if (kind != 'media') {
-      final active = _gridFocusNode.hasFocus && _zone == 1 && _catIdx == i;
+      final active = InputNav.keyboardMode.value && _gridFocusNode.hasFocus && _zone == 1 && _catIdx == i;
       final img = (raw['poster'] ?? raw['image'])?.toString();
       return Center(
         child: SearchCircleEntityCard(
