@@ -110,8 +110,8 @@ class HomeContentBody extends StatelessWidget {
         ),
       ),
     );
-    );
     },
+    );
   }
 
   Widget _buildErrorState() {
