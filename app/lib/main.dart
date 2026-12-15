@@ -7,6 +7,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:window_manager/window_manager.dart';
 import 'theme/app_theme.dart';
 import 'widgets/sidebar_nav.dart';
+import 'widgets/app_startup_splash.dart';
 import 'screens/home_screen.dart';
 import 'screens/search_discover_screen.dart';
 import 'screens/catalog_screen.dart';
@@ -74,7 +75,7 @@ class MeuApp extends StatelessWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const AppShell(),
+          home: const AppStartupSplash(child: AppShell()),
     );
   }
 }

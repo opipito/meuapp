@@ -5,6 +5,7 @@ import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/home_content_body.dart';
 import '../widgets/home_hero_banner.dart';
+import '../widgets/app_startup_splash.dart';
 import 'meta_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -39,7 +40,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _ctrl.addListener(_onUpdate);
     widget.contentFocusNode?.addListener(_onParentFocusChange);
-    _ctrl.loadCatalogs(onReady: _requestHomeFocus);
+    _ctrl.loadCatalogs(onReady: () {
+      AppStartupSplash.notifyReady();
+      _requestHomeFocus();
+    });
   }
 
   void _onParentFocusChange() {

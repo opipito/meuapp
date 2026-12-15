@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_startup_splash.dart';
 
 class CatalogRowData {
   final String title;
@@ -105,9 +106,12 @@ class HomeController extends ChangeNotifier {
     loading = false;
     notifyListeners();
 
-    if (loadedRows.isNotEmpty && loadedRows.first.items.isNotEmpty) {
-      setHeroItem(loadedRows.first.items.first);
+        if (loadedRows.isNotEmpty && loadedRows.first.items.isNotEmpty) {
+      final firstItem = loadedRows.first.items.first;
+      setHeroItem(firstItem);
+      await ApiService.getMeta(firstItem.type, firstItem.id);
     }
+    AppStartupSplash.notifyReady();
     onReady?.call();
   }
 

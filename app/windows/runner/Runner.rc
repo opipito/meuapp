@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.meuapp" "\0"
-            VALUE "FileDescription", "meuapp" "\0"
+            VALUE "CompanyName", "play" "\0"
+            VALUE "FileDescription", "play" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "meuapp" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.meuapp. All rights reserved." "\0"
-            VALUE "OriginalFilename", "meuapp.exe" "\0"
-            VALUE "ProductName", "meuapp" "\0"
+            VALUE "InternalName", "play" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 play. Todos os direitos reservados." "\0"
+            VALUE "OriginalFilename", "play.exe" "\0"
+            VALUE "ProductName", "play" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
