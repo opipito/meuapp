@@ -56,7 +56,6 @@ class SidebarNav extends StatefulWidget {
   final ValueChanged<int> onSelect;
   final String profileName;
   final VoidCallback onOpenProfiles;
-  final bool isTvMode;
   final SidebarNavController controller;
   final VoidCallback onExitRight;
 
@@ -66,7 +65,6 @@ class SidebarNav extends StatefulWidget {
     required this.onSelect,
     required this.profileName,
     required this.onOpenProfiles,
-    required this.isTvMode,
     required this.controller,
     required this.onExitRight,
   });
@@ -76,7 +74,6 @@ class SidebarNav extends StatefulWidget {
 }
 
 class _SidebarNavState extends State<SidebarNav> {
-  bool _hovered = false;
   int? _mouseHoverRow;
   final FocusNode _drawerFocusNode = FocusNode();
 
@@ -92,9 +89,6 @@ class _SidebarNavState extends State<SidebarNav> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_onControllerChanged);
       widget.controller.addListener(_onControllerChanged);
-    }
-    if (widget.isTvMode && _hovered) {
-      _hovered = false;
     }
   }
 
@@ -154,12 +148,11 @@ class _SidebarNavState extends State<SidebarNav> {
   }
 
   Widget _buildProfileItem({
-    required bool showExpanded,
     required bool isFocused,
   }) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: widget.isTvMode
+      onEnter: (_) => setState(() => _mouseHoverRow = 0),
           ? null
           : (_) => setState(() => _mouseHoverRow = 0),
       child: GestureDetector(
@@ -178,7 +171,7 @@ class _SidebarNavState extends State<SidebarNav> {
             ),
           ),
           child: Row(
-            mainAxisAlignment: showExpanded
+            mainAxisAlignment: MainAxisAlignment.start
                 ? MainAxisAlignment.start
                 : MainAxisAlignment.center,
             children: [
@@ -196,7 +189,6 @@ class _SidebarNavState extends State<SidebarNav> {
                   ),
                 ),
               ),
-              if (showExpanded) ...[
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -217,50 +209,36 @@ class _SidebarNavState extends State<SidebarNav> {
   Widget build(BuildContext context) {
     final bool isDrawerOpen = widget.controller.tvDrawerOpen;
 
-    final double targetWidth;
-    final bool showExpanded;
-
-    if (widget.isTvMode) {
-      targetWidth = isDrawerOpen ? AppSizes.sidebarExpandedWidth : 0.0;
-      showExpanded = isDrawerOpen;
-    } else {
-      showExpanded = _hovered || isDrawerOpen;
-      targetWidth = showExpanded
-          ? AppSizes.sidebarExpandedWidth
-          : AppSizes.sidebarCollapsedWidth;
-    }
+    final open = widget.controller.tvDrawerOpen;
+    final w = open ? AppSizes.sidebarExpandedWidth : 0.0;
 
     return Focus(
       focusNode: _drawerFocusNode,
       onKeyEvent: _handleDrawerKey,
       child: MouseRegion(
-        onEnter: widget.isTvMode
-            ? null
-            : (_) => setState(() => _hovered = true),
-        onExit: widget.isTvMode
-            ? null
-            : (_) => setState(() {
-                  _hovered = false;
-                  _mouseHoverRow = null;
-                }),
+        onExit: (_) {
+          setState(() => _mouseHoverRow = null);
+          widget.controller.close();
+         },
+
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 170),
           curve: Curves.easeOutCubic,
-          width: targetWidth,
+          width: w,
           clipBehavior: Clip.hardEdge,
           decoration: BoxDecoration(
             color: AppColors.background,
-            border: targetWidth > 0
+            border: w > 0
                 ? const Border(
                     right: BorderSide(color: AppColors.border, width: 0.7),
                   )
                 : null,
           ),
-          child: targetWidth == 0
+          child: w == 0
               ? const SizedBox.shrink()
               : OverflowBox(
-                  minWidth: targetWidth,
-                  maxWidth: targetWidth,
+                  minWidth: w,
+                  maxWidth: w,
                   alignment: Alignment.centerLeft,
                   child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -270,10 +248,8 @@ class _SidebarNavState extends State<SidebarNav> {
                   child: Column(
                     children: [
                       _buildProfileItem(
-                        showExpanded: showExpanded,
                         isFocused: (isDrawerOpen &&
-                                widget.controller.focusedRow == 0) ||
-                            (!widget.isTvMode && _mouseHoverRow == 0),
+                                widget.controller.focusedRow == 0)
                       ),
                       Expanded(
                         child: Center(
@@ -293,10 +269,7 @@ class _SidebarNavState extends State<SidebarNav> {
                                     const EdgeInsets.symmetric(vertical: 4),
                                 child: MouseRegion(
                                   cursor: SystemMouseCursors.click,
-                                  onEnter: widget.isTvMode
-                                      ? null
-                                      : (_) => setState(
-                                          () => _mouseHoverRow = rowIdx),
+                                  onEnter: (_) => setState(() => _mouseHoverRow = rowIdx),
                                   child: GestureDetector(
                                     onTap: () {
                                       widget.controller.close();
@@ -304,9 +277,7 @@ class _SidebarNavState extends State<SidebarNav> {
                                     },
                                     child: Container(
                                       height: AppSizes.sidebarItemHeight,
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: showExpanded ? 12 : 0,
-                                      ),
+                                      padding: const EdgeInsets.symmetric(horizontal: 12),
                                       decoration: BoxDecoration(
                                         color: isFocused
                                             ? AppColors.focusBackground
@@ -319,7 +290,7 @@ border: Border.all(
 ),
 ),
 child: Row(
-mainAxisAlignment: showExpanded
+mainAxisAlignment: MainAxisAlignment.start
 ? MainAxisAlignment.start
 : MainAxisAlignment.center,
 children: [
@@ -340,7 +311,6 @@ size: AppSizes.sidebarIconSize,
 color: AppColors.textPrimary,
 ),
 ),
-if (showExpanded) ...[
 const SizedBox(width: 12),
 Expanded(
 child: Text(
