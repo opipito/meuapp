@@ -153,8 +153,6 @@ class _SidebarNavState extends State<SidebarNav> {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _mouseHoverRow = 0),
-          ? null
-          : (_) => setState(() => _mouseHoverRow = 0),
       child: GestureDetector(
         onTap: () {
           widget.controller.close();
@@ -172,8 +170,6 @@ class _SidebarNavState extends State<SidebarNav> {
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start
-                ? MainAxisAlignment.start
-                : MainAxisAlignment.center,
             children: [
               CircleAvatar(
                 radius: 17,
@@ -197,7 +193,6 @@ class _SidebarNavState extends State<SidebarNav> {
                     style: AppTypography.cardTitle.copyWith(fontSize: 14),
                   ),
                 ),
-              ],
             ],
           ),
         ),
@@ -248,8 +243,7 @@ class _SidebarNavState extends State<SidebarNav> {
                   child: Column(
                     children: [
                       _buildProfileItem(
-                        isFocused: (isDrawerOpen &&
-                                widget.controller.focusedRow == 0)
+                        isFocused: (isDrawerOpen && widget.controller.focusedRow == 0) || _mouseHoverRow == 0
                       ),
                       Expanded(
                         child: Center(
@@ -259,10 +253,7 @@ class _SidebarNavState extends State<SidebarNav> {
                               final item = appNavItems[index];
                               final isSelected = widget.selectedIndex == index;
                               final rowIdx = index + 1;
-                              final isFocused = (isDrawerOpen &&
-                                      widget.controller.focusedRow == rowIdx) ||
-                                  (!widget.isTvMode &&
-                                      _mouseHoverRow == rowIdx);
+                              final isFocused = (isDrawerOpen && widget.controller.focusedRow == rowIdx) || _mouseHoverRow == rowIdx;
 
                               return Padding(
                                 padding:
@@ -291,8 +282,6 @@ border: Border.all(
 ),
 child: Row(
 mainAxisAlignment: MainAxisAlignment.start
-? MainAxisAlignment.start
-: MainAxisAlignment.center,
 children: [
 Container(
 width:
@@ -330,7 +319,7 @@ style: AppTypography.rowTitle,
 ),
 ),
 ),
-],
+
 ),
 ),
 ),
