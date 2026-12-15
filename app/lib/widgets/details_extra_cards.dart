@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 import 'home_hero_banner.dart';
 
 class DetailsEpisodeCard extends StatefulWidget {
@@ -28,7 +29,7 @@ class _DetailsEpisodeCardState extends State<DetailsEpisodeCard> {
       child: InkWell(
         onTap: widget.onTap,
         onFocusChange: (f) => setState(() => _focused = f),
-        onHover: (h) => setState(() => _focused = h),
+        onHover: (h) { if (!InputNav.keyboardMode.value) setState(() => _focused = h); },
         borderRadius: BorderRadius.circular(14),
         child: Container(
           width: 248,
@@ -126,7 +127,7 @@ class _DetailsPersonCardState extends State<DetailsPersonCard> {
     return InkWell(
       onTap: widget.onTap,
       onFocusChange: (f) => setState(() => _focused = f),
-      onHover: (h) => setState(() => _focused = h),
+      onHover: (h) { if (!InputNav.keyboardMode.value) setState(() => _focused = h); },
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
         width: 132,
@@ -183,7 +184,7 @@ class _DetailsCompanyCardState extends State<DetailsCompanyCard> {
     return InkWell(
       onTap: widget.onTap,
       onFocusChange: (f) => setState(() => _focused = f),
-      onHover: (h) => setState(() => _focused = h),
+      onHover: (h) { if (!InputNav.keyboardMode.value) setState(() => _focused = h); },
       borderRadius: BorderRadius.circular(12),
       child: Container(
         width: 140,
@@ -235,7 +236,7 @@ class _DetailsCollectionCardState extends State<DetailsCollectionCard> {
       child: InkWell(
         onTap: widget.onTap,
         onFocusChange: (f) => setState(() => _focused = f),
-        onHover: (h) => setState(() => _focused = h),
+        onHover: (h) { if (!InputNav.keyboardMode.value) setState(() => _focused = h); },
         borderRadius: BorderRadius.circular(14),
         child: Container(
           width: 248,
