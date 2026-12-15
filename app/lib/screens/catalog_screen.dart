@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 import '../widgets/poster_card.dart';
 import 'meta_details_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key});
+  final FocusNode? contentFocusNode;
+  const CatalogScreen({super.key, this.contentFocusNode});
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -15,6 +17,7 @@ class CatalogScreen extends StatefulWidget {
 
 class _CatalogScreenState extends State<CatalogScreen> {
   final ScrollController _scrollController = ScrollController();
+  final FocusNode _firstFocusNode = FocusNode();
 
   String _type = 'movie'; // 'movie' | 'series'
   String? _selectedGenre;
@@ -39,6 +42,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   void initState() {
+    widget.contentFocusNode?.addListener(_onParentFocus);
+    _focusFirst();
     super.initState();
     _scrollController.addListener(_onScroll);
     _loadFilters();
@@ -47,9 +52,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   void dispose() {
+    widget.contentFocusNode?.removeListener(_onParentFocus);
+    _firstFocusNode.dispose();
     _scrollController.dispose();
     super.dispose();
   }
+
+  void _onParentFocus() {
+  if (widget.contentFocusNode?.hasPrimaryFocus == true) _focusFirst();
+}
+
+  void _focusFirst() {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && _firstFocusNode.canRequestFocus) {
+      _firstFocusNode.requestFocus();
+    }
+  });
+}
 
   void _onScroll() {
     if (_scrollController.position.pixels >=
@@ -170,6 +189,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     _TypePill(
                       label: 'Filmes',
                       active: _type == 'movie',
+                      focusNode: _firstFocusNode,
                       onTap: () {
                         if (_type != 'movie') {
                           setState(() {
@@ -320,11 +340,13 @@ class _TypePill extends StatefulWidget {
   final String label;
   final bool active;
   final VoidCallback onTap;
+  final FocusNode? focusNode;
 
   const _TypePill({
     required this.label,
     required this.active,
     required this.onTap,
+    this.focusNode,
   });
 
   @override
@@ -339,7 +361,8 @@ class _TypePillState extends State<_TypePill> {
     return InkWell(
       onTap: widget.onTap,
       onFocusChange: (f) => setState(() => _focused = f),
-      onHover: (h) => setState(() => _focused = h),
+      focusNode: widget.focusNode,
+      onHover: (h) { if (!InputNav.keyboardMode.value) setState(() => _focused = h); },
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -436,7 +459,7 @@ class _DropdownPillState extends State<_DropdownPill> {
     return InkWell(
       onTap: _openMenu,
       onFocusChange: (f) => setState(() => _focused = f),
-      onHover: (h) => setState(() => _focused = h),
+      onHover: (h) { if (!InputNav.keyboardMode.value) setState(() => _focused = h); },
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
