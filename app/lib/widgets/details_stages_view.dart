@@ -59,7 +59,7 @@ class DetailsStageTwo extends StatelessWidget {
           ],
           if (companies.isNotEmpty) ...[
             _sectionTitle(isSeries && networks.isNotEmpty ? 'Emissoras' : 'Produtoras'),
-            _buildCompaniesRow(companies),
+            _buildCompaniesRow(context, companies),
             const SizedBox(height: AppSpacing.rowGap),
           ],
           if (directors.isNotEmpty || cast.isNotEmpty) ...[
@@ -122,7 +122,7 @@ class DetailsStageTwo extends StatelessWidget {
       ),
     );
   }
-  Widget _buildCompaniesRow(List<dynamic> companies) {
+  Widget _buildCompaniesRow(BuildContext context, List<dynamic> companies) {
     return SizedBox(
       height: 82,
       child: ListView.separated(
@@ -132,7 +132,18 @@ class DetailsStageTwo extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (_, i) {
           final c = companies[i] as Map<String, dynamic>;
-          return DetailsCompanyCard(company: c, onTap: () {});
+          return DetailsCompanyCard(
+            company: c,
+            onTap: () {
+              final cid = (c['id'] ?? '').toString();
+              if (cid.isEmpty) return;
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PersonScreen(personId: cid, personName: '${c['name']}'),
+                 ),
+                );
+              },
+            );
         },
       ),
     );
