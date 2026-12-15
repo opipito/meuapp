@@ -35,7 +35,10 @@ class HomeContentBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scrollbar(
+    return ValueListenableBuilder<bool>(
+      valueListenable: InputNav.keyboardMode,
+      builder: (context, kbMode, _) {
+        return Scrollbar(
       controller: ctrl.verticalScrollController,
       thumbVisibility: !isCompact,
       interactive: true,
@@ -107,6 +110,8 @@ class HomeContentBody extends StatelessWidget {
         ),
       ),
     );
+    );
+    },
   }
 
   Widget _buildErrorState() {
