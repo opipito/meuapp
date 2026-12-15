@@ -210,15 +210,16 @@ class _AppShellState extends State<AppShell> {
           contentFocusNode: _pageFocusNode,
         );
       case 2:
-        return const CatalogScreen();
+        return CatalogScreen(contentFocusNode: _pageFocusNode);
       case 3:
-        return const LiveTvScreen();
+        return LiveTvScreen(contentFocusNode: _pageFocusNode);
       default:
         return const LibraryScreen();
     }
   }
   void _onMouseMove(PointerEvent e, double w) {
     InputNav.lastPointerPos = e.position;
+    InputNav.keyboardMode.value = false;
     if (_hideCursor) {
       setState(() => _hideCursor = false);
       if (!InputNav.isPlayerActive) {
@@ -259,6 +260,7 @@ class _AppShellState extends State<AppShell> {
     if (event is KeyDownEvent) {
       final k = event.logicalKey;
       if (InputNav.isDirection(k)) {
+        InputNav.keyboardMode.value = true;
         if (!_hideCursor) {
           setState(() => _hideCursor = true);
         }

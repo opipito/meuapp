@@ -5,6 +5,7 @@ class InputNav {
   static Offset? lastPointerPos;
   static FocusNode? hoveredNode;
   static bool isPlayerActive = false;
+  static final ValueNotifier<bool> keyboardMode = ValueNotifier<bool>(false);
 
   static bool isUp(LogicalKeyboardKey k) =>
       k == LogicalKeyboardKey.arrowUp || k == LogicalKeyboardKey.numpad8;
@@ -22,6 +23,7 @@ class InputNav {
       k == LogicalKeyboardKey.select ||
       k == LogicalKeyboardKey.space;
   static bool focusNearest(BuildContext context) {
+    keyboardMode.value = true;
     final hovered = hoveredNode;
     if (hovered != null && hovered.canRequestFocus && hovered.context != null) {
       hovered.requestFocus();
