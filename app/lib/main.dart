@@ -200,6 +200,15 @@ class _AppShellState extends State<AppShell> {
           onOpenSidebar: _openSidebarAtHome,
           contentFocusNode: _pageFocusNode,
         );
+      case 1:
+        return HomeScreen(
+          isTvMode: true,
+          isFullScreen: _isFullScreen,
+          showFullScreenButton: isWindowsDesktop,
+          onToggleFullScreen: _toggleFullScreen,
+          onOpenSidebar: _openSidebarAtHome,
+          contentFocusNode: _pageFocusNode,
+        );
       case 2:
         return const CatalogScreen();
       case 3:
@@ -274,65 +283,7 @@ class _AppShellState extends State<AppShell> {
     return KeyEventResult.ignored;
   }
   
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 680;
-    final bool effectiveTvMode =
-        _isFullScreen || _tvInteractionMode || (!isWindowsDesktop && !isMobile);
-
-    final Widget shell = isMobile
-        ? _buildMobileShell(effectiveTvMode)
-        : _buildDesktopTvShell(effectiveTvMode);
-
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          _handleBackOrEscape();
-        }
-      },
-      child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): _handleBackOrEscape,
-        },
-        child: Focus(
-          onKeyEvent: (node, event) {
-            if (event is KeyDownEvent) {
-              final k = event.logicalKey;
-              if (k == LogicalKeyboardKey.arrowUp ||
-                  k == LogicalKeyboardKey.arrowDown ||
-                  k == LogicalKeyboardKey.arrowLeft ||
-                  k == LogicalKeyboardKey.arrowRight) {
-                if (!_tvInteractionMode) {
-                  setState(() => _tvInteractionMode = true);
-                }
-                if (k == LogicalKeyboardKey.arrowLeft &&
-                    _selectedIndex != 1 &&
-                    !_sidebarController.tvDrawerOpen) {
-                  _openSidebarAtHome();
-                  return KeyEventResult.handled;
-                }
-              }
-            }
-            return KeyEventResult.ignored;
-          },
-          child: Listener(
-            onPointerHover: (event) {
-              if (!_isFullScreen &&
-                  !_sidebarController.tvDrawerOpen && 
-                  event.position.dx <= screenWidth * 0.05) {
-                _sidebarController.openAtHome();
-              }
-            },
-            child: shell,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMobileShell(bool effectiveTvMode) {
+  Widget _buildMobileShell() {
     final mobileNavIndex = _selectedIndex >= 1 ? _selectedIndex - 1 : 0;
 
     return Scaffold(
@@ -374,7 +325,7 @@ class _AppShellState extends State<AppShell> {
           ),
         ],
       ),
-      body: _buildActivePage(effectiveTvMode),
+      body: _buildActivePage(),
       bottomNavigationBar: NavigationBar(
         backgroundColor: AppColors.surface,
         selectedIndex: mobileNavIndex,
@@ -389,14 +340,14 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _buildDesktopTvShell(bool effectiveTvMode) {
+  Widget _buildDesktopTvShell() {
     return Scaffold(
       body: Stack(
         children: [
           Positioned.fill(
             child: Focus(
               focusNode: _pageFocusNode,
-              child: _buildActivePage(effectiveTvMode),
+              child: _buildActivePage(),
             ),
           ),
           Positioned(
