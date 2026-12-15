@@ -226,7 +226,7 @@ class _AppShellState extends State<AppShell> {
       }
     }
     if (!_sidebarController.tvDrawerOpen && e.position.dx <= w * 0.05) {
-      _sidebarController.openAtHome();
+      _sidebarController.openAtHome(withFocus: false);
     }
   }
   @override

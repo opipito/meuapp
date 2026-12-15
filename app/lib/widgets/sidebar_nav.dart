@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 
 class NavItemData {
   final String label;
@@ -24,11 +25,11 @@ class SidebarNavController extends ChangeNotifier {
   bool get tvDrawerOpen => _tvDrawerOpen;
   int get focusedRow => _focusedRow;
 
-  void openAtHome() {
-    _tvDrawerOpen = true;
-    _focusedRow = 2;
-    notifyListeners();
-  }
+  void openAtHome({bool withFocus = true}) {
+  _tvDrawerOpen = true;
+  _focusedRow = withFocus ? 2 : -1;
+  notifyListeners();
+}
 
   void close() {
     if (!_tvDrawerOpen) return;
@@ -115,25 +116,23 @@ class _SidebarNavState extends State<SidebarNav> {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
 
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowUp) {
+    if (InputNav.isUp(key)) {
       widget.controller.moveUp();
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.arrowDown) {
+    if (InputNav.isDown(key)) {
       widget.controller.moveDown();
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.arrowLeft) {
+    if (InputNav.isLeft(key)) {
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.arrowRight) {
+    if (InputNav.isRight(key)) {
       widget.controller.close();
       widget.onExitRight();
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.select ||
-        key == LogicalKeyboardKey.space) {
+    if (InputNav.isSelect(key)) {
       final row = widget.controller.focusedRow;
       widget.controller.close();
       if (row == 0) {
