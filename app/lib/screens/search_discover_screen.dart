@@ -402,4 +402,4 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       },
     );
   }
-
+}
