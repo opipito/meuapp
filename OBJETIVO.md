@@ -148,3 +148,8 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
 - **Identidade Visual Padronizada**: Fonte **Inter** empacotada como padrão global do app, pôsteres verticais `120x180` (`8dp`, sem borda inativa) e barra lateral sobreposta sem empurrar o layout.
 - **Tela de Detalhes**: Background em tela cheia com degradê suave, scroll vertical contínuo entre sinopse, episódios/elenco e semelhantes, botão **Assistir** em pílula e ações circulares para Lista e Já Assisti.
 - **Mouse e Teclado**: Arraste com mouse habilitado em todos os carrosséis e suporte às setas do teclado numérico (`4, 8, 6, 2`).
+
+## Atualização — Identidade Visual "play", Splash Inicial e Ícones Nativos (14/12/2026)
+
+- **Identidade Visual ("play")**: Aplicativo renomeado para **play** com logo vetorial própria (`PlayLogo` em Dart `CustomPainter` no azul padrão `#1D7AFC`) e splash inicial (`AppStartupSplash`) exibindo logo + `CircularProgressIndicator` sobre o fundo `#0D0D0D`, liberando a tela inicial somente após o carregamento completo dos catálogos e do Hero.
+- **Ícones e Janela Nativa**: Barra superior escura no Windows (`#0D0D0D`), splash nativo escuro no Android/TV e ícones/banner (`app_icon.ico`, `ic_launcher.png` e `banner.png` Leanback) gerados em azul `#1D7AFC` com símbolo branco.

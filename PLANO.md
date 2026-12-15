@@ -291,3 +291,14 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
   - `lib/controllers/player_controller.dart` e `player_screen.dart`: seleção automática de áudio `pt` e legenda desligada ao iniciar no Windows, e `_filterAndSortTracks<T>` genérico.
 - **Ponto Exato de Retomada**:
   1. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
+
+  ## Atualização — Identidade Visual "play", Splash Inicial e Ícones Nativos (14/12/2026)
+
+- **Arquivos Criados/Atualizados**:
+  - `app/lib/widgets/play_logo.dart` (novo): logo vetorial `play` em Dart puro (`CustomPainter`, `#1D7AFC`).
+  - `app/lib/widgets/app_startup_splash.dart` (novo) + `app/lib/main.dart` + `app/lib/controllers/home_controller.dart`: splash de abertura em `#0D0D0D` com `PlayLogo` e `CircularProgressIndicator`, aguardando `loadCatalogs` e o primeiro `getMeta` do Hero antes de exibir a `HomeScreen`.
+  - `app/windows/runner/win32_window.cpp`, `main.cpp`, `Runner.rc` e `resources/app_icon.ico`: barra de título escura (`#0D0D0D`), título `play` e ícone azul `#1D7AFC` com símbolo branco.
+  - `app/android/app/src/main/AndroidManifest.xml`, `res/drawable/launch_background.xml`, `res/mipmap-*/ic_launcher.png` e `res/drawable-xhdpi/banner.png`: suporte Android TV (`LEANBACK_LAUNCHER`), splash escuro `#0D0D0D` e ícones/banner em azul `#1D7AFC`.
+- **Ponto Exato de Retomada**:
+  1. Rodar `sync` no PowerShell para atualizar `URLS_PROJETO.md` e enviar ao GitHub.
+  2. Iniciar a construção da aba **Ao Vivo (TV)** (`app/lib/screens/live_tv_screen.dart`).
