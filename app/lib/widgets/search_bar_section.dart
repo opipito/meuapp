@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../controllers/search_controller.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 
 class SearchBarSection extends StatefulWidget {
   final SearchDiscoverController controller;
@@ -44,7 +45,7 @@ class _SearchBarSectionState extends State<SearchBarSection> {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
     final c = widget.controller;
-    if (k == LogicalKeyboardKey.arrowDown) {
+    if (InputNav.isDown(k)) {
       if (c.showSuggestions && c.suggestions.isNotEmpty) {
         c.moveSuggestion(1);
       } else {
@@ -52,11 +53,11 @@ class _SearchBarSectionState extends State<SearchBarSection> {
       }
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.arrowUp && c.showSuggestions) {
+    if (InputNav.isUp(k) && c.showSuggestions) {
       c.moveSuggestion(-1);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.enter && c.highlightedSuggestion >= 0) {
+    if (InputNav.isSelect(k) && c.highlightedSuggestion >= 0) {
       c.applyHighlightedSuggestion();
       return KeyEventResult.handled;
     }
@@ -64,11 +65,11 @@ class _SearchBarSectionState extends State<SearchBarSection> {
   }
   KeyEventResult _handleFilterKey(FocusNode n, KeyEvent e) {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
-    if (e.logicalKey == LogicalKeyboardKey.arrowLeft) {
+    if (InputNav.isLeft(e.logicalKey)) {
       widget.searchFocusNode.requestFocus();
       return KeyEventResult.handled;
     }
-    if (e.logicalKey == LogicalKeyboardKey.arrowDown) {
+    if (InputNav.isDown(e.logicalKey)) {
       widget.onMoveDown?.call();
       return KeyEventResult.handled;
     }
