@@ -271,9 +271,11 @@ class _AppShellState extends State<AppShell> {
             return KeyEventResult.ignored;
           },
           child: Listener(
-            onPointerHover: (_) {
-              if (!_isFullScreen && _tvInteractionMode && isWindowsDesktop) {
-                setState(() => _tvInteractionMode = false);
+            onPointerHover: (event) {
+              if (!_isFullScreen &&
+                  !_sidebarController.tvDrawerOpen && 
+                  event.position.dx <= screenWidth * 0.05) {
+                _sidebarController.openAtHome();
               }
             },
             child: shell,
@@ -362,7 +364,6 @@ class _AppShellState extends State<AppShell> {
               },
               profileName: _currentProfile,
               onOpenProfiles: _openProfiles,
-              isTvMode: effectiveTvMode,
               controller: _sidebarController,
               onExitRight: _focusCurrentPage,
             ),
