@@ -16,6 +16,7 @@ import 'screens/library_screen.dart';
 import 'screens/profiles_screen.dart';
 import 'services/api_service.dart';
 import 'services/app_prefs.dart';
+import 'utils/input_nav.dart';
 
 
 bool get isWindowsDesktop => !kIsWeb && Platform.isWindows;
@@ -93,8 +94,7 @@ class _AppShellState extends State<AppShell> {
   String _currentProfile = 'Principal';
 
   bool _isFullScreen = false;
-  bool _tvInteractionMode = false;
-
+    bool _hideCursor = false;
   final SidebarNavController _sidebarController = SidebarNavController();
   final FocusNode _pageFocusNode = FocusNode();
 
@@ -110,19 +110,11 @@ class _AppShellState extends State<AppShell> {
     final next = !_isFullScreen;
     await windowManager.setFullScreen(next);
     if (!mounted) return;
-    setState(() {
-      _isFullScreen = next;
-      if (next) {
-        _tvInteractionMode = true;
-      }
-    });
+    setState(() => _isFullScreen = next);
     _focusCurrentPage();
   }
 
-  void _openSidebarAtHome() {
-    setState(() => _tvInteractionMode = true);
-    _sidebarController.openAtHome();
-  }
+  void _openSidebarAtHome() => _sidebarController.openAtHome();
 
   void _focusCurrentPage() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -200,20 +192,11 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
-      Widget _buildActivePage(bool effectiveTvMode) {
+        Widget _buildActivePage() {
     switch (_selectedIndex) {
       case 0:
         return SearchDiscoverScreen(
-          isTvMode: effectiveTvMode,
-          onOpenSidebar: _openSidebarAtHome,
-          contentFocusNode: _pageFocusNode,
-        );
-      case 1:
-        return HomeScreen(
-          isTvMode: effectiveTvMode,
-          isFullScreen: _isFullScreen,
-          showFullScreenButton: isWindowsDesktop,
-          onToggleFullScreen: _toggleFullScreen,
+          isTvMode: true,
           onOpenSidebar: _openSidebarAtHome,
           contentFocusNode: _pageFocusNode,
         );
@@ -221,10 +204,74 @@ class _AppShellState extends State<AppShell> {
         return const CatalogScreen();
       case 3:
         return const LiveTvScreen();
-      case 4:
       default:
         return const LibraryScreen();
     }
+  }
+  void _onMouseMove(PointerEvent e, double w) {
+    InputNav.lastPointerPos = e.position;
+    if (_hideCursor) {
+      setState(() => _hideCursor = false);
+      if (!InputNav.isPlayerActive) {
+        FocusManager.instance.primaryFocus?.unfocus();
+      }
+    }
+    if (!_sidebarController.tvDrawerOpen && e.position.dx <= w * 0.05) {
+      _sidebarController.openAtHome();
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 680;
+    final shell = isMobile ? _buildMobileShell() : _buildDesktopTvShell();
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBackOrEscape();
+      },
+            child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): _handleBackOrEscape,
+        },
+        child: Focus(
+          onKeyEvent: _onShellKey,
+          child: MouseRegion(
+            cursor: _hideCursor ? SystemMouseCursors.none : MouseCursor.defer,
+            onHover: (e) => _onMouseMove(e, screenWidth),
+            child: shell,
+          ),
+        ),
+      ),
+    );
+  }
+  KeyEventResult _onShellKey(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent) {
+      final k = event.logicalKey;
+      if (InputNav.isDirection(k)) {
+        if (!_hideCursor) {
+          setState(() => _hideCursor = true);
+        }
+        final hasFocus = FocusManager.instance.primaryFocus != null;
+        if (!InputNav.isPlayerActive) {
+          if (!hasFocus) {
+            if (InputNav.focusNearest(context)) {
+              return KeyEventResult.handled;
+            }
+          }
+          if (InputNav.isLeft(k)) {
+            if (_selectedIndex != 1) {
+              if (!_sidebarController.tvDrawerOpen) {
+                _openSidebarAtHome();
+                return KeyEventResult.handled;
+              }
+            }
+          }
+        }
+      }
+    }
+    return KeyEventResult.ignored;
   }
   
   @override

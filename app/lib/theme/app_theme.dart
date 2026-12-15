@@ -80,8 +80,7 @@ class AppSizes {
   static const double heroLogoMinWidth = 120.0;
   static const double heroLogoMaxWidth = 340.0;
 
-  static const double sidebarCollapsedWidth = 72.0;
-  static const double sidebarExpandedWidth = 216.0;
+  static const double sidebarExpandedWidth = 185.0;
   static const double sidebarItemHeight = 52.0;
   static const double sidebarIconSize = 23.0;
   static const double sidebarActiveCircle = 36.0;
@@ -111,8 +110,8 @@ class AppTypography {
 
   static const TextStyle rowTitle = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 22,
-    fontWeight: FontWeight.w600,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 

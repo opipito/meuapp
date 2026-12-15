@@ -162,7 +162,7 @@ class _SidebarNavState extends State<SidebarNav> {
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
           decoration: BoxDecoration(
             color: isFocused ? AppColors.focusBackground : Colors.transparent,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppSizes.posterRadius),
             border: Border.all(
               color: isFocused ? AppColors.accentBlue : Colors.transparent,
               width: AppSizes.focusBorderWidth,
@@ -180,7 +180,7 @@ class _SidebarNavState extends State<SidebarNav> {
                       : 'P',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     fontSize: 14,
                   ),
                 ),
@@ -190,7 +190,7 @@ class _SidebarNavState extends State<SidebarNav> {
                   child: Text(
                     widget.profileName,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.cardTitle.copyWith(fontSize: 14),
+                    style: AppTypography.rowTitle,
                   ),
                 ),
             ],
@@ -273,8 +273,7 @@ class _SidebarNavState extends State<SidebarNav> {
                                         color: isFocused
                                             ? AppColors.focusBackground
 : Colors.transparent,
-borderRadius:
-BorderRadius.circular(26),
+borderRadius: BorderRadius.circular(AppSizes.posterRadius),
 border: Border.all(
   color: isFocused ? AppColors.accentBlue : Colors.transparent,
   width: AppSizes.focusBorderWidth,
