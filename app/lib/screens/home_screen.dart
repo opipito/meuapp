@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../controllers/home_controller.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 import '../widgets/home_content_body.dart';
 import '../widgets/home_hero_banner.dart';
 import '../widgets/app_startup_splash.dart';
@@ -122,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final key = event.logicalKey;
 
-    if (key == LogicalKeyboardKey.arrowUp && _ctrl.selectedRow > 0) {
+    if (InputNav.isUp(key) && _ctrl.selectedRow > 0) {
       _ctrl.selectPosition(
           _ctrl.selectedRow - 1, _ctrl.rowIndices[_ctrl.selectedRow - 1]);
       _ctrl.scrollVerticalToRow(_ctrl.selectedRow);
@@ -130,8 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return KeyEventResult.handled;
     }
 
-    if (key == LogicalKeyboardKey.arrowDown &&
-        _ctrl.selectedRow < _ctrl.rows.length - 1) {
+    if (InputNav.isDown(key) && _ctrl.selectedRow < _ctrl.rows.length - 1) {
       _ctrl.selectPosition(
           _ctrl.selectedRow + 1, _ctrl.rowIndices[_ctrl.selectedRow + 1]);
       _ctrl.scrollVerticalToRow(_ctrl.selectedRow);
@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return KeyEventResult.handled;
     }
 
-    if (key == LogicalKeyboardKey.arrowRight) {
+    if (InputNav.isRight(key)) {
       final items = _ctrl.rows[_ctrl.selectedRow].items;
       final nextIdx = _ctrl.rowIndices[_ctrl.selectedRow] + 1;
       if (nextIdx < items.length) {
@@ -150,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return KeyEventResult.handled;
     }
 
-    if (key == LogicalKeyboardKey.arrowLeft) {
+    if (InputNav.isLeft(key)) {
       final prevIdx = _ctrl.rowIndices[_ctrl.selectedRow] - 1;
       if (prevIdx >= 0) {
         _ctrl.selectPosition(_ctrl.selectedRow, prevIdx);
@@ -163,9 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (event is KeyDownEvent &&
-        (key == LogicalKeyboardKey.enter ||
-            key == LogicalKeyboardKey.select ||
-            key == LogicalKeyboardKey.space)) {
+        InputNav.isSelect(key)) {
       if (_ctrl.currentTvItem != null) _openDetails(_ctrl.currentTvItem!);
       return KeyEventResult.handled;
     }

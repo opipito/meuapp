@@ -18,6 +18,7 @@ class InputNav {
       isUp(k) || isDown(k) || isLeft(k) || isRight(k);
   static bool isSelect(LogicalKeyboardKey k) =>
       k == LogicalKeyboardKey.enter ||
+      k == LogicalKeyboardKey.numpadEnter ||
       k == LogicalKeyboardKey.select ||
       k == LogicalKeyboardKey.space;
   static bool focusNearest(BuildContext context) {

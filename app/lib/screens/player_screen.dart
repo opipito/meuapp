@@ -5,6 +5,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:video_player/video_player.dart';
 import '../controllers/player_controller.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 import '../widgets/player_loading_splash.dart';
 import '../widgets/player_osd_overlay.dart';
 import '../widgets/player_track_dialog.dart';
@@ -47,6 +48,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     @override
   void initState() {
     super.initState();
+    InputNav.isPlayerActive = true;
     _ctrl = UnifiedPlayerController(
       url: widget.streamUrl,
       headers: widget.headers,
@@ -71,6 +73,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _replayFocus.dispose();
     _ctrl.dispose();
     super.dispose();
+    InputNav.isPlayerActive = false;
   }
 
   Duration _clampPos(Duration target) {
@@ -252,12 +255,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _stepSpeed(-1);
       return KeyEventResult.handled;
     }
-    final ok = k == LogicalKeyboardKey.enter ||
-        k == LogicalKeyboardKey.select ||
-        k == LogicalKeyboardKey.space;
+    final ok = InputNav.isSelect(k);
     if (_timelineOnly) {
-      if (k == LogicalKeyboardKey.arrowLeft) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
-      if (k == LogicalKeyboardKey.arrowRight) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
+      if (InputNav.isLeft(k)) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
+      if (InputNav.isRight(k)) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
       if (ok) {
         final target = _previewPos;
         _closeTimelineOnly();
@@ -269,13 +270,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _closeTimelineOnly();
       return KeyEventResult.handled;
     }
-    if (_ctrl.showControls &&
-        (k == LogicalKeyboardKey.arrowLeft ||
-            k == LogicalKeyboardKey.arrowRight ||
-            k == LogicalKeyboardKey.arrowUp ||
-            k == LogicalKeyboardKey.arrowDown)) {
-      _ctrl.resetHideTimer();
-    }
+    if (_ctrl.showControls && InputNav.isDirection(k)) { _ctrl.resetHideTimer(); }
     if (!_ctrl.showControls) {
       if (k == LogicalKeyboardKey.arrowLeft) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowRight) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
@@ -368,10 +363,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
         autofocus: true,
         onKeyEvent: _handleKey,
         child: MouseRegion(
-          cursor: (_ctrl.showControls || _timelineOnly)
+          cursor: (!_hidePlayerCursor && (_ctrl.showControls || _timelineOnly))
               ? SystemMouseCursors.basic
               : SystemMouseCursors.none,
-          onHover: (_) => _ctrl.resetHideTimer(),
+          onHover: (_) {
+            if (_hidePlayerCursor) setState(() => _hidePlayerCursor = false);
+            _ctrl.resetHideTimer();
+          },
+
           child: Stack(
             fit: StackFit.expand,
             children: [
