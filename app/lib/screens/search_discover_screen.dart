@@ -386,10 +386,15 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (ctx, box) {
-      _calcMetrics(box.maxWidth);
-      return SingleChildScrollView(controller: _pageScroll, padding: const EdgeInsets.all(24), child: _buildBody());
-      ValueListenableBuilder<bool>(valueListenable: InputNav.keyboardMode, builder: (context, _, _) { return SingleChildScrollView(...); })
-    });
+          return ValueListenableBuilder<bool>(
+        valueListenable: InputNav.keyboardMode,
+        builder: (context, _, _) {
+          return SingleChildScrollView(
+            controller: _pageScroll,
+            padding: const EdgeInsets.all(24),
+            child: _buildBody(),
+          );
+        },
+      );
   }
 }
