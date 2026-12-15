@@ -308,7 +308,6 @@ overflow: TextOverflow.ellipsis,
 style: AppTypography.rowTitle,
 ),
 ),
-
 ],
 ),
 ),
