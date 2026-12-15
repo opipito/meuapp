@@ -384,17 +384,22 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     ]);
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
-          return ValueListenableBuilder<bool>(
-        valueListenable: InputNav.keyboardMode,
-        builder: (context, _, _) {
-          return SingleChildScrollView(
-            controller: _pageScroll,
-            padding: const EdgeInsets.all(24),
-            child: _buildBody(),
-          );
-        },
-      );
+    return LayoutBuilder(
+      builder: (ctx, box) {
+        _calcMetrics(box.maxWidth);
+        return ValueListenableBuilder<bool>(
+          valueListenable: InputNav.keyboardMode,
+          builder: (context, _, _) {
+            return SingleChildScrollView(
+              controller: _pageScroll,
+              padding: const EdgeInsets.all(24),
+              child: _buildBody(),
+            );
+          },
+        );
+      },
+    );
   }
-}
+
