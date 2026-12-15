@@ -20,14 +20,46 @@ const List<_DemoChannel> _demoChannels = [
 ];
 
 class LiveTvScreen extends StatefulWidget {
-  const LiveTvScreen({super.key});
+  final FocusNode? contentFocusNode;
+  const LiveTvScreen({super.key, this.contentFocusNode});
 
   @override
   State<LiveTvScreen> createState() => _LiveTvScreenState();
 }
 
 class _LiveTvScreenState extends State<LiveTvScreen> {
-  int _selectedChannel = 2;
+  int _selectedChannel = 0;
+  late final List<FocusNode> _channelNodes = List.generate(_demoChannels.length, (_) => FocusNode());
+
+  @override
+void initState() {
+  super.initState();
+  widget.contentFocusNode?.addListener(_onParentFocus);
+  _focusCurrentChannel();
+}
+
+@override
+void dispose() {
+  widget.contentFocusNode?.removeListener(_onParentFocus);
+  for (final n in _channelNodes) {
+    n.dispose();
+  }
+  super.dispose();
+}
+
+void _onParentFocus() {
+  if (widget.contentFocusNode?.hasPrimaryFocus == true) {
+    _focusCurrentChannel();
+  }
+}
+
+void _focusCurrentChannel() {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && _channelNodes[_selectedChannel].canRequestFocus) {
+      _channelNodes[_selectedChannel].requestFocus();
+    }
+  });
+}
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +231,8 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
               return InkWell(
                 onTap: () => setState(() => _selectedChannel = index),
                 borderRadius: BorderRadius.circular(8),
+                focusNode: _channelNodes[index],
+                onFocusChange: (f) {if (f && _selectedChannel != index) {setState(() => _selectedChannel = index);}},
                 child: Row(
                   children: [
                     Container(
