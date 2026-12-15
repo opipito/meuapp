@@ -63,9 +63,7 @@ class HomeCarouselRow extends StatelessWidget {
           child: ListView.separated(
             controller: scrollController,
             scrollDirection: Axis.horizontal,
-            physics: isTvMode
-                ? const NeverScrollableScrollPhysics()
-                : const BouncingScrollPhysics(),
+            physics: const BouncingScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: horizontalPad),
             itemCount: items.length,
             separatorBuilder: (ctx, idx) =>
@@ -89,7 +87,7 @@ class HomeCarouselRow extends StatelessWidget {
                   expandedWidth: expandedWidth,
                   expandAfterDelay: !isCompact,
                   isSelectedSlot: isSelectedSlot,
-                  allowMouseHover: !isTvMode,
+                  allowMouseHover: true,
                   onFocus: () => onCardHoverOrFocus(index, item),
                   onExpandChanged: (exp) => onCardExpanded(index, exp),
                   onTap: () => onCardTap(index, item),

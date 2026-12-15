@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 
 class PosterCard extends StatefulWidget {
   final String? imageUrl;
@@ -45,11 +46,12 @@ class _PosterCardState extends State<PosterCard> {
   Timer? _expandTimer;
 
   bool get _isActive =>
-      widget.isSelectedSlot ||
-      (widget.allowMouseHover && (_hovered || _focused));
+    (InputNav.keyboardMode.value && (widget.isSelectedSlot || _focused)) ||
+    (!InputNav.keyboardMode.value && widget.allowMouseHover && _hovered);
 
   @override
   void initState() {
+    InputNav.keyboardMode.addListener(_onModeChange);
     super.initState();
     _syncExpandTimer();
   }
@@ -81,9 +83,12 @@ class _PosterCardState extends State<PosterCard> {
 
   @override
   void dispose() {
+    InputNav.keyboardMode.removeListener(_onModeChange);
     _expandTimer?.cancel();
     super.dispose();
   }
+
+  void _onModeChange() { if (mounted) { if (InputNav.keyboardMode.value) _hovered = false; setState(() {}); _syncExpandTimer(); } }
 
   void _setExpanded(bool value) {
     if (_expanded == value) return;

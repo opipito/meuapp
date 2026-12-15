@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../controllers/home_controller.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 import 'home_carousel_row.dart';
 
 class HomeContentBody extends StatelessWidget {
@@ -36,15 +37,13 @@ class HomeContentBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scrollbar(
       controller: ctrl.verticalScrollController,
-      thumbVisibility: !isTvMode && !isCompact,
-      interactive: !isTvMode,
+      thumbVisibility: !isCompact,
+      interactive: true,
       child: RefreshIndicator(
         onRefresh: () => ctrl.loadCatalogs(),
         child: ListView(
           controller: ctrl.verticalScrollController,
-          physics: isTvMode
-              ? const NeverScrollableScrollPhysics()
-              : const BouncingScrollPhysics(),
+          physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.only(bottom: bottomPadding),
           children: [
             if (ctrl.loading)
@@ -59,7 +58,7 @@ class HomeContentBody extends StatelessWidget {
             else
               ...List.generate(ctrl.rows.length, (rIdx) {
                 final row = ctrl.rows[rIdx];
-                final active = isTvMode && ctrl.selectedRow == rIdx;
+                final active = kbMode && ctrl.selectedRow == rIdx;
                 final cardIdx = ctrl.rowIndices[rIdx];
 
                 return SizedBox(
@@ -83,7 +82,7 @@ class HomeContentBody extends StatelessWidget {
                       activeCardIndex: cardIdx,
                       scrollController: ctrl.rowScrollControllers[rIdx],
                       onCardHoverOrFocus: (idx, item) {
-                        if (!isTvMode) ctrl.setHeroItem(item);
+                        if (!kbMode) ctrl.setHeroItem(item);
                       },
                       onCardExpanded: (idx, expanded) {
                         if (active && idx == cardIdx && expanded) {
