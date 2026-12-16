@@ -137,14 +137,18 @@ class _PosterCardState extends State<PosterCard> {
     _syncExpandTimer();
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
+    final showExpanded = widget.expandAfterDelay && _expanded && _isActive;
     final w = widget.width ?? AppSizes.posterW(context);
     final h = widget.height ?? AppSizes.posterH(context);
     final expW = widget.expandedWidth ?? AppSizes.wideW(context);
     final cardWidth = showExpanded ? expW : w;
-
-
+    final activeImage = (showExpanded &&
+            widget.backdropUrl != null &&
+            widget.backdropUrl!.isNotEmpty)
+        ? widget.backdropUrl
+        : widget.imageUrl;
     final radius = BorderRadius.circular(AppSizes.posterRadius);
 
     return AnimatedScale(
@@ -160,7 +164,7 @@ class _PosterCardState extends State<PosterCard> {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           width: cardWidth,
-          height: widget.height,
+          height: h,
           decoration: BoxDecoration(
             color: AppColors.backgroundCard,
             borderRadius: radius,
@@ -221,7 +225,7 @@ class _PosterCardState extends State<PosterCard> {
                             ? ConstrainedBox(
                                 constraints: BoxConstraints(
                                   maxHeight: 44,
-                                  maxWidth: widget.expandedWidth * 0.62,
+                                  maxWidth: expW * 0.62,
                                 ),
                                 child: Image.network(
                                   widget.logoUrl!,
