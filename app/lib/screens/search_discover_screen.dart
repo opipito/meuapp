@@ -366,40 +366,24 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
               (i) => _buildPoster(_ctrl.popularFallback[i], i)),
     ]);
   }
-  void _calcMetrics(double w) {
-    final compact = w < 680;
-    final pad = compact ? AppSpacing.screenHorizontalCompact : AppSpacing.screenHorizontal;
-    final usable = (w - (pad * 2)).clamp(320.0, 2600.0);
-    _cols = compact ? 3 : 7;
-    _cardW = ((usable - ((_cols - 1) * AppSpacing.itemGap)) / _cols).floorToDouble();
-    _cardH = (_cardW * 1.48).roundToDouble();
-    _expW = (_cardW * 2) + AppSpacing.itemGap;
+    void _syncMetrics(BuildContext ctx) {
+    _cols = AppScale.gridColumns(ctx);
+    _cardW = AppSizes.posterW(ctx);
+    _cardH = AppSizes.posterH(ctx);
+    _expW = AppSizes.wideW(ctx);
   }
 
-  Widget _buildBody() {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SearchBarSection(controller: _ctrl, searchFocusNode: _searchFocusNode, filterFocusNode: _filterFocusNode, onMoveDown: _enterGrid, onMoveLeftFromStart: widget.onOpenSidebar),
-      const SizedBox(height: 24),
-      Focus(focusNode: _gridFocusNode, onKeyEvent: _handleGridKey, child: _buildResultsArea()),
-    ]);
-  }
-
-    @override
+  @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (ctx, box) {
-        _calcMetrics(box.maxWidth);
-        return ValueListenableBuilder<bool>(
-          valueListenable: InputNav.keyboardMode,
-          builder: (context, _, _) {
-            return SingleChildScrollView(
-              controller: _pageScroll,
-              padding: const EdgeInsets.all(24),
-              child: _buildBody(),
-            );
-          },
-        );
-      },
+    _syncMetrics(context);
+    final pad = AppSpacing.side(context);
+    return ValueListenableBuilder<bool>(
+      valueListenable: InputNav.keyboardMode,
+      builder: (_, __, ___) => SingleChildScrollView(
+        controller: _pageScroll,
+        padding: EdgeInsets.symmetric(horizontal: pad, vertical: 24),
+        child: _buildBody(),
+      ),
     );
   }
 }
