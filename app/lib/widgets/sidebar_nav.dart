@@ -204,7 +204,11 @@ class _SidebarNavState extends State<SidebarNav> {
     final bool isDrawerOpen = widget.controller.tvDrawerOpen;
 
     final open = widget.controller.tvDrawerOpen;
-    final w = open ? AppSizes.sidebarExpandedWidth : 0.0;
+    final w = open ? AppScale.dp(context, AppSizes.sidebarWidth) : 0.0;
+    final itemH = AppScale.dp(context, 46.0);
+    final circleSize = AppScale.dp(context, 38.0);
+    final iconSize = AppScale.dp(context, 22.0);
+
 
     return Focus(
       focusNode: _drawerFocusNode,

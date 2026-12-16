@@ -24,9 +24,9 @@ class HomeController extends ChangeNotifier {
   Timer? _heroDebounce;
   final Map<String, Map<String, dynamic>> metaCache = {};
 
-  double currentCardWidth = AppSizes.posterWidth;
-  double currentExpandedWidth = AppSizes.posterExpandedWidth;
-  double currentRowExtent = AppSizes.posterHeight + 64.0;
+  double currentCardWidth = 140.0;
+  double currentExpandedWidth = 294.0;
+  double currentRowExtent = 270.0;
 
   MediaItem? get currentTvItem {
     if (rows.isEmpty || selectedRow >= rows.length) return null;
@@ -125,7 +125,7 @@ class HomeController extends ChangeNotifier {
     final controller = rowScrollControllers[rowIndex];
     if (!controller.hasClients) return;
 
-    final stride = currentCardWidth + AppSpacing.itemGap;
+    final stride = currentCardWidth + (currentCardWidth * 0.1).roundToDouble();
     final extraWidth =
         isExpanded ? (currentExpandedWidth - currentCardWidth) : 0.0;
     final maxExtent = controller.position.maxScrollExtent;
