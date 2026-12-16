@@ -41,20 +41,26 @@ class _SearchBarSectionState extends State<SearchBarSection> {
   void _onFocusChanged() {
     if (mounted) setState(() {});
   }
-  KeyEventResult _handleSearchKey(FocusNode n, KeyEvent e) {
+  
+    KeyEventResult _handleSearchKey(FocusNode n, KeyEvent e) {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
     final c = widget.controller;
-    if (InputNav.isDown(k)) {
+    if (k == LogicalKeyboardKey.arrowDown || k == LogicalKeyboardKey.numpad2) {
       if (c.showSuggestions && c.suggestions.isNotEmpty) {
         c.moveSuggestion(1);
       } else {
-        widget.onMoveDown?.call();
+        FocusScope.of(context).focusInDirection(TraversalDirection.down);
       }
       return KeyEventResult.handled;
     }
-    if (InputNav.isUp(k) && c.showSuggestions) {
+    if ((k == LogicalKeyboardKey.arrowUp || k == LogicalKeyboardKey.numpad8) && c.showSuggestions) {
       c.moveSuggestion(-1);
+      return KeyEventResult.handled;
+    }
+    if ((k == LogicalKeyboardKey.arrowLeft || k == LogicalKeyboardKey.numpad4) &&
+        c.textController.selection.baseOffset <= 0) {
+      widget.onMoveLeftFromStart?.call();
       return KeyEventResult.handled;
     }
     if (InputNav.isSelect(k) && c.highlightedSuggestion >= 0) {
@@ -63,14 +69,16 @@ class _SearchBarSectionState extends State<SearchBarSection> {
     }
     return KeyEventResult.ignored;
   }
+
   KeyEventResult _handleFilterKey(FocusNode n, KeyEvent e) {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
-    if (InputNav.isLeft(e.logicalKey)) {
+    final k = e.logicalKey;
+    if (k == LogicalKeyboardKey.arrowLeft || k == LogicalKeyboardKey.numpad4) {
       widget.searchFocusNode.requestFocus();
       return KeyEventResult.handled;
     }
-    if (InputNav.isDown(e.logicalKey)) {
-      widget.onMoveDown?.call();
+    if (k == LogicalKeyboardKey.arrowDown || k == LogicalKeyboardKey.numpad2) {
+      FocusScope.of(context).focusInDirection(TraversalDirection.down);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
