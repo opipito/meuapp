@@ -331,7 +331,7 @@ class _AppShellState extends State<AppShell> {
           Positioned.fill(
             child: FocusScope(
               autofocus: true,
-              : _buildActivePage(),
+              child: _buildActivePage(),
             ),
           ),
 
