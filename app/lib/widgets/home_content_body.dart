@@ -71,6 +71,7 @@ class HomeContentBody extends StatelessWidget {
         ),
       ),
     );
+  }
       Widget _buildErrorState() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: horizontalPad, vertical: 24),
