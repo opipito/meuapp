@@ -258,37 +258,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
       return KeyEventResult.handled;
     }
     final ok = InputNav.isSelect(k);
+    final left = k == LogicalKeyboardKey.arrowLeft || k == LogicalKeyboardKey.numpad4;
+    final right = k == LogicalKeyboardKey.arrowRight || k == LogicalKeyboardKey.numpad6;
+    final up = k == LogicalKeyboardKey.arrowUp || k == LogicalKeyboardKey.numpad8;
+    final down = k == LogicalKeyboardKey.arrowDown || k == LogicalKeyboardKey.numpad2;
     if (_timelineOnly) {
-      if (InputNav.isLeft(k)) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
-      if (InputNav.isRight(k)) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
-      if (ok) {
-        final target = _previewPos;
-        _closeTimelineOnly();
-        if (target != null) {
-          _ctrl.seekTo(target, showOsd: false);
-        }
-        return KeyEventResult.handled;
-      }
-      _closeTimelineOnly();
-      return KeyEventResult.handled;
-    }
-    if (_ctrl.showControls && InputNav.isDirection(k)) { _ctrl.resetHideTimer(); }
-    if (!_ctrl.showControls) {
-      if (InputNav.isLeft(k)) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
-      if (InputNav.isRight(k)) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
-      if (ok) { _ctrl.resetHideTimer(); _focusPlay(); _ctrl.togglePlay(); return KeyEventResult.handled; }
-      if (InputNav.isUp(k)) { _ctrl.resetHideTimer(); _focusPlay(); return KeyEventResult.handled; }
-      return KeyEventResult.ignored;
-    }
+      if (left) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
+      if (right) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
+
     if (!_timelineFocused) {
-      if (InputNav.isLeft(k) && _replayFocus.hasFocus) {
+      if (left && _replayFocus.hasFocus) {
         return KeyEventResult.handled;
       }
-      if (InputNav.isDown(k)) {
+      if (InputNav.down) {
         _ctrl.hideControls();
         return KeyEventResult.handled;
       }
-      if (InputNav.isUp(k)) {
+      if (InputNav.up) {
         _lastBottomFocus = FocusManager.instance.primaryFocus;
         _rootFocus.requestFocus();
         setState(() { _timelineFocused = true; _previewPos = _ctrl.position; });
@@ -296,7 +282,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }
       return KeyEventResult.ignored;
     }
-    if (InputNav.isUp(k)) {
+    if (InputNav.up) {
       setState(() {
         _timelineFocused = false;
         _previewPos = null;
@@ -304,15 +290,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _ctrl.hideControls();
       return KeyEventResult.handled;
     }
-    if (InputNav.isLeft(k)) {
+    if (left) {
       _stepPreview(const Duration(seconds: -10));
       return KeyEventResult.handled;
     }
-    if (InputNav.isRight(k)) {
+    if (InputNav.right) {
       _stepPreview(const Duration(seconds: 10));
       return KeyEventResult.handled;
     }
-    if (InputNav.isDown(k) || k == LogicalKeyboardKey.escape) {
+    if (InputNav.down || k == LogicalKeyboardKey.escape) {
       setState(() {
         _timelineFocused = false;
         _previewPos = null;

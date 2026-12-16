@@ -210,7 +210,10 @@ class _AppShellState extends State<AppShell> {
           contentFocusNode: _pageFocusNode,
         );
       case 2:
-        return CatalogScreen(contentFocusNode: _pageFocusNode);
+        return CatalogScreen(
+          onOpenSidebar: _openSidebarAtHome,
+          contentFocusNode: _pageFocusNode,
+        );
       case 3:
         return LiveTvScreen(contentFocusNode: _pageFocusNode);
       default:
