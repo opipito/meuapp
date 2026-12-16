@@ -270,7 +270,7 @@ class _SidebarNavState extends State<SidebarNav> {
                                       widget.onSelect(index);
                                     },
                                     child: Container(
-                                      height: AppSizes.sidebarItemHeight,
+                                      height: itemH,
                                       padding: const EdgeInsets.symmetric(horizontal: 12),
                                       decoration: BoxDecoration(
                                         color: isFocused
@@ -287,9 +287,9 @@ mainAxisAlignment: MainAxisAlignment.start,
 children: [
 Container(
 width:
-AppSizes.sidebarActiveCircle,
+circleSize,
 height:
-AppSizes.sidebarActiveCircle,
+circleSize,
 decoration: BoxDecoration(
 color: isSelected
 ? AppColors.accentBlue
@@ -298,7 +298,7 @@ shape: BoxShape.circle,
 ),
 child: Icon(
 item.icon,
-size: AppSizes.sidebarIconSize,
+size: iconSize,
 color: AppColors.textPrimary,
 ),
 ),
