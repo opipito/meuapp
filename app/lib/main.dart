@@ -218,8 +218,7 @@ class _AppShellState extends State<AppShell> {
     }
   }
   void _onMouseMove(PointerEvent e, double w) {
-    InputNav.lastPointerPos = e.position;
-    InputNav.keyboardMode.value = false;
+    InputNav.setKeyboardMode(false);
     if (_hideCursor) {
       setState(() => _hideCursor = false);
       if (!InputNav.isPlayerActive) {
@@ -256,30 +255,13 @@ class _AppShellState extends State<AppShell> {
       ),
     );
   }
-  KeyEventResult _onShellKey(FocusNode node, KeyEvent event) {
-    if (event is KeyDownEvent) {
-      final k = event.logicalKey;
-      if (InputNav.isDirection(k)) {
-        InputNav.keyboardMode.value = true;
-        if (!_hideCursor) {
-          setState(() => _hideCursor = true);
-        }
-        final hasFocus = FocusManager.instance.primaryFocus != null;
-        if (!InputNav.isPlayerActive) {
-          if (!hasFocus) {
-            if (InputNav.focusNearest(context)) {
-              return KeyEventResult.handled;
-            }
-          }
-          if (InputNav.isLeft(k)) {
-            if (_selectedIndex != 1) {
-              if (!_sidebarController.tvDrawerOpen) {
-                _openSidebarAtHome();
-                return KeyEventResult.handled;
-              }
-            }
-          }
-        }
+    KeyEventResult _onShellKey(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent && InputNav.isDirection(event.logicalKey)) {
+      InputNav.setKeyboardMode(true);
+      if (!_hideCursor) setState(() => _hideCursor = true);
+      if (!InputNav.isPlayerActive && FocusManager.instance.primaryFocus == null) {
+        _focusCurrentPage();
+        return KeyEventResult.handled;
       }
     }
     return KeyEventResult.ignored;
@@ -347,11 +329,12 @@ class _AppShellState extends State<AppShell> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Focus(
-              focusNode: _pageFocusNode,
-              child: _buildActivePage(),
+            child: FocusScope(
+              autofocus: true,
+              : _buildActivePage(),
             ),
           ),
+
           Positioned(
             left: 0,
             top: 0,
