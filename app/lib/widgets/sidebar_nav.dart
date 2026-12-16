@@ -20,35 +20,21 @@ const List<NavItemData> appNavItems = [
 
 class SidebarNavController extends ChangeNotifier {
   bool _tvDrawerOpen = false;
-  int _focusedRow = 2; // 0 = Perfil, 1..5 = appNavItems (2 = Início/casinha)
+  bool _requestFocusOnOpen = true;
 
   bool get tvDrawerOpen => _tvDrawerOpen;
-  int get focusedRow => _focusedRow;
+  bool get requestFocusOnOpen => _requestFocusOnOpen;
 
   void openAtHome({bool withFocus = true}) {
-  _tvDrawerOpen = true;
-  _focusedRow = withFocus ? 2 : -1;
-  notifyListeners();
-}
+    _tvDrawerOpen = true;
+    _requestFocusOnOpen = withFocus;
+    notifyListeners();
+  }
 
   void close() {
     if (!_tvDrawerOpen) return;
     _tvDrawerOpen = false;
     notifyListeners();
-  }
-
-  void moveUp() {
-    if (_focusedRow > 0) {
-      _focusedRow--;
-      notifyListeners();
-    }
-  }
-
-  void moveDown() {
-    if (_focusedRow < appNavItems.length) {
-      _focusedRow++;
-      notifyListeners();
-    }
   }
 }
 
@@ -75,8 +61,8 @@ class SidebarNav extends StatefulWidget {
 }
 
 class _SidebarNavState extends State<SidebarNav> {
-  int? _mouseHoverRow;
-  final FocusNode _drawerFocusNode = FocusNode();
+  final FocusNode _profileNode = FocusNode();
+  final List<FocusNode> _itemNodes = List.generate(appNavItems.length, (_) => FocusNode());
 
   @override
   void initState() {
@@ -96,108 +82,162 @@ class _SidebarNavState extends State<SidebarNav> {
   @override
   void dispose() {
     widget.controller.removeListener(_onControllerChanged);
-    _drawerFocusNode.dispose();
+    _profileNode.dispose();
+    for (final n in _itemNodes) {
+      n.dispose();
+    }
     super.dispose();
   }
 
   void _onControllerChanged() {
     if (!mounted) return;
     setState(() {});
-    if (widget.controller.tvDrawerOpen) {
+    if (widget.controller.tvDrawerOpen && widget.controller.requestFocusOnOpen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _drawerFocusNode.canRequestFocus) {
-          _drawerFocusNode.requestFocus();
-        }
+        if (!mounted) return;
+        final target = _itemNodes[widget.selectedIndex.clamp(0, _itemNodes.length - 1)];
+        if (target.canRequestFocus) target.requestFocus();
       });
     }
   }
-
-  KeyEventResult _handleDrawerKey(FocusNode node, KeyEvent event) {
+  KeyEventResult _onDrawerKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.numpad8) {
-      widget.controller.moveUp();
+    final k = event.logicalKey;
+    if (k == LogicalKeyboardKey.arrowLeft || k == LogicalKeyboardKey.numpad4) {
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.numpad2) {
-      widget.controller.moveDown();
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.numpad4) {
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowRight || key == LogicalKeyboardKey.numpad6) {
+    if (k == LogicalKeyboardKey.arrowRight || k == LogicalKeyboardKey.numpad6) {
       widget.controller.close();
       widget.onExitRight();
       return KeyEventResult.handled;
     }
-    if (InputNav.isSelect(key)) {
-      final row = widget.controller.focusedRow;
-      widget.controller.close();
-      if (row == 0) {
-        widget.onOpenProfiles();
-      } else {
-        widget.onSelect(row - 1);
-        widget.onExitRight();
-      }
-      return KeyEventResult.handled;
-    }
     return KeyEventResult.ignored;
   }
-
-  Widget _buildProfileItem({
-    required bool isFocused,
+  Widget _buildTile({
+    required FocusNode node,
+    required Widget leading,
+    required String label,
+    required VoidCallback onTap,
+    double? height,
   }) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _mouseHoverRow = 0),
-      child: GestureDetector(
-        onTap: () {
-          widget.controller.close();
-          widget.onOpenProfiles();
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-          decoration: BoxDecoration(
-            color: isFocused ? AppColors.focusBackground : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppSizes.posterRadius),
-            border: Border.all(
-              color: isFocused ? AppColors.accentBlue : Colors.transparent,
-              width: AppSizes.focusBorderWidth,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 17,
-                backgroundColor: AppColors.surfaceVariant,
-                child: Text(
-                  widget.profileName.isNotEmpty
-                      ? widget.profileName[0].toUpperCase()
-                      : 'P',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
+    final radius = BorderRadius.circular(AppSizes.posterRadius);
+    return ListenableBuilder(
+      listenable: node,
+      builder: (context, _) {
+        final focused = node.hasFocus;
+        return InkWell(
+          focusNode: node,
+          borderRadius: radius,
+          onHover: (v) {
+            if (!InputNav.keyboardMode.value && v && !node.hasFocus) {
+              node.requestFocus();
+            }
+          },
+          onTap: onTap,
+          child: Container(
+            height: height,
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+            decoration: BoxDecoration(
+              color: focused ? AppColors.focusBackground : Colors.transparent,
+              borderRadius: radius,
+              border: Border.all(
+                color: focused ? AppColors.accentBlue : Colors.transparent,
+                width: AppSizes.focusBorderWidth,
               ),
+            ),
+            child: Row(
+              children: [
+                leading,
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    widget.profileName,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.rowTitle,
-                  ),
+                  child: Text(label, overflow: TextOverflow.ellipsis, style: AppTypography.rowTitle),
                 ),
-            ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final open = widget.controller.tvDrawerOpen;
+    final w = open ? AppScale.dp(context, AppSizes.sidebarWidth) : 0.0;
+    final itemH = AppScale.dp(context, 46.0);
+    final circleSize = AppScale.dp(context, 38.0);
+    final iconSize = AppScale.dp(context, 22.0);
+    final initial = widget.profileName.isNotEmpty ? widget.profileName[0].toUpperCase() : 'P';
+    return FocusScope(
+      canRequestFocus: open,
+      onKeyEvent: _onDrawerKey,
+      child: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: MouseRegion(
+          onExit: (_) => widget.controller.close(),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 170),
+            curve: Curves.easeOutCubic,
+            width: w,
+            clipBehavior: Clip.hardEdge,
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              border: w > 0 ? const Border(right: BorderSide(color: AppColors.border, width: 0.7)) : null,
+            ),
+            child: w == 0
+                ? const SizedBox.shrink()
+                : OverflowBox(
+                    minWidth: w,
+                    maxWidth: w,
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
+                      child: Column(
+                        children: [
+                          _buildTile(
+                            node: _profileNode,
+                            label: widget.profileName,
+                            onTap: () { widget.controller.close(); widget.onOpenProfiles(); },
+                            leading: CircleAvatar(
+                              radius: 17, backgroundColor: AppColors.surfaceVariant,
+                              child: Text(initial, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 14)),
+                            ),
+                          ),
+                          Expanded(
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: List.generate(appNavItems.length, (i) {
+                                  final item = appNavItems[i];
+                                  final selected = widget.selectedIndex == i;
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 4),
+                                    child: _buildTile(
+                                      node: _itemNodes[i],
+                                      height: itemH,
+                                      label: item.label,
+                                      onTap: () { widget.controller.close(); widget.onSelect(i); },
+                                      leading: Container(
+                                        width: circleSize, height: circleSize,
+                                        decoration: BoxDecoration(color: selected ? AppColors.accentBlue : Colors.transparent, shape: BoxShape.circle),
+                                        child: Icon(item.icon, size: iconSize, color: AppColors.textPrimary),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
           ),
         ),
       ),
     );
   }
+}
 
   @override
   Widget build(BuildContext context) {
