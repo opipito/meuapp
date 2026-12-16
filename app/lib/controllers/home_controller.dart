@@ -15,26 +15,11 @@ class HomeController extends ChangeNotifier {
   bool loading = true;
   List<CatalogRowData> rows = [];
 
-  int selectedRow = 0;
-  final List<int> rowIndices = [];
-  final List<ScrollController> rowScrollControllers = [];
   final ScrollController verticalScrollController = ScrollController();
 
   MediaItem? activeHero;
   Timer? _heroDebounce;
   final Map<String, Map<String, dynamic>> metaCache = {};
-
-  double currentCardWidth = 140.0;
-  double currentExpandedWidth = 294.0;
-  double currentRowExtent = 270.0;
-
-  MediaItem? get currentTvItem {
-    if (rows.isEmpty || selectedRow >= rows.length) return null;
-    final items = rows[selectedRow].items;
-    if (items.isEmpty) return null;
-    final idx = rowIndices[selectedRow].clamp(0, items.length - 1);
-    return items[idx];
-  }
 
   void setHeroItem(MediaItem item) {
     _heroDebounce?.cancel();
@@ -93,8 +78,6 @@ class HomeController extends ChangeNotifier {
     for (final c in rowScrollControllers) {
       c.dispose();
     }
-    rowScrollControllers.clear();
-    rowIndices.clear();
 
     for (int i = 0; i < loadedRows.length; i++) {
       rowScrollControllers.add(ScrollController());
@@ -102,7 +85,6 @@ class HomeController extends ChangeNotifier {
     }
 
     rows = loadedRows;
-    selectedRow = 0;
     loading = false;
     notifyListeners();
 
@@ -115,67 +97,10 @@ class HomeController extends ChangeNotifier {
     onReady?.call();
   }
 
-  void scrollHorizontalRow(
-    int rowIndex,
-    int itemIndex, {
-    bool isExpanded = false,
-    bool instant = false,
-  }) {
-    if (rowIndex >= rowScrollControllers.length) return;
-    final controller = rowScrollControllers[rowIndex];
-    if (!controller.hasClients) return;
-
-    final stride = currentCardWidth + (currentCardWidth * 0.1).roundToDouble();
-    final extraWidth =
-        isExpanded ? (currentExpandedWidth - currentCardWidth) : 0.0;
-    final maxExtent = controller.position.maxScrollExtent;
-
-    double targetOffset = itemIndex * stride;
-    if (targetOffset + extraWidth > maxExtent) {
-      targetOffset = maxExtent + extraWidth;
-    }
-    final clamped = targetOffset.clamp(0.0, controller.position.maxScrollExtent);
-
-    if (instant) {
-      controller.jumpTo(clamped);
-    } else {
-      controller.animateTo(
-        clamped,
-        duration: const Duration(milliseconds: 190),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
-  void scrollVerticalToRow(int rowIndex, {bool instant = false}) {
-    if (!verticalScrollController.hasClients) return;
-    final maxExtent = verticalScrollController.position.maxScrollExtent;
-    final target = (rowIndex * currentRowExtent).clamp(0.0, maxExtent);
-
-    if (instant) {
-      verticalScrollController.jumpTo(target);
-    } else {
-      verticalScrollController.animateTo(
-        target,
-        duration: const Duration(milliseconds: 210),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
-  void selectPosition(int row, int index) {
-    selectedRow = row;
-    rowIndices[row] = index;
-    notifyListeners();
-  }
-
   @override
   void dispose() {
     _heroDebounce?.cancel();
     verticalScrollController.dispose();
-    for (final c in rowScrollControllers) {
-      c.dispose();
-    }
     super.dispose();
   }
 }

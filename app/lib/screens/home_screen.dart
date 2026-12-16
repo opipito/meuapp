@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import '../controllers/home_controller.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../utils/input_nav.dart';
 import '../widgets/home_content_body.dart';
 import '../widgets/home_hero_banner.dart';
 import '../widgets/app_startup_splash.dart';
@@ -106,71 +105,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  KeyEventResult _handleTvKey(FocusNode node, KeyEvent event) {
-    if (_ctrl.rows.isEmpty) return KeyEventResult.ignored;
-
-    if (event is KeyRepeatEvent) {
-      final now = DateTime.now();
-      if (now.difference(_lastKeyRepeat).inMilliseconds < 135) {
-        return KeyEventResult.handled;
-      }
-      _lastKeyRepeat = now;
-    } else if (event is KeyDownEvent) {
-      _lastKeyRepeat = DateTime.now();
-    } else {
-      return KeyEventResult.ignored;
-    }
-
-    final key = event.logicalKey;
-
-    if (InputNav.isUp(key) && _ctrl.selectedRow > 0) {
-      _ctrl.selectPosition(
-          _ctrl.selectedRow - 1, _ctrl.rowIndices[_ctrl.selectedRow - 1]);
-      _ctrl.scrollVerticalToRow(_ctrl.selectedRow);
-      if (_ctrl.currentTvItem != null) _ctrl.setHeroItem(_ctrl.currentTvItem!);
-      return KeyEventResult.handled;
-    }
-
-    if (InputNav.isDown(key) && _ctrl.selectedRow < _ctrl.rows.length - 1) {
-      _ctrl.selectPosition(
-          _ctrl.selectedRow + 1, _ctrl.rowIndices[_ctrl.selectedRow + 1]);
-      _ctrl.scrollVerticalToRow(_ctrl.selectedRow);
-      if (_ctrl.currentTvItem != null) _ctrl.setHeroItem(_ctrl.currentTvItem!);
-      return KeyEventResult.handled;
-    }
-
-    if (InputNav.isRight(key)) {
-      final items = _ctrl.rows[_ctrl.selectedRow].items;
-      final nextIdx = _ctrl.rowIndices[_ctrl.selectedRow] + 1;
-      if (nextIdx < items.length) {
-        _ctrl.selectPosition(_ctrl.selectedRow, nextIdx);
-        _ctrl.scrollHorizontalRow(_ctrl.selectedRow, nextIdx);
-        _ctrl.setHeroItem(items[nextIdx]);
-      }
-      return KeyEventResult.handled;
-    }
-
-    if (InputNav.isLeft(key)) {
-      final prevIdx = _ctrl.rowIndices[_ctrl.selectedRow] - 1;
-      if (prevIdx >= 0) {
-        _ctrl.selectPosition(_ctrl.selectedRow, prevIdx);
-        _ctrl.scrollHorizontalRow(_ctrl.selectedRow, prevIdx);
-        _ctrl.setHeroItem(_ctrl.rows[_ctrl.selectedRow].items[prevIdx]);
-      } else if (event is KeyDownEvent) {
-        widget.onOpenSidebar?.call();
-      }
-      return KeyEventResult.handled;
-    }
-
-    if (event is KeyDownEvent &&
-        InputNav.isSelect(key)) {
-      if (_ctrl.currentTvItem != null) _openDetails(_ctrl.currentTvItem!);
-      return KeyEventResult.handled;
-    }
-
-    return KeyEventResult.ignored;
-  }
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -185,10 +119,6 @@ class _HomeScreenState extends State<HomeScreen> {
         final titleH = AppScale.dp(context, 28.0) + AppSpacing.headerBottom(context);
         final rowContentH = titleH + cardH + 6.0;
         final rowSlotH = rowContentH + AppSpacing.rowGap(context);
-
-        _ctrl.currentCardWidth = cardW;
-        _ctrl.currentExpandedWidth = expW;
-        _ctrl.currentRowExtent = rowSlotH;
 
         final peekH = isCompact ? AppScale.dp(context, 56.0) : AppScale.dp(context, 88.0);
         final heroH = isCompact
