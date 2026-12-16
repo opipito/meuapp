@@ -53,203 +53,138 @@ class _PersonScreenState extends State<PersonScreen> {
     setState(() => _loading = false);
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
-    final isCompact = MediaQuery.of(context).size.width < 680;
-    final horizontalPad = isCompact
-        ? AppSpacing.screenHorizontalCompact
-        : AppSpacing.screenHorizontal;
-
+    final pad = AppSpacing.side(context);
     if (_loading) {
       return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(color: AppColors.secondary),
-        ),
+        body: Center(child: CircularProgressIndicator(color: AppColors.secondary)),
       );
     }
-
-    final person = _person;
-    final name = (person?['name'] ?? widget.personName).toString();
-    final photo = person?['photo'] as String?;
-    final subtitleParts = <String>[
-      if (person?['knownFor'] != null) person!['knownFor'].toString(),
-      if (person?['birthSummary'] != null) person!['birthSummary'].toString(),
-      if (person?['creditsSummary'] != null)
-        person!['creditsSummary'].toString(),
-    ];
-    final subtitle = subtitleParts.join(' • ');
-    final bio =
-        (person?['biography'] ?? 'Biografia indisponível em português.')
-            .toString();
-
-    // Grade única sem duplicação
-    final rawFilmography = (person?['filmography'] as List<dynamic>? ?? []);
-    final seenIds = <String>{};
-    final filmography = <Map<String, dynamic>>[];
-    for (final raw in rawFilmography) {
-      final item = raw as Map<String, dynamic>;
-      final key = '${item['type'] ?? 'movie'}:${item['id'] ?? ''}';
-      if (seenIds.add(key)) {
-        filmography.add(item);
-      }
-    }
+    final p = _person;
+    final name = '${p?['name'] ?? widget.personName}';
+    final photo = p?['photo'] as String?;
+    final sub = [
+      if (p?['knownFor'] != null) '${p!['knownFor']}',
+      if (p?['birthSummary'] != null) '${p!['birthSummary']}',
+      if (p?['creditsSummary'] != null) '${p!['creditsSummary']}',
+    ].join(' • ');
+    final bio = '${p?['biography'] ?? 'Biografia indisponível em português.'}';
+    final seen = <String>{};
+    final works = (p?['filmography'] as List<dynamic>? ?? [])
+        .cast<Map<String, dynamic>>()
+        .where((e) => seen.add('${e['type'] ?? 'movie'}:${e['id'] ?? ''}'))
+        .toList();
+    final photoW = widget.isCompany ? AppScale.dp(context, 110) : (AppSizes.posterW(context) * 1.15).roundToDouble();
+    final photoH = widget.isCompany ? photoW : (photoW * AppSizes.posterRatio).roundToDouble();
 
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: EdgeInsets.fromLTRB(horizontalPad, 20, horizontalPad, 36),
+          padding: EdgeInsets.symmetric(horizontal: pad, vertical: AppScale.dp(context, 24)),
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.textPrimary,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Cabeçalho amplo no topo
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (widget.isCompany)
-                  Container(
-                    width: 120.0,
-                    height: 120.0,
-                    padding: const EdgeInsets.all(16.0),
-                    decoration: BoxDecoration(
-                      color: AppColors.backgroundElevated,
-                      borderRadius: BorderRadius.circular(16.0),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: photo != null && photo.isNotEmpty
-                        ? Image.network(
-                            photo,
-                            fit: BoxFit.contain,
-                            cacheWidth: 240,
-                          )
-                        : const Icon(
-                            Icons.business_rounded,
-                            color: AppColors.textSecondary,
-                            size: 40,
-                          ),
-                  )
-                else
-                  Container(
-                    width: 120.0,
-                    height: 120.0,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: photo != null && photo.isNotEmpty
-                        ? Image.network(
-                            photo,
-                            fit: BoxFit.cover,
-                            cacheWidth: 240,
-                            errorBuilder: (_, _, _) => Center(
-                              child: Text(
-                                name.isNotEmpty ? name[0].toUpperCase() : '?',
-                                style: AppTypography.heroTitle,
-                              ),
-                            ),
-                          )
-                        : Center(
-                            child: Text(
-                              name.isNotEmpty ? name[0].toUpperCase() : '?',
-                              style: AppTypography.heroTitle,
-                            ),
-                          ),
-                  ),
-                const SizedBox(width: 24),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name, style: AppTypography.heroTitle),
-                      if (subtitle.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          subtitle,
-                          style: AppTypography.synopsis.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      Text(
-                        bio,
-                        maxLines: _bioExpanded ? null : 5,
-                        overflow: _bioExpanded
-                            ? TextOverflow.visible
-                            : TextOverflow.ellipsis,
-                        style: AppTypography.synopsis.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      if (bio.length > 260) ...[
-                        const SizedBox(height: 4),
-                        InkWell(
-                          onTap: () =>
-                              setState(() => _bioExpanded = !_bioExpanded),
-                          child: Text(
-                            _bioExpanded ? 'Mostrar menos' : 'Ler mais',
-                            style: AppTypography.metadata.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                _buildAvatar(photo, name, photoW, photoH),
+                SizedBox(width: AppScale.dp(context, 28)),
+                Expanded(child: _buildBioBlock(name, sub, bio)),
               ],
             ),
-
-            const SizedBox(height: AppSpacing.rowGap),
-            const Text('Produções', style: AppTypography.rowTitle),
-            const SizedBox(height: AppSpacing.headerBottom),
-
-            if (filmography.isEmpty)
-              const Text(
-                'Nenhum título encontrado após aplicação dos filtros.',
-                style: AppTypography.metadata,
-              )
-            else
-              Wrap(
-                spacing: 12.0,
-                runSpacing: 16.0,
-                children: filmography.map((item) {
-                  final rawId = (item['id'] ?? '').toString();
-                  final type = (item['type'] ?? 'movie').toString();
-                  final poster = item['poster'] as String?;
-
-                  return PosterCard(
-                    imageUrl: poster,
-                    onTap: () {
-                      if (rawId.isNotEmpty) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => MetaDetailsScreen(
-                              type: type,
-                              id: rawId,
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  );
-                }).toList(),
-              ),
+            SizedBox(height: AppSpacing.rowGap(context)),
+            _buildWorksSection(works),
           ],
         ),
       ),
     );
   }
+  Widget _buildAvatar(String? photo, String name, double w, double h) {
+    final rad = BorderRadius.circular(AppSizes.wideRadius);
+    return Container(
+      width: w,
+      height: h,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.backgroundElevated,
+        borderRadius: rad,
+        border: Border.all(color: AppColors.border),
+      ),
+      child: (photo != null && photo.isNotEmpty)
+          ? Image.network(photo, fit: widget.isCompany ? BoxFit.contain : BoxFit.cover)
+          : Center(child: Text(name.isNotEmpty ? name[0].toUpperCase() : '?', style: AppTypography.heroTitle)),
+    );
+  }
+  Widget _buildBioBlock(String name, String sub, String bio) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: AppTypography.heroTitle),
+        if (sub.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(sub, style: AppTypography.synopsis),
+        ],
+        const SizedBox(height: 12),
+        Text(bio, maxLines: _bioExpanded ? null : 5, style: AppTypography.synopsis),
+      ],
+    );
+  }
+  Widget _buildWorksSection(List<Map<String, dynamic>> works) {
+    final title = widget.isCompany ? 'Produções' : 'Filmografia';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(title, style: AppTypography.rowTitle),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundElevated,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text('${works.length}', style: AppTypography.badge),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.headerBottom),
+        if (widget.isCompany)
+          Wrap(
+            spacing: AppSpacing.gap(context),
+            runSpacing: AppSpacing.gap(context),
+            children: works.map(_buildCard).toList(),
+          )
+        else
+          SizedBox(
+            height: AppSizes.posterH(context) + 8,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: works.length,
+              separatorBuilder: (_, _) => SizedBox(width: AppSpacing.gap(context)),
+              itemBuilder: (_, i) => _buildCard(works[i]),
+            ),
+          ),
+      ],
+    );
+  }
+  Widget _buildCard(Map<String, dynamic> item) {
+    final id = '${item['id'] ?? ''}';
+    final type = '${item['type'] ?? 'movie'}';
+    return PosterCard(
+      imageUrl: item['poster'] as String?,
+      backdropUrl: item['background'] as String?,
+      title: item['name'] as String?,
+      expandAfterDelay: !widget.isCompany,
+      onTap: () {
+        if (id.isNotEmpty) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => MetaDetailsScreen(type: type, id: id),
+            ),
+          );
+        }
+      },
+    );
+  }
 }
+
