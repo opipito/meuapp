@@ -325,3 +325,21 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 * Rodar `sync` no PowerShell para atualizar `URLS_PROJETO.md` com o novo arquivo `app/lib/utils/input_nav.dart`.
 * Implementar persistência de **Salvos/Favoritos** (`library_screen.dart` + botão Salvar no `MetaDetailsScreen`).
 * Conectar streams reais na aba **Ao Vivo (TV)** (`live_tv_screen.dart`).
+
+---
+
+## Histórico Concluído — Padronização Proporcional e Limpeza (Dezembro/2026)
+
+* **[Concluído] Régua Única (`app_theme.dart`):** Implementado `AppScale` (base `1920x1080`) e funções proporcionais em `AppSizes` e `AppSpacing`; removidas todas as constantes estáticas antigas.
+* **[Concluído] Cards e Carrossel Unificados (`poster_card.dart`, `home_carousel_row.dart`):** `PosterCard` dinâmico, criação do `WidePosterCard` (3 modos: *standard*, *continueWatching*, *episode*) e carrossel universal responsivo.
+* **[Concluído] Reformulação da Tela de Artista/Produtora (`person_screen.dart`):** Cabeçalho amplo estilo Nuvio TV + carrossel de filmografia para atores/diretores; grade proporcional mantida para produtoras.
+* **[Concluído] Migração de Todas as Telas e Limpeza de Código Morto:** Atualizados `home_screen.dart`, `home_controller.dart`, `catalog_screen.dart`, `search_discover_screen.dart`, `meta_details_screen.dart`, `details_hero_stage.dart`, `details_stages_view.dart`, `sidebar_nav.dart`, `library_screen.dart` e `live_tv_screen.dart`; removidas classes duplicadas de episódio/coleção e lógica antiga de estágios por teclado.
+
+## Próximas Tarefas Técnicas (Backlog)
+
+* **[ ] Simetria das bordas do carrossel ao rolar:** Remover `.floorToDouble()` de `AppSizes.posterW` e passar `currentGap` real (`AppSpacing.gap(context)`) para o `stride` do `HomeController` (corrigindo o desvio de ~8 px por clique).
+* **[ ] Expansão de biografia (`person_screen.dart`):** Adicionar clique/botão "Ver mais / Ver menos" para alternar `_bioExpanded`.
+* **[ ] Unificação de cards circulares:** Mesclar `DetailsPersonCard` e `SearchCircleEntityCard` em um único `CircleAvatarCard` proporcional.
+* **[ ] Unificação de botões e chips:** Extrair `AppPillButton`, `AppCircleIconButton` e `AppFilterChip` proporcionais (`AppScale.dp`) para substituir molduras duplicadas em `details_hero_stage.dart`, `source_selector_button.dart`, `catalog_screen.dart` e `details_stages_view.dart`.
+* **[ ] Unificação do card 16:9 do YouTube na Busca:** Avaliar adaptação do `WidePosterCard` para suportar legenda abaixo da miniatura e substituir `SearchYoutubeVideoCard`.
+* **[ ] Auditoria de arquivos órfãos:** Listar e revisar todos os arquivos em `app/lib/` para remover qualquer arquivo não utilizado.

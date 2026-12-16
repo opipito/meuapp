@@ -167,3 +167,15 @@ A Tela de Detalhes foi evoluída para oferecer uma experiência cinematográfica
   * Transição automática entre mouse e setas: o cursor desaparece ao navegar por teclas e o foco inteligente seleciona o card mais próximo da última posição do ponteiro (ou o botão Play/Pause no player).
   * Liberação completa de rolagem/arraste com mouse na Homepage, foco automático direto no primeiro item útil nas abas Catálogo e Ao Vivo, e navegação habilitada para páginas de Produtoras/Emissoras na tela de detalhes.
 
+---
+
+## Evolução de Design e Experiência do Usuário (Dezembro/2026)
+
+* **Consistência Visual Multi-Tela (TV 720p, Notebook 1366p, Desktop 1080p e 4K):**
+  * Todo o catálogo agora mantém a mesma proporção visual em qualquer tela (7 pôsteres por linha no Desktop/TV e 3 no Mobile), escalando fontes, margens, espaçamentos e cards em harmonia.
+* **Identidade Unificada de Cards 16:9:**
+  * Episódios, coleções de filmes e itens de "Continuar Assistindo" compartilham a mesma linguagem visual (bordas arredondadas, foco azul unificado para controle remoto/teclado e mouse, e logos PNG sobrepostas).
+* **Experiência Editorial na Página de Artistas:**
+  * Atores e diretores ganharam destaque visual inspirado no Nuvio TV, com retrato vertical amplo, biografia legível no topo e filmografia navegável em carrossel horizontal, enquanto produtoras mantêm visualização rápida em grade para grandes catálogos.
+* **Próximos Passos de UX:**
+  * Alinhamento simétrico perfeito nas duas extremidades dos carrosséis durante a rolagem, leitura completa de biografias longas e padronização visual de todos os botões de ação e filtros do aplicativo.

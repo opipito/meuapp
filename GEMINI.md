@@ -151,3 +151,19 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
   * Ao apertar qualquer seta (`_onShellKey`): `InputNav.keyboardMode.value = true`, o cursor some (`SystemMouseCursors.none`) e o foco vai para o elemento sob o ponteiro ou para o nó focável mais próximo (`InputNav.focusNearest`), exceto dentro do `PlayerScreen` (`InputNav.isPlayerActive = true`), onde o foco vai direto para o botão central Play/Pause.
 * **Barra Lateral em 2 Estados (`sidebar_nav.dart`):** Apenas **Oculta (`0.0dp`)** e **Expandida (`185.0dp`)** (removido o modo recolhido intermediário). Abre com setas na borda esquerda ou ao encostar o mouse nos **5% esquerdos da tela** (`withFocus: false`), e fecha ao sair com o ponteiro ou apertar seta direita.
 * **Foco Inicial Real nas Telas:** Toda página vinculada ao `AppShell` deve receber `contentFocusNode` e redirecionar imediatamente o foco para o seu primeiro widget interativo real (nunca deixando o foco cair no vazio ao fechar a barra lateral).
+
+---
+
+## Padrões Obrigatórios de Escala e Componentes (Atualizado em Dezembro/2026)
+
+* **Régua Única Proporcional (`app/lib/theme/app_theme.dart`):**
+  * Nunca usar pixels fixos para tamanhos de cards, margens laterais ou espaçamentos de grade.
+  * Usar sempre `AppSizes.posterW(context)`, `AppSizes.posterH(context)`, `AppSizes.wideW(context)`, `AppSizes.wideH(context)` e `AppScale.dp(context, valor)`.
+  * Usar sempre `AppSpacing.side(context)`, `AppSpacing.gap(context)`, `AppSpacing.rowGap(context)` e `AppSpacing.headerBottom(context)`.
+  * Grade padrão fixa: **7 colunas** no Desktop/TV (`w >= 700`) e **3 colunas** no Mobile.
+* **Widgets Universais de Mídia (`app/lib/widgets/poster_card.dart` e `home_carousel_row.dart`):**
+  * **Pôster vertical:** usar sempre `PosterCard` (sem passar largura/altura fixa, exceto quando customizado).
+  * **Card horizontal 16:9:** usar sempre `WidePosterCard` nos 3 modos (`WideCardType.standard`, `WideCardType.continueWatching` e `WideCardType.episode`) — não criar cards horizontais paralelos.
+  * **Carrosséis:** reutilizar `HomeCarouselRow` sempre que houver fileira horizontal de pôsteres.
+* **Regra de Código Limpo:**
+  * Não criar constantes temporárias de compatibilidade no `app_theme.dart`. Ao migrar um padrão, atualizar todos os consumidores e remover códigos/imports mortos imediatamente.
