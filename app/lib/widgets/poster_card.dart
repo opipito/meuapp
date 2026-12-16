@@ -14,6 +14,7 @@ class PosterCard extends StatefulWidget {
   final bool expandAfterDelay;
   final bool isSelectedSlot;
   final bool allowMouseHover;
+  final bool autofocus;
   final VoidCallback onTap;
   final VoidCallback? onFocus;
   final ValueChanged<bool>? onExpandChanged;
@@ -26,6 +27,7 @@ class PosterCard extends StatefulWidget {
     this.title,
     this.width,
     this.height,
+    this.autofocus = false,
     this.expandedWidth,
     this.expandAfterDelay = false,
     this.isSelectedSlot = false,
@@ -118,6 +120,7 @@ void _onFocus(bool v) {
         canRequestFocus: widget.allowMouseHover,
         onTap: widget.onTap,
         focusNode: _node,
+        autofocus: widget.autofocus,
         onFocusChange: _onFocus,
         onHover: _onHover,
         borderRadius: radius,
