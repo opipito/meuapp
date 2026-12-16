@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/details_hero_stage.dart';
@@ -204,8 +203,6 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
                       isSeries: isSeries,
                       selectedSeason: _selectedSeason,
                       horizontalPad: pad,
-                      onReachTop: () {},
-                      onReachBottom: () {},
                       onSelectSeason: (s) => setState(() => _selectedSeason = s),
                       onSelectEpisode: (ep) {
                         final n = (ep['episode'] as num?)?.toInt() ?? 1;

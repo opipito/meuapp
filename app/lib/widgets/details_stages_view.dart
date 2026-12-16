@@ -12,8 +12,6 @@ class DetailsStageTwo extends StatelessWidget {
   final int selectedSeason;
   final double horizontalPad;
   final ValueChanged<int> onSelectSeason;
-  final VoidCallback onReachTop;
-  final VoidCallback onReachBottom;
   final ValueChanged<Map<String, dynamic>>? onSelectEpisode;
 
   const DetailsStageTwo({
@@ -23,8 +21,6 @@ class DetailsStageTwo extends StatelessWidget {
     required this.selectedSeason,
     required this.horizontalPad,
     required this.onSelectSeason,
-    required this.onReachTop,
-    required this.onReachBottom,
              this.onSelectEpisode,
   });
 
