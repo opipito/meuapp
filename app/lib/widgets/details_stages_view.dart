@@ -55,17 +55,17 @@ class DetailsStageTwo extends StatelessWidget {
             _buildSeasonsRow(seasons),
             const SizedBox(height: 14),
             _buildEpisodesRow(episodes),
-            const SizedBox(height: AppSpacing.rowGap),
+            SizedBox(height: AppSpacing.rowGap(context)),
           ],
           if (companies.isNotEmpty) ...[
             _sectionTitle(isSeries && networks.isNotEmpty ? 'Emissoras' : 'Produtoras'),
             _buildCompaniesRow(context, companies),
-            const SizedBox(height: AppSpacing.rowGap),
+            SizedBox(height: AppSpacing.rowGap(context)),
           ],
           if (directors.isNotEmpty || cast.isNotEmpty) ...[
             _sectionTitle('Elenco e Direção'),
             _buildPeopleRow(context, directors, cast),
-            const SizedBox(height: AppSpacing.rowGap),
+            SizedBox(height: AppSpacing.rowGap(context)),
           ],
           if (!isSeries && colParts.isNotEmpty) ...[
             _sectionTitle((collection?['name'] ?? 'Coleção').toString()),

@@ -103,6 +103,7 @@ class AppSpacing {
   static double rowGap(BuildContext context) => AppScale.dp(context, 24.0);
   static double itemGap(BuildContext context) => AppScale.dp(context, 14.0);
   static double gap(BuildContext context) => itemGap(context);
+  static double headerBottom(BuildContext context) => AppScale.dp(context, 10.0);
 }
 
 class AppTypography {
