@@ -88,7 +88,119 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     super.dispose();
   }
 
+  double get _ytW => _cardW * 1.5;
+  double get _ytH => (_ytW * 9 / 16).roundToDouble();
+  List<Map<String, dynamic>> get _ytList =>
+      _ctrl.hasQuery ? _ctrl.youtubeResults : _ctrl.youtubeInitial;
 
+  Widget _wrapLeftEdge(bool isLeftEdge, Widget child) {
+    if (!isLeftEdge || widget.onOpenSidebar == null) return child;
+    return Focus(
+      onKeyEvent: (_, e) {
+        if (e is KeyDownEvent &&
+            (e.logicalKey == LogicalKeyboardKey.arrowLeft || e.logicalKey == LogicalKeyboardKey.numpad4)) {
+          widget.onOpenSidebar!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: child,
+    );
+  }
+
+  void _openDetail(MediaItem item) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => MetaDetailsScreen(type: item.type, id: item.id)),
+    );
+  }
+
+  Widget _buildPoster(MediaItem item, int i) {
+    return _wrapLeftEdge(
+      i % _cols == 0,
+      PosterCard(
+        imageUrl: item.poster,
+        backdropUrl: item.background,
+        logoUrl: item.logo,
+        title: item.name,
+        width: _cardW,
+        height: _cardH,
+        expandedWidth: _expW,
+        onTap: () => _openDetail(item),
+      ),
+    );
+  }
+  Widget _buildYtItem(Map<String, dynamic> yt, int i) {
+    final card = (yt['kind'] ?? 'video') == 'channel'
+        ? SearchCircleEntityCard(
+            name: '${yt['title'] ?? ''}',
+            imageUrl: yt['thumbnail']?.toString(),
+            diameter: _ytH,
+            onTap: () => _openYoutubeEntry(yt),
+          )
+        : SearchYoutubeVideoCard(
+            title: '${yt['title'] ?? ''}',
+            thumbnail: yt['thumbnail']?.toString(),
+            width: _ytW,
+            height: _ytH,
+            onTap: () => _openYoutubeEntry(yt),
+          );
+    return _wrapLeftEdge(i == 0, card);
+  }
+
+  Widget _buildCatalogItem(int i) {
+    final raw = _ctrl.catalogResults[i];
+    final kind = (raw['kind'] ?? 'media').toString();
+    if (kind != 'media') {
+      final img = (raw['poster'] ?? raw['image'])?.toString();
+      return _wrapLeftEdge(
+        i % _cols == 0,
+        Center(
+          child: SearchCircleEntityCard(
+            name: '${raw['name'] ?? ''}',
+            imageUrl: img,
+            diameter: _cardW,
+            onTap: () => _openCatalogEntry(raw),
+          ),
+        ),
+      );
+    }
+    return _buildPoster(MediaItem.fromJson(raw), i);
+  }
+
+  Widget _buildBody() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SearchBarSection(
+          controller: _ctrl,
+          searchFocusNode: _searchFocusNode,
+          filterFocusNode: _filterFocusNode,
+          onMoveLeftFromStart: widget.onOpenSidebar,
+        ),
+        SizedBox(height: AppSpacing.rowGap(context)),
+        _buildResultsArea(),
+      ],
+    );
+  }
+
+    void _syncMetrics(BuildContext ctx) {
+    _cols = AppScale.gridColumns(ctx);
+    _cardW = AppSizes.posterW(ctx);
+    _cardH = AppSizes.posterH(ctx);
+    _expW = AppSizes.wideW(ctx);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _syncMetrics(context);
+    final pad = AppSpacing.side(context);
+    return SingleChildScrollView(
+      controller: _pageScroll,
+      padding: EdgeInsets.symmetric(horizontal: pad, vertical: 24),
+      child: _buildBody(),
+    );
+  }
+}
 
   void _openCatalogEntry(Map<String, dynamic> raw) {
     final kind = (raw['kind'] ?? 'media').toString();
