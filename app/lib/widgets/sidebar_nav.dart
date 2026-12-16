@@ -116,18 +116,18 @@ class _SidebarNavState extends State<SidebarNav> {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
 
     final key = event.logicalKey;
-    if (InputNav.isUp(key)) {
+    if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.numpad8) {
       widget.controller.moveUp();
       return KeyEventResult.handled;
     }
-    if (InputNav.isDown(key)) {
+    if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.numpad2) {
       widget.controller.moveDown();
       return KeyEventResult.handled;
     }
-    if (InputNav.isLeft(key)) {
+    if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.numpad4) {
       return KeyEventResult.handled;
     }
-    if (InputNav.isRight(key)) {
+    if (key == LogicalKeyboardKey.arrowRight || key == LogicalKeyboardKey.numpad6) {
       widget.controller.close();
       widget.onExitRight();
       return KeyEventResult.handled;
