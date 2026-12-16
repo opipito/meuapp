@@ -262,9 +262,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final right = k == LogicalKeyboardKey.arrowRight || k == LogicalKeyboardKey.numpad6;
     final up = k == LogicalKeyboardKey.arrowUp || k == LogicalKeyboardKey.numpad8;
     final down = k == LogicalKeyboardKey.arrowDown || k == LogicalKeyboardKey.numpad2;
-    if (_timelineOnly) {
+      if (_timelineOnly) {
       if (left) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
       if (right) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
+      if (ok) {
+        final target = _previewPos;
+        _closeTimelineOnly();
+        if (target != null) _ctrl.seekTo(target, showOsd: false);
+        return KeyEventResult.handled;
+      }
+      _closeTimelineOnly();
+      return KeyEventResult.handled;
+    }
+
 
     if (!_timelineFocused) {
       if (left && _replayFocus.hasFocus) {
