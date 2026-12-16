@@ -388,44 +388,24 @@ class _TypePill extends StatefulWidget {
 
 class _TypePillState extends State<_TypePill> {
   bool _focused = false;
+  final FocusNode _ownNode = FocusNode();
+  FocusNode get _node => widget.focusNode ?? _ownNode;
+
+  @override
+  void dispose() {
+    _ownNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: widget.onTap,
       onFocusChange: (f) => setState(() => _focused = f),
-      focusNode: widget.focusNode,
-      onHover: (h) { if (!InputNav.keyboardMode.value) setState(() => _focused = h); },
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: widget.active
-              ? AppColors.secondary
-              : (_focused ? AppColors.focusBackground : AppColors.backgroundElevated),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: _focused
-                ? AppColors.focusBorder
-                : (widget.active ? AppColors.secondary : AppColors.border),
-            width: _focused ? AppSizes.focusBorderWidth : 1.0,
-          ),
-        ),
-        child: Text(
-          widget.label,
-          style: TextStyle(
-            fontFamily: AppTypography.fontFamily,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: widget.active
-                ? AppColors.onSecondary
-                : (_focused ? AppColors.textPrimary : AppColors.textTertiary),
-          ),
-        ),
-      ),
-    );
-  }
-}
+      focusNode: _node,
+      onHover: (h) {
+        if (!InputNav.keyboardMode.value && h && !_node.hasFocus) _node.requestFocus();
+      },
 
 class _DropdownPill extends StatefulWidget {
   final String label;
@@ -446,6 +426,13 @@ class _DropdownPill extends StatefulWidget {
 
 class _DropdownPillState extends State<_DropdownPill> {
   bool _focused = false;
+  final FocusNode _node = FocusNode();
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
 
   Future<void> _openMenu() async {
     final box = context.findRenderObject() as RenderBox?;
