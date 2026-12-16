@@ -199,7 +199,6 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       child: _buildBody(),
     );
   }
-}
 
   void _openCatalogEntry(Map<String, dynamic> raw) {
     final kind = (raw['kind'] ?? 'media').toString();
