@@ -208,3 +208,23 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
   * **Borda esquerda:** apenas os itens da coluna `0` interceptam `LogicalKeyboardKey.arrowLeft` / `numpad4` para chamar `onOpenSidebar`.
 * **Regra de Código Limpo:**
   * Nunca criar constantes ou getters temporários de compatibilidade. Remover código, parâmetros e imports mortos imediatamente.
+
+---
+
+## Padrões Consolidados de Escala, Componentes e Navegação Nativa (Dezembro/2026)
+
+* **Régua Única Proporcional (`app/lib/theme/app_theme.dart`):**
+  * Nunca usar pixels fixos para tamanhos de cards, margens laterais ou espaçamentos de grade.
+  * Usar sempre `AppSizes.posterW(context)`, `AppSizes.posterH(context)`, `AppSizes.wideW(context)`, `AppSizes.wideH(context)` e `AppScale.dp(context, valor)`.
+  * Usar sempre `AppSpacing.side(context)`, `AppSpacing.gap(context)`, `AppSpacing.rowGap(context)` e `AppSpacing.headerBottom(context)`.
+  * Grade padrão fixa: **7 colunas** no Desktop/TV (`w >= 700`) e **3 colunas** no Mobile.
+* **Widgets Universais (`poster_card.dart` e `home_carousel_row.dart`):**
+  * **Pôster vertical:** usar sempre `PosterCard` sem dimensões fixas engessadas.
+  * **Card horizontal 16:9:** usar sempre `WidePosterCard` nos 3 modos (`WideCardType.standard`, `WideCardType.continueWatching` e `WideCardType.episode`).
+  * **Carrosséis:** reutilizar `HomeCarouselRow` para fileiras horizontais de pôsteres.
+* **Navegação D-Pad 100% Nativa e Alternância Teclado/Mouse (`input_nav.dart`):**
+  * **Sem paredes manuais ou índices paralelos:** todo o app utiliza `FocusScope(autofocus: true)`, `FocusTraversalGroup`, `FocusNode` único e `Scrollable.ensureVisible` nativos do Flutter.
+  * **Alternância Teclado/Mouse:** `InputNav.setKeyboardMode(true)` oculta o cursor (`SystemMouseCursors.none`); `InputNav.setKeyboardMode(false)` restaura o cursor e limpa o foco anterior (`FocusManager.instance.primaryFocus?.unfocus()`). Hover nos cards e itens só requisita foco quando `!InputNav.keyboardMode.value`.
+  * **Borda esquerda:** apenas os itens da coluna `0` interceptam `LogicalKeyboardKey.arrowLeft` / `numpad4` para chamar `onOpenSidebar`.
+* **Regra de Código Limpo:**
+  * Nunca criar constantes ou getters temporários de compatibilidade. Remover código, parâmetros e imports mortos imediatamente.

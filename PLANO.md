@@ -385,3 +385,23 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 * **[ ] Expansão de biografia (`person_screen.dart`):** Ativar botão/clique "Ver mais / Ver menos" para alternar `_bioExpanded`.
 * **[ ] Unificação de cards circulares, botões e chips:** Mesclar `DetailsPersonCard` + `SearchCircleEntityCard` em `CircleAvatarCard` e extrair `AppPillButton`, `AppCircleIconButton` e `AppFilterChip` proporcionais.
 * **[ ] Enxugamento dos arquivos de documentação (`GEMINI.md`, `PLANO.md`, `OBJETIVO.md`):** Consolidar histórico acumulado para manter os arquivos curtos e objetivos.
+
+---
+
+## Histórico Concluído — Padronização Visual e Navegação Nativa (Dezembro/2026)
+
+* **[Concluído] Régua Única (`app_theme.dart`):** Implementado `AppScale` (base `1920x1080`) e funções proporcionais em `AppSizes` e `AppSpacing`; removidas todas as constantes estáticas antigas.
+* **[Concluído] Cards e Carrossel Unificados (`poster_card.dart`, `home_carousel_row.dart`):** `PosterCard` dinâmico, `WidePosterCard` (3 modos) e carrossel universal responsivo.
+* **[Concluído] Reformulação da Tela de Artista/Produtora (`person_screen.dart`):** Cabeçalho amplo estilo Nuvio TV + carrossel de filmografia para atores/diretores; grade proporcional mantida para produtoras.
+* **[Concluído] Migração Completa para Navegação Nativa D-Pad e Alternância Teclado/Mouse (100% do App):**
+  * Núcleo global (`input_nav.dart` + `main.dart`) com `FocusScope(autofocus: true)` e ocultação automática do cursor no modo teclado.
+  * Cards (`poster_card.dart`, `search_cards.dart`) e barra lateral (`sidebar_nav.dart`) com `FocusNode` único e `Scrollable.ensureVisible`.
+  * Telas principais (`home_screen.dart`, `home_controller.dart`, `home_content_body.dart`, `search_discover_screen.dart`, `catalog_screen.dart`, `player_screen.dart`, `details_hero_stage.dart`, `person_screen.dart`, `live_tv_screen.dart`) sem paredes manuais ou índices paralelos, abrindo a sidebar apenas na coluna `0`.
+
+## Próximas Tarefas Técnicas (Backlog)
+
+* **[ ] Teste Prático Multi-Dispositivo:** Validar navegação teclado/mouse no notebook (1366p) e controle remoto na TV (720p).
+* **[ ] Simetria Exata das Bordas do Carrossel (`app_theme.dart`):** Remover `.floorToDouble()` de `AppSizes.posterW` para deixar as tiras laterais esquerda e direita 100% simétricas.
+* **[ ] Expansão de Biografia (`person_screen.dart`):** Ativar botão/clique "Ver mais / Ver menos" para alternar `_bioExpanded`.
+* **[ ] Unificação de Cards Circulares, Botões e Chips:** Mesclar `DetailsPersonCard` + `SearchCircleEntityCard` em `CircleAvatarCard` e extrair `AppPillButton`, `AppCircleIconButton` e `AppFilterChip` proporcionais.
+* **[ ] Consolidação e Enxugamento dos Documentos (`GEMINI.md`, `PLANO.md`, `OBJETIVO.md`):** Revisar e sintetizar os 3 arquivos de contexto para mantê-los curtos e objetivos.
