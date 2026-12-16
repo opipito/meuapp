@@ -264,3 +264,190 @@ class _PosterCardState extends State<PosterCard> {
     );
   }
 }
+enum WideCardType { standard, continueWatching, episode }
+
+class WidePosterCard extends StatefulWidget {
+  final WideCardType type;
+  final String? imageUrl;
+  final String? logoUrl;
+  final String title;
+  final String? topLabel;
+  final String? rightLabel;
+  final double? progress;
+  final VoidCallback onTap;
+
+  const WidePosterCard({
+    super.key,
+    this.type = WideCardType.standard,
+    required this.imageUrl,
+    this.logoUrl,
+    required this.title,
+    this.topLabel,
+    this.rightLabel,
+    this.progress,
+    required this.onTap,
+  });
+
+  @override
+  State<WidePosterCard> createState() => _WidePosterCardState();
+}
+
+class _WidePosterCardState extends State<WidePosterCard> {
+  bool _focused = false;
+  bool _hovered = false;
+  bool get _active =>
+      (InputNav.keyboardMode.value && _focused) ||
+      (!InputNav.keyboardMode.value && _hovered);
+
+class _WidePosterCardState extends State<WidePosterCard> {
+  bool _focused = false;
+  bool _hovered = false;
+  bool get _active =>
+      (InputNav.keyboardMode.value && _focused) ||
+      (!InputNav.keyboardMode.value && _hovered);
+
+  @override
+  void initState() {
+    super.initState();
+    InputNav.keyboardMode.addListener(_sync);
+  }
+
+  @override
+  void dispose() {
+    InputNav.keyboardMode.removeListener(_sync);
+    super.dispose();
+  }
+
+  void _sync() { if (mounted) setState(() => _hovered = false); }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = AppSizes.wideW(context);
+    final h = AppSizes.wideH(context);
+    final rad = BorderRadius.circular(AppSizes.wideRadius);
+    return AnimatedScale(
+      scale: _active ? AppSizes.focusScale : 1.0,
+      duration: const Duration(milliseconds: 140),
+      child: InkWell(
+        onTap: widget.onTap,
+        onFocusChange: (v) => setState(() => _focused = v),
+        onHover: (v) => setState(() => _hovered = v),
+        borderRadius: rad,
+        child: Container(
+          width: w,
+          height: h,
+          decoration: BoxDecoration(
+            color: AppColors.backgroundCard,
+            borderRadius: rad,
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: rad,
+            border: Border.all(
+              color: _active ? AppColors.accentBlue : Colors.transparent,
+              width: AppSizes.focusBorderWidth,
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: rad,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
+                  Image.network(widget.imageUrl!, fit: BoxFit.cover),
+
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.90),
+                      ],
+                    ),
+                  ),
+                ),
+                if (widget.type == WideCardType.continueWatching &&
+                    widget.rightLabel != null)
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(widget.rightLabel!,
+                          style: AppTypography.badge),
+                    ),
+                  ),
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 10,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildFooter(w),
+                      if (widget.type == WideCardType.continueWatching &&
+                          widget.progress != null) ...[
+                        const SizedBox(height: 6),
+                        LinearProgressIndicator(
+                          value: widget.progress!.clamp(0.0, 1.0),
+                          minHeight: 3.5,
+                          backgroundColor: Colors.white24,
+                          color: AppColors.accentBlue,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooter(double w) {
+    if (widget.type == WideCardType.standard &&
+        widget.logoUrl != null &&
+        widget.logoUrl!.isNotEmpty) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: 42, maxWidth: w * 0.65),
+        child: Image.network(widget.logoUrl!, fit: BoxFit.contain, alignment: Alignment.bottomLeft),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.topLabel != null && widget.topLabel!.isNotEmpty)
+          Text(widget.topLabel!, maxLines: 1, style: AppTypography.metadata),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.cardTitle,
+              ),
+            ),
+            if (widget.type == WideCardType.episode &&
+                widget.rightLabel != null) ...[
+              const SizedBox(width: 8),
+              Text(widget.rightLabel!, style: AppTypography.metadata),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
