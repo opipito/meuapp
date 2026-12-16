@@ -68,7 +68,7 @@ class DetailsHeroStage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildLogo(logoUrl),
+              _buildLogo(context, logoUrl),
               const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
@@ -142,15 +142,15 @@ class DetailsHeroStage extends StatelessWidget {
       ),
     );
   }
-  Widget _buildLogo(String? logoUrl) {
+    Widget _buildLogo(BuildContext context, String? logoUrl) {
     final title = (meta['name'] ?? '').toString();
     if (logoUrl == null || logoUrl.isEmpty) {
       return Text(title, style: AppTypography.heroTitle);
     }
     return ConstrainedBox(
-      constraints: const BoxConstraints(
-        maxHeight: AppSizes.heroLogoMaxHeight,
-        maxWidth: AppSizes.heroLogoMaxWidth,
+      constraints: BoxConstraints(
+        maxHeight: AppScale.dp(context, 96.0),
+        maxWidth: AppScale.dp(context, 340.0),
       ),
       child: Image.network(
         logoUrl,

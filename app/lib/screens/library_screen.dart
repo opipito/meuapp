@@ -6,10 +6,7 @@ class LibraryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCompact = MediaQuery.of(context).size.width < 680;
-    final horizontalPad = isCompact
-        ? AppSpacing.screenHorizontalCompact
-        : AppSpacing.screenHorizontal;
+    final horizontalPad = AppSpacing.side(context);
 
     return ListView(
       padding: EdgeInsets.fromLTRB(horizontalPad, 28, horizontalPad, 24),

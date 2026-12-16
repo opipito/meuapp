@@ -126,9 +126,8 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
     }
     final meta = _meta!;
     final isSeries = widget.type == 'series' || widget.type == 'tv';
-    final w = MediaQuery.of(context).size.width;
-    final isCompact = w < 680;
-    final pad = isCompact ? AppSpacing.screenHorizontalCompact : AppSpacing.screenHorizontal;
+    final isCompact = MediaQuery.sizeOf(context).width < 700;
+    final pad = AppSpacing.side(context);
 
     final hasStage2 = (isSeries && (meta['seasons'] as List? ?? []).isNotEmpty) ||
         (meta['networks'] as List? ?? []).isNotEmpty ||
