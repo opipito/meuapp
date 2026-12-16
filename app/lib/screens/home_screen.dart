@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final cardW = AppSizes.posterW(context);
         final cardH = AppSizes.posterH(context);
         final expW = AppSizes.wideW(context);
-        final titleH = AppScale.dp(context, 28.0) + AppSpacing.headerBottom;
+        final titleH = AppScale.dp(context, 28.0) + AppSpacing.headerBottom(context);
         final rowContentH = titleH + cardH + 6.0;
         final rowSlotH = rowContentH + AppSpacing.rowGap(context);
 
