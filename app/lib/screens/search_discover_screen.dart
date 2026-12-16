@@ -376,7 +376,6 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
           searchFocusNode: _searchFocusNode,
           filterFocusNode: _filterFocusNode,
           onMoveDown: _enterGrid,
-          onOpenSidebar: widget.onOpenSidebar,
         ),
         SizedBox(height: AppSpacing.rowGap(context)),
         Focus(
