@@ -167,3 +167,23 @@ A tela de detalhes (`MetaDetailsScreen`) foi reestruturada para navegação esti
   * **Carrosséis:** reutilizar `HomeCarouselRow` sempre que houver fileira horizontal de pôsteres.
 * **Regra de Código Limpo:**
   * Não criar constantes temporárias de compatibilidade no `app_theme.dart`. Ao migrar um padrão, atualizar todos os consumidores e remover códigos/imports mortos imediatamente.
+
+---
+
+## Padrões Obrigatórios de Escala, Componentes e Navegação (Dezembro/2026)
+
+* **Régua Única Proporcional (`app/lib/theme/app_theme.dart`):**
+  * Nunca usar pixels fixos para tamanhos de cards, margens laterais ou espaçamentos de grade.
+  * Usar sempre `AppSizes.posterW(context)`, `AppSizes.posterH(context)`, `AppSizes.wideW(context)`, `AppSizes.wideH(context)` e `AppScale.dp(context, valor)`.
+  * Usar sempre `AppSpacing.side(context)`, `AppSpacing.gap(context)`, `AppSpacing.rowGap(context)` e `AppSpacing.headerBottom(context)`.
+  * Grade padrão fixa: **7 colunas** no Desktop/TV (`w >= 700`) e **3 colunas** no Mobile.
+* **Widgets Universais de Mídia (`poster_card.dart` e `home_carousel_row.dart`):**
+  * **Pôster vertical:** usar sempre `PosterCard` sem dimensões fixas engessadas.
+  * **Card horizontal 16:9:** usar sempre `WidePosterCard` nos 3 modos (`WideCardType.standard`, `WideCardType.continueWatching` e `WideCardType.episode`).
+  * **Carrosséis:** reutilizar `HomeCarouselRow` para fileiras horizontais de pôsteres.
+* **Navegação D-Pad Nativa e Alternância Teclado/Mouse (`input_nav.dart`):**
+  * **Sem paredes manuais ou índices paralelos:** usar `FocusScope(autofocus: true)` e `FocusTraversalGroup` nativos do Flutter para impedir que o foco caia no limbo e garantir foco inicial automático ao abrir qualquer tela.
+  * **Fonte única de verdade no foco:** nunca manter `isSelectedSlot` manual competindo com `_hovered` do mouse; usar o `Focus` nativo para evitar 2 itens focados ao mesmo tempo.
+  * **Alternância Teclado/Mouse:** ao pressionar teclas/setas, ativar `SystemMouseCursors.none` (ocultar cursor) e ignorar hover estático; ao mover o mouse de verdade, restaurar o cursor, limpar o foco anterior do teclado e obedecer apenas ao ponteiro.
+* **Regra de Código Limpo:**
+  * Nunca criar constantes temporárias de compatibilidade no `app_theme.dart`. Remover código, parâmetros e imports mortos imediatamente.

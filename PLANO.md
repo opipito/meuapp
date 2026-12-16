@@ -343,3 +343,24 @@ Este arquivo registra todas as decisões já tomadas, a análise dos 3 addons ex
 * **[ ] Unificação de botões e chips:** Extrair `AppPillButton`, `AppCircleIconButton` e `AppFilterChip` proporcionais (`AppScale.dp`) para substituir molduras duplicadas em `details_hero_stage.dart`, `source_selector_button.dart`, `catalog_screen.dart` e `details_stages_view.dart`.
 * **[ ] Unificação do card 16:9 do YouTube na Busca:** Avaliar adaptação do `WidePosterCard` para suportar legenda abaixo da miniatura e substituir `SearchYoutubeVideoCard`.
 * **[ ] Auditoria de arquivos órfãos:** Listar e revisar todos os arquivos em `app/lib/` para remover qualquer arquivo não utilizado.
+
+---
+
+## Histórico Concluído — Padronização Proporcional e Limpeza (Dezembro/2026)
+
+* **[Concluído] Régua Única (`app_theme.dart`):** Implementado `AppScale` (base `1920x1080`) e funções proporcionais em `AppSizes` e `AppSpacing`; removidas todas as constantes estáticas antigas.
+* **[Concluído] Cards e Carrossel Unificados (`poster_card.dart`, `home_carousel_row.dart`):** `PosterCard` dinâmico, criação do `WidePosterCard` (3 modos: *standard*, *continueWatching*, *episode*) e carrossel universal responsivo.
+* **[Concluído] Reformulação da Tela de Artista/Produtora (`person_screen.dart`):** Cabeçalho amplo estilo Nuvio TV + carrossel de filmografia para atores/diretores; grade proporcional mantida para produtoras.
+* **[Concluído] Migração de Todas as Telas e Limpeza de Código Morto:** Atualizados `home_screen.dart`, `home_controller.dart`, `catalog_screen.dart`, `search_discover_screen.dart`, `meta_details_screen.dart`, `details_hero_stage.dart`, `details_stages_view.dart`, `sidebar_nav.dart`, `library_screen.dart` e `live_tv_screen.dart`; removidos códigos mortos de estágios, callbacks órfãos e classes antigas duplicadas.
+
+## Próximas Tarefas Técnicas (Backlog)
+
+* **[ ] Navegação D-Pad Nativa e Alternância Teclado/Mouse (Prioridade 1):**
+  * **Etapa 1 (`input_nav.dart` + `main.dart`):** Esconder cursor (`SystemMouseCursors.none`) no modo teclado e restaurar no movimento real do mouse, garantindo foco único sem duplicidade.
+  * **Etapa 2 (`poster_card.dart`):** Unificar foco no `Focus` nativo (removendo conflito entre seleção manual e hover).
+  * **Etapa 3 (`home_screen.dart`, `search_discover_screen.dart`, `catalog_screen.dart`):** Usar `FocusScope(autofocus: true)` e `FocusTraversalGroup` nativos, removendo interceptadores/paredes manuais de tecla (mantendo apenas abertura da sidebar na borda esquerda).
+  * **Etapa 4 (`meta_details_screen.dart`, `person_screen.dart`, `live_tv_screen.dart`):** Garantir `autofocus: true` ao abrir e após carregamento assíncrono para nunca entrar em tela sem foco.
+* **[ ] Simetria das bordas do carrossel ao rolar:** Remover `.floorToDouble()` de `AppSizes.posterW` e passar `currentGap` real (`AppSpacing.gap(context)`) para o `stride` do `HomeController`.
+* **[ ] Expansão de biografia (`person_screen.dart`):** Ativar botão/clique "Ver mais / Ver menos" para alternar `_bioExpanded`.
+* **[ ] Unificação de cards circulares, botões e chips:** Mesclar `DetailsPersonCard` + `SearchCircleEntityCard` em `CircleAvatarCard` e extrair `AppPillButton`, `AppCircleIconButton` e `AppFilterChip` proporcionais.
+* **[ ] Auditoria de arquivos órfãos e enxugamento dos docs:** Revisar arquivos não utilizados em `app/lib/` e consolidar `GEMINI.md`, `PLANO.md` e `OBJETIVO.md`.
