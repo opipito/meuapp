@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
-import '../theme/app_theme.dart';
 import '../widgets/app_startup_splash.dart';
 
 class CatalogRowData {
@@ -74,15 +73,6 @@ class HomeController extends ChangeNotifier {
       if (results[3].isNotEmpty)
         CatalogRowData('Séries Com Melhores Avaliações', results[3]),
     ];
-
-    for (final c in rowScrollControllers) {
-      c.dispose();
-    }
-
-    for (int i = 0; i < loadedRows.length; i++) {
-      rowScrollControllers.add(ScrollController());
-      rowIndices.add(0);
-    }
 
     rows = loadedRows;
     loading = false;
