@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
@@ -9,7 +10,8 @@ import 'meta_details_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
   final FocusNode? contentFocusNode;
-  const CatalogScreen({super.key, this.contentFocusNode});
+  final VoidCallback? onOpenSidebar;
+  const CatalogScreen({super.key, this.contentFocusNode, this.onOpenSidebar});
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
