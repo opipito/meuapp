@@ -205,6 +205,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
+                    _wrapLeftEdge(
+                      true,
                     _TypePill(
                       label: 'Filmes',
                       active: _type == 'movie',
@@ -219,6 +221,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         }
                       },
                     ),
+                  ),
                     const SizedBox(width: 8),
                     _TypePill(
                       label: 'Séries',
