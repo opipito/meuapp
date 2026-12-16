@@ -299,13 +299,6 @@ class _WidePosterCardState extends State<WidePosterCard> {
       (InputNav.keyboardMode.value && _focused) ||
       (!InputNav.keyboardMode.value && _hovered);
 
-class _WidePosterCardState extends State<WidePosterCard> {
-  bool _focused = false;
-  bool _hovered = false;
-  bool get _active =>
-      (InputNav.keyboardMode.value && _focused) ||
-      (!InputNav.keyboardMode.value && _hovered);
-
   @override
   void initState() {
     super.initState();
