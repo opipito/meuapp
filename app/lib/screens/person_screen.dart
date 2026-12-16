@@ -147,7 +147,7 @@ class _PersonScreenState extends State<PersonScreen> {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.headerBottom),
+        SizedBox(height: AppSpacing.headerBottom(context)),
         if (widget.isCompany)
           Wrap(
             spacing: AppSpacing.gap(context),
