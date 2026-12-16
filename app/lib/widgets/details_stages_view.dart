@@ -214,6 +214,7 @@ class DetailsStageTwo extends StatelessWidget {
       ),
     );
   }
+}
   class DetailsStageThree extends StatelessWidget {
   final List<dynamic> recommendations;
   final String mediaType;
@@ -225,7 +226,7 @@ class DetailsStageTwo extends StatelessWidget {
     required this.mediaType,
     required this.horizontalPad,
   });
-}
+  
     @override
   Widget build(BuildContext context) {
     final rowH = AppSizes.posterH(context) + 6;
