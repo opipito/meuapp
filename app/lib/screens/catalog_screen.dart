@@ -162,16 +162,18 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isCompact = MediaQuery.of(context).size.width < 680;
-    final horizontalPad = isCompact
-        ? AppSpacing.screenHorizontalCompact
-        : AppSpacing.screenHorizontal;
-
+    final horizontalPad = AppSpacing.side(context);
     final genres = _type == 'series' ? _seriesGenres : _movieGenres;
 
     return ListView(
       controller: _scrollController,
-      padding: EdgeInsets.fromLTRB(horizontalPad, 24, horizontalPad, 32),
+      padding: EdgeInsets.fromLTRB(
+        horizontalPad,
+        AppScale.dp(context, 24),
+        horizontalPad,
+        AppScale.dp(context, 32),
+      ),
+
       children: [
         const Text('Catálogo', style: AppTypography.heroTitle),
         const SizedBox(height: 16),
@@ -286,7 +288,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ],
         ),
         ),
-        const SizedBox(height: AppSpacing.rowGap),
+        SizedBox(height: AppSpacing.rowGap(context)),
 
         if (_loading)
           const Padding(
@@ -305,8 +307,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
           )
         else
           Wrap(
-            spacing: 12.0,
-            runSpacing: 16.0,
+            spacing: AppSpacing.gap(context),
+            runSpacing: AppSpacing.gap(context),
             children: _items.map((item) {
               return PosterCard(
                 imageUrl: item.poster,
