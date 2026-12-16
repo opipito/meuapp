@@ -326,25 +326,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
           )
         else
-          Wrap(
-            spacing: AppSpacing.gap(context),
-            runSpacing: AppSpacing.gap(context),
-            children: _items.map((item) {
-              return PosterCard(
-                imageUrl: item.poster,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => MetaDetailsScreen(
-                        type: item.type,
-                        id: item.id,
-                      ),
-                    ),
-                  );
-                },
-              );
-            }).toList(),
-          ),
+          GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _items.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: AppScale.gridColumns(context),
+                  mainAxisSpacing: AppSpacing.gap(context),
+                  crossAxisSpacing: AppSpacing.gap(context),
+                  mainAxisExtent: AppSizes.posterH(context),
+                ),
+
 
         if (_loadingMore)
           const Padding(
