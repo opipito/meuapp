@@ -227,7 +227,6 @@ class DetailsStageTwo extends StatelessWidget {
     required this.mediaType,
     required this.horizontalPad,
   });
-}
 
     @override
   Widget build(BuildContext context) {
