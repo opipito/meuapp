@@ -8,9 +8,9 @@ class PosterCard extends StatefulWidget {
   final String? backdropUrl;
   final String? logoUrl;
   final String? title;
-  final double width;
-  final double height;
-  final double expandedWidth;
+  final double? width;
+  final double? height;
+  final double? expandedWidth;
   final bool expandAfterDelay;
   final bool isSelectedSlot;
   final bool allowMouseHover;
@@ -24,9 +24,9 @@ class PosterCard extends StatefulWidget {
     this.backdropUrl,
     this.logoUrl,
     this.title,
-    this.width = AppSizes.posterWidth,
-    this.height = AppSizes.posterHeight,
-    this.expandedWidth = AppSizes.posterExpandedWidth,
+    this.width,
+    this.height,
+    this.expandedWidth,
     this.expandAfterDelay = false,
     this.isSelectedSlot = false,
     this.allowMouseHover = true,
@@ -139,13 +139,11 @@ class _PosterCardState extends State<PosterCard> {
 
   @override
   Widget build(BuildContext context) {
-    final showExpanded = widget.expandAfterDelay && _expanded && _isActive;
-    final cardWidth = showExpanded ? widget.expandedWidth : widget.width;
-    final activeImage = (showExpanded &&
-            widget.backdropUrl != null &&
-            widget.backdropUrl!.isNotEmpty)
-        ? widget.backdropUrl
-        : widget.imageUrl;
+    final w = widget.width ?? AppSizes.posterW(context);
+    final h = widget.height ?? AppSizes.posterH(context);
+    final expW = widget.expandedWidth ?? AppSizes.wideW(context);
+    final cardWidth = showExpanded ? expW : w;
+
 
     final radius = BorderRadius.circular(AppSizes.posterRadius);
 

@@ -57,44 +57,52 @@ class AppColors {
   }
 }
 
+class AppScale {
+  static double factor(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width;
+    return w < 700
+        ? (w / 390.0).clamp(0.85, 1.2)
+        : (w / 1280.0).clamp(0.75, 1.6);
+  }
+
+  static double dp(BuildContext context, double v) =>
+      (v * factor(context)).roundToDouble();
+
+  static int gridColumns(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 700 ? 3 : 7;
+}
 class AppSizes {
-  static const double posterWidth = 120.0;
-  static const double posterHeight = 180.0;
-  static const double posterExpandedWidth = 310.0;
+  static const double posterRatio = 1.48;
+  static const double wideRatio = 16 / 9;
   static const double posterRadius = 8.0;
-
-  static const double continueWatchingWidth = 280.0;
-  static const double continueWatchingHeight = 158.0;
-  static const double continueWatchingRadius = 12.0;
-
-  static const double backdropWidth = 340.0;
-  static const double backdropHeight = 192.0;
-  static const double backdropRadius = 16.0;
-
-  static const double episodeWidth = 340.0;
-  static const double episodeHeight = 215.0;
-  static const double episodeRadius = 16.0;
-
-  static const double heroHeight = 420.0;
-  static const double heroLogoMaxHeight = 96.0;
-  static const double heroLogoMinWidth = 120.0;
-  static const double heroLogoMaxWidth = 340.0;
-
-  static const double sidebarExpandedWidth = 185.0;
-  static const double sidebarItemHeight = 52.0;
-  static const double sidebarIconSize = 23.0;
-  static const double sidebarActiveCircle = 36.0;
-
+  static const double wideRadius = 12.0;
+  static const double sidebarWidth = 185.0;
   static const double focusBorderWidth = 2.5;
   static const double focusScale = 1.02;
+
+  static double posterW(BuildContext context, {int? cols}) {
+    final w = MediaQuery.sizeOf(context).width;
+    final c = cols ?? AppScale.gridColumns(context);
+    final pad = AppSpacing.side(context) * 2;
+    return ((w - pad - (c - 1) * AppSpacing.gap(context)) / c).floorToDouble();
+  }
+
+  static double posterH(BuildContext context, {int? cols}) =>
+      (posterW(context, cols: cols) * posterRatio).roundToDouble();
+
+  static double wideW(BuildContext context) =>
+      (posterW(context) * 2.1).roundToDouble();
+
+  static double wideH(BuildContext context) =>
+      (wideW(context) / wideRatio).roundToDouble();
 }
 
 class AppSpacing {
-  static const double screenHorizontal = 48.0;
-  static const double screenHorizontalCompact = 16.0;
-  static const double rowGap = 24.0;
-  static const double headerBottom = 12.0;
-  static const double itemGap = 14.0;
+  static double side(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 700 ? 16.0 : AppScale.dp(context, 48.0);
+  static double rowGap(BuildContext context) => AppScale.dp(context, 24.0);
+  static double itemGap(BuildContext context) => AppScale.dp(context, 14.0);
+  static double gap(BuildContext context) => itemGap(context);
 }
 
 class AppTypography {
