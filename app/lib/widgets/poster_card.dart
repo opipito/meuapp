@@ -59,6 +59,43 @@ class _PosterCardState extends State<PosterCard> {
     _node.dispose();
     super.dispose();
   }
+.
+void _onFocus(bool v) {
+    if (_focused == v) return;
+    setState(() => _focused = v);
+    if (v) {
+      widget.onFocus?.call();
+      if (InputNav.keyboardMode.value) {
+        Scrollable.ensureVisible(context, alignment: 0.12, duration: const Duration(milliseconds: 160));
+      }
+    }
+    _syncExpandTimer();
+  }
+
+  void _onHover(bool v) {
+    if (!InputNav.keyboardMode.value && v && !_node.hasFocus) _node.requestFocus();
+  }
+
+  @override
+  void didUpdateWidget(covariant PosterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.allowMouseHover) _focused = false;
+    if (!_isActive && _expanded) _expanded = false;
+    _syncExpandTimer();
+  }
+
+  void _syncExpandTimer() {
+    _expandTimer?.cancel();
+    if (!widget.expandAfterDelay || !_isActive) {
+      if (_expanded && mounted) setState(() => _expanded = false);
+      return;
+    }
+    _expandTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted && _isActive && (widget.backdropUrl ?? '').isNotEmpty) {
+        setState(() => _expanded = true);
+      }
+    });
+  }
 
     @override
   Widget build(BuildContext context) {
@@ -225,43 +262,6 @@ class _WidePosterCardState extends State<WidePosterCard> {
     _node.dispose();
     super.dispose();
     }
-
-    void _onFocus(bool v) {
-    if (_focused == v) return;
-    setState(() => _focused = v);
-    if (v) {
-      widget.onFocus?.call();
-      if (InputNav.keyboardMode.value) {
-        Scrollable.ensureVisible(context, alignment: 0.12, duration: const Duration(milliseconds: 160));
-      }
-    }
-    _syncExpandTimer();
-  }
-
-  void _onHover(bool v) {
-    if (!InputNav.keyboardMode.value && v && !_node.hasFocus) _node.requestFocus();
-  }
-
-  @override
-  void didUpdateWidget(covariant PosterCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!widget.allowMouseHover) _focused = false;
-    if (!_isActive && _expanded) _expanded = false;
-    _syncExpandTimer();
-  }
-
-  void _syncExpandTimer() {
-    _expandTimer?.cancel();
-    if (!widget.expandAfterDelay || !_isActive) {
-      if (_expanded && mounted) setState(() => _expanded = false);
-      return;
-    }
-    _expandTimer = Timer(const Duration(seconds: 3), () {
-      if (mounted && _isActive && (widget.backdropUrl ?? '').isNotEmpty) {
-        setState(() => _expanded = true);
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
