@@ -117,7 +117,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
 
   void _scrollYt(int i) {
     if (!_ytScroll.hasClients) return;
-    final target = (i * (_ytW + AppSpacing.itemGap)).clamp(0.0, _ytScroll.position.maxScrollExtent);
+    final target = (i * (_ytW + AppSpacing.gap(context))).clamp(0.0, _ytScroll.position.maxScrollExtent);
     _ytScroll.animateTo(target, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
     if (i >= _ytList.length - 3) _ctrl.loadMoreYoutube();
   }
@@ -125,7 +125,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     if (!_pageScroll.hasClients) return;
     final row = i ~/ _cols;
     final base = _hasYt ? (_ytH + 100.0) : 0.0;
-    final target = (base + row * (_cardH + AppSpacing.itemGap)).clamp(0.0, _pageScroll.position.maxScrollExtent);
+    final target = (base + row * (_cardH + AppSpacing.gap(context))).clamp(0.0, _pageScroll.position.maxScrollExtent);
     _pageScroll.animateTo(target, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
     if (i >= _catLen - (_cols * 2)) _ctrl.loadMoreCatalog();
   }
@@ -253,7 +253,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
   }
   Widget _buildTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.headerBottom),
+      padding: EdgeInsets.only(bottom: AppSpacing.headerBottom(context)),
       child: Text(title, style: AppTypography.rowTitle),
     );
   }
@@ -286,7 +286,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
             controller: _ytScroll,
             scrollDirection: Axis.horizontal,
             itemCount: _ytList.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
+            separatorBuilder: (_, _) => SizedBox(width: AppSpacing.gap(context)),
             itemBuilder: (_, i) => _buildYtItem(_ytList[i], i),
           ),
         ),
@@ -326,8 +326,8 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
           itemCount: count,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: _cols,
-            mainAxisSpacing: AppSpacing.itemGap,
-            crossAxisSpacing: AppSpacing.itemGap,
+            mainAxisSpacing: AppSpacing.gap(context),
+            crossAxisSpacing: AppSpacing.gap(context),
             mainAxisExtent: _cardH,
           ),
           itemBuilder: (_, i) => builder(i),
@@ -366,6 +366,28 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
               (i) => _buildPoster(_ctrl.popularFallback[i], i)),
     ]);
   }
+
+  Widget _buildBody() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SearchBarSection(
+          controller: _ctrl,
+          searchFocusNode: _searchFocusNode,
+          filterFocusNode: _filterFocusNode,
+          onMoveDown: _enterGrid,
+          onOpenSidebar: widget.onOpenSidebar,
+        ),
+        SizedBox(height: AppSpacing.rowGap(context)),
+        Focus(
+          focusNode: _gridFocusNode,
+          onKeyEvent: _handleGridKey,
+          child: _buildResultsArea(),
+        ),
+      ],
+    );
+  }
+
     void _syncMetrics(BuildContext ctx) {
     _cols = AppScale.gridColumns(ctx);
     _cardW = AppSizes.posterW(ctx);
