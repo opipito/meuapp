@@ -8,10 +8,10 @@ class HomeCarouselRow extends StatelessWidget {
   final List<MediaItem> items;
   final MediaItem? activeHero;
   final Map<String, Map<String, dynamic>> metaCache;
-  final double horizontalPad;
-  final double cardWidth;
-  final double cardHeight;
-  final double expandedWidth;
+  final double? horizontalPad;
+  final double? cardWidth;
+  final double? cardHeight;
+  final double? expandedWidth;
   final bool isCompact;
   final bool isTvMode;
   final bool isRowActive;
@@ -27,10 +27,10 @@ class HomeCarouselRow extends StatelessWidget {
     required this.items,
     required this.activeHero,
     required this.metaCache,
-    required this.horizontalPad,
-    required this.cardWidth,
-    required this.cardHeight,
-    required this.expandedWidth,
+    this.horizontalPad,
+    this.cardWidth,
+    this.cardHeight,
+    this.expandedWidth,
     required this.isCompact,
     required this.isTvMode,
     required this.isRowActive,
@@ -43,12 +43,17 @@ class HomeCarouselRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hPad = horizontalPad ?? AppSpacing.side(context);
+    final cW = cardWidth ?? AppSizes.posterW(context);
+    final cH = cardHeight ?? AppSizes.posterH(context);
+    final expW = expandedWidth ?? AppSizes.wideW(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+          padding: EdgeInsets.symmetric(horizontal: hPad),
           child: SizedBox(
             height: 28,
             child: Align(
@@ -59,15 +64,15 @@ class HomeCarouselRow extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.headerBottom),
         SizedBox(
-          height: cardHeight + 6,
+          height: cH + 6,
           child: ListView.separated(
             controller: scrollController,
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+            padding: EdgeInsets.symmetric(horizontal: hPad),
             itemCount: items.length,
             separatorBuilder: (ctx, idx) =>
-                const SizedBox(width: AppSpacing.itemGap),
+                SizedBox(width: AppSpacing.gap(context)),
             itemBuilder: (ctx, index) {
               final item = items[index];
               final isSelectedSlot = isRowActive && index == activeCardIndex;
@@ -82,9 +87,9 @@ class HomeCarouselRow extends StatelessWidget {
                   backdropUrl: item.background,
                   logoUrl: resolvedLogo,
                   title: item.name,
-                  width: cardWidth,
-                  height: cardHeight,
-                  expandedWidth: expandedWidth,
+                  width: cW,
+                  height: cH,
+                  expandedWidth: expW,
                   expandAfterDelay: !isCompact,
                   isSelectedSlot: isSelectedSlot,
                   allowMouseHover: true,
