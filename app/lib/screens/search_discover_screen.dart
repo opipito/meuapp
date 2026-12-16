@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import '../controllers/search_controller.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../utils/input_nav.dart';
 import '../widgets/poster_card.dart';
 import '../widgets/search_bar_section.dart';
 import '../widgets/search_cards.dart';
@@ -208,9 +207,7 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       final pid = (raw['id'] ?? '').toString();
       if (pid.isNotEmpty && kind == 'person') {
         Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => PersonScreen(personId: pid, personName: '${raw['name']}'),
-          ),
+          MaterialPageRoute(builder: (_) => PersonScreen(personId: pid, personName: '${raw['name']}')),
         );
         return;
       }
@@ -230,29 +227,13 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       poster: yt['thumbnail']?.toString(),
     ));
   }
+
   Widget _buildTitle(String title) {
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.headerBottom(context)),
       child: Text(title, style: AppTypography.rowTitle),
     );
   }
-
-  Widget _buildPoster(MediaItem item, int i) {
-    final active = InputNav.keyboardMode.value && _gridFocusNode.hasFocus && _zone == 1 && _catIdx == i;
-    return PosterCard(
-      imageUrl: item.poster,
-      backdropUrl: item.background,
-      logoUrl: item.logo,
-      title: item.name,
-      width: _cardW,
-      height: _cardH,
-      expandedWidth: _expW,
-      isSelectedSlot: active,
-      allowMouseHover: true,
-      onTap: () => _openDetail(item),
-    );
-  }
-
   Widget _buildYoutubeSection() {
     if (_ytList.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -273,28 +254,8 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       ],
     );
   }
-  Widget _buildYtItem(Map<String, dynamic> yt, int i) {
-    final active = InputNav.keyboardMode.value && _gridFocusNode.hasFocus && _zone == 0 && _ytIdx == i;
-    if ((yt['kind'] ?? 'video') == 'channel') {
-      return SearchCircleEntityCard(
-        name: '${yt['title'] ?? ''}',
-        imageUrl: yt['thumbnail']?.toString(),
-        diameter: _ytH,
-        isSelected: active,
-        onTap: () => _openYoutubeEntry(yt),
-      );
-    }
-    return SearchYoutubeVideoCard(
-      title: '${yt['title'] ?? ''}',
-      thumbnail: yt['thumbnail']?.toString(),
-      width: _ytW,
-      height: _ytH,
-      isSelected: active,
-      onTap: () => _openYoutubeEntry(yt),
-    );
-  }
-  Widget _buildCatalogGrid(String title, int count, Widget Function(int) builder) {
-    if (count == 0) return const SizedBox.shrink();
+  Widget _buildCatalogGrid(String title, int total, Widget Function(int) itemBuilder) {
+    if (total == 0) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -302,88 +263,28 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: count,
+          itemCount: total,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: _cols,
             mainAxisSpacing: AppSpacing.gap(context),
             crossAxisSpacing: AppSpacing.gap(context),
             mainAxisExtent: _cardH,
           ),
-          itemBuilder: (_, i) => builder(i),
+          itemBuilder: (_, i) => itemBuilder(i),
         ),
       ],
     );
   }
-  Widget _buildCatalogItem(int i) {
-    final raw = _ctrl.catalogResults[i];
-    final kind = (raw['kind'] ?? 'media').toString();
-    if (kind != 'media') {
-      final active = InputNav.keyboardMode.value && _gridFocusNode.hasFocus && _zone == 1 && _catIdx == i;
-      final img = (raw['poster'] ?? raw['image'])?.toString();
-      return Center(
-        child: SearchCircleEntityCard(
-          name: '${raw['name'] ?? ''}',
-          imageUrl: img,
-          diameter: _cardW,
-          isSelected: active,
-          onTap: () => _openCatalogEntry(raw),
-        ),
-      );
-    }
-    return _buildPoster(MediaItem.fromJson(raw), i);
-  }
-    Widget _buildResultsArea() {
+  Widget _buildResultsArea() {
     if (_ctrl.searching) return const Center(child: CircularProgressIndicator());
     if (_ctrl.hasQuery && _ytList.isEmpty && _ctrl.catalogResults.isEmpty) {
       return const Text('Nenhum resultado encontrado.', style: AppTypography.synopsis);
     }
+    final list = _ctrl.hasQuery ? _ctrl.catalogResults : _ctrl.popularFallback;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _buildYoutubeSection(),
-      _ctrl.hasQuery
-          ? _buildCatalogGrid('Resultados do Catálogo', _ctrl.catalogResults.length, _buildCatalogItem)
-          : _buildCatalogGrid('Resultados do Catálogo', _ctrl.popularFallback.length,
-              (i) => _buildPoster(_ctrl.popularFallback[i], i)),
+      _buildCatalogGrid('Resultados do Catálogo', list.length,
+          (i) => _ctrl.hasQuery ? _buildCatalogItem(i) : _buildPoster(_ctrl.popularFallback[i], i)),
     ]);
-  }
-
-  Widget _buildBody() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SearchBarSection(
-          controller: _ctrl,
-          searchFocusNode: _searchFocusNode,
-          filterFocusNode: _filterFocusNode,
-          onMoveDown: _enterGrid,
-        ),
-        SizedBox(height: AppSpacing.rowGap(context)),
-        Focus(
-          focusNode: _gridFocusNode,
-          onKeyEvent: _handleGridKey,
-          child: _buildResultsArea(),
-        ),
-      ],
-    );
-  }
-
-    void _syncMetrics(BuildContext ctx) {
-    _cols = AppScale.gridColumns(ctx);
-    _cardW = AppSizes.posterW(ctx);
-    _cardH = AppSizes.posterH(ctx);
-    _expW = AppSizes.wideW(ctx);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _syncMetrics(context);
-    final pad = AppSpacing.side(context);
-    return ValueListenableBuilder<bool>(
-      valueListenable: InputNav.keyboardMode,
-      builder: (_, __, ___) => SingleChildScrollView(
-        controller: _pageScroll,
-        padding: EdgeInsets.symmetric(horizontal: pad, vertical: 24),
-        child: _buildBody(),
-      ),
-    );
   }
 }
