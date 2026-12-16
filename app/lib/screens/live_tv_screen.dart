@@ -139,14 +139,13 @@ void _focusCurrentChannel() {
               ),
               const SizedBox(width: 20),
               Container(
-                width: AppSizes.continueWatchingWidth,
-                height: AppSizes.continueWatchingHeight,
-                decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius:
-                      BorderRadius.circular(AppSizes.continueWatchingRadius),
-                  border: Border.all(color: AppColors.border),
-                ),
+              width: AppSizes.wideW(context),
+              height: AppSizes.wideH(context),
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(AppSizes.wideRadius),
+                border: Border.all(color: AppColors.border),
+              ),
                 child: Stack(
                   children: [
                     const Center(
