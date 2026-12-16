@@ -406,6 +406,30 @@ class _TypePillState extends State<_TypePill> {
       onHover: (h) {
         if (!InputNav.keyboardMode.value && h && !_node.hasFocus) _node.requestFocus();
       },
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: widget.active ? AppColors.secondary : (_focused ? AppColors.focusBackground : AppColors.backgroundElevated),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: _focused ? AppColors.focusBorder : (widget.active ? AppColors.secondary : AppColors.border),
+            width: _focused ? AppSizes.focusBorderWidth : 1.0,
+          ),
+        ),
+                child: Text(
+          widget.label,
+          style: TextStyle(
+            fontFamily: AppTypography.fontFamily,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: widget.active ? AppColors.onSecondary : (_focused ? AppColors.textPrimary : AppColors.textTertiary),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _DropdownPill extends StatefulWidget {
   final String label;
@@ -476,10 +500,13 @@ class _DropdownPillState extends State<_DropdownPill> {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+        return InkWell(
+      focusNode: _node,
       onTap: _openMenu,
       onFocusChange: (f) => setState(() => _focused = f),
-      onHover: (h) { if (!InputNav.keyboardMode.value) setState(() => _focused = h); },
+      onHover: (h) {
+        if (!InputNav.keyboardMode.value && h && !_node.hasFocus) _node.requestFocus();
+      },
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
