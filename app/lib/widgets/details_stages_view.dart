@@ -104,70 +104,53 @@ class DetailsStageTwo extends StatelessWidget {
       ),
     );
   }
-  Widget _buildEpisodesRow(List<dynamic> episodes) {
-    return SizedBox(
-      height: 146,
-      child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: horizontalPad),
-        scrollDirection: Axis.horizontal,
-        itemCount: episodes.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-        itemBuilder: (_, i) {
-          final ep = episodes[i] as Map<String, dynamic>;
-          return DetailsEpisodeCard(
-            episode: ep,
-            onTap: () => onSelectEpisode?.call(ep),
-          );
-        },
-      ),
-    );
-  }
-  Widget _buildCompaniesRow(BuildContext context, List<dynamic> companies) {
-    return SizedBox(
-      height: 82,
-      child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: horizontalPad),
-        scrollDirection: Axis.horizontal,
-        itemCount: companies.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (_, i) {
-          final c = companies[i] as Map<String, dynamic>;
-          return DetailsCompanyCard(
-            company: c,
-            onTap: () {
-              final cid = (c['id'] ?? '').toString();
-              if (cid.isEmpty) return;
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => PersonScreen(personId: cid, personName: '${c['name']}'),
-                 ),
-                );
-              },
+    Widget _buildEpisodesRow(List<dynamic> list) {
+    return Builder(builder: (ctx) {
+      return SizedBox(
+        height: AppSizes.wideH(ctx) + 6,
+        child: ListView.separated(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+          scrollDirection: Axis.horizontal,
+          itemCount: list.length,
+          separatorBuilder: (_, _) => SizedBox(width: AppSpacing.gap(ctx)),
+          itemBuilder: (_, idx) {
+            final item = list[idx] as Map<String, dynamic>;
+            final numEp = item['episodeNumber'] ?? idx + 1;
+            final vote = (item['rating'] as num?)?.toStringAsFixed(1);
+            return WidePosterCard(
+              type: WideCardType.episode,
+              imageUrl: item['still'] as String?,
+              topLabel: vote != null ? 'E$numEp • ★ $vote' : 'E$numEp',
+              title: '${item['name'] ?? 'Episódio $numEp'}',
+              rightLabel: item['runtime'] != null ? '${item['runtime']}m' : null,
+              onTap: () => onSelectEpisode?.call(item),
             );
-        },
-      ),
-    );
+          },
+        ),
+      );
+    });
   }
-  Widget _buildPeopleRow(BuildContext context, List<dynamic> directors, List<dynamic> cast) {
-    final all = <Map<String, dynamic>>[
-      for (final d in directors) {...(d as Map<String, dynamic>), '_role': 'Direção'},
-      for (final c in cast) {...(c as Map<String, dynamic>), '_role': (c['character'] ?? 'Elenco').toString()},
-    ];
+  Widget _buildCollectionRow(BuildContext context, List<dynamic> list) {
     return SizedBox(
-      height: 152,
+      height: AppSizes.wideH(context) + 6,
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: horizontalPad),
         scrollDirection: Axis.horizontal,
-        itemCount: all.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final p = all[i];
-          return DetailsPersonCard(
-            person: p,
-            roleLabel: p['_role'].toString(),
+        itemCount: list.length,
+        separatorBuilder: (_, _) => SizedBox(width: AppSpacing.gap(context)),
+        itemBuilder: (_, idx) {
+          final item = list[idx] as Map<String, dynamic>;
+          return WidePosterCard(
+            type: WideCardType.standard,
+            imageUrl: (item['background'] ?? item['poster']) as String?,
+            logoUrl: item['logo'] as String?,
+            title: '${item['name'] ?? ''}',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => PersonScreen(personId: (p['id'] ?? '').toString(), personName: (p['name'] ?? '').toString()),
+                builder: (_) => MetaDetailsScreen(
+                  type: '${item['type'] ?? 'movie'}',
+                  id: '${item['id'] ?? ''}',
+                ),
               ),
             ),
           );
@@ -175,45 +158,11 @@ class DetailsStageTwo extends StatelessWidget {
       ),
     );
   }
-  Widget _buildCollectionRow(BuildContext context, List<dynamic> parts) {
-    return SizedBox(
-      height: 146,
-      child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: horizontalPad),
-        scrollDirection: Axis.horizontal,
-        itemCount: parts.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-        itemBuilder: (_, i) {
-          final p = parts[i] as Map<String, dynamic>;
-          return DetailsCollectionCard(
-            item: p,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => MetaDetailsScreen(type: 'movie', id: (p['id'] ?? '').toString()),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-class DetailsStageThree extends StatelessWidget {
-  final List<dynamic> recommendations;
-  final String mediaType;
-  final double horizontalPad;
 
-  const DetailsStageThree({
-    super.key,
-    required this.recommendations,
-    required this.mediaType,
-    required this.horizontalPad,
-  });
-
-  @override
+    @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
-    final usableW = (screenW - horizontalPad * 2).clamp(280.0, 4000.0);
+    final rowH = AppSizes.posterH(context) + 6;
+    final gap = AppSpacing.gap(context);
     final cardW = ((usableW - AppSpacing.itemGap * 7) / 7.5).clamp(115.0, 220.0);
     final cardH = cardW * 1.48;
     final expW = cardW * 2.5 + AppSpacing.itemGap * 1.5;
@@ -229,24 +178,21 @@ class DetailsStageThree extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, 12),
               child: const Text('Títulos Semelhantes', style: AppTypography.rowTitle),
             ),
-            SizedBox(
-              height: cardH + 6,
-              child: ListView.separated(
-                padding: EdgeInsets.symmetric(horizontal: horizontalPad),
-                scrollDirection: Axis.horizontal,
-                itemCount: recommendations.length,
-                separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.itemGap),
-                itemBuilder: (ctx, i) {
-                  final rec = recommendations[i] as Map<String, dynamic>;
-                  return Center(
-                    child: PosterCard(
+                SizedBox(
+                  height: rowH,
+                  child: ListView.separated(
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: recommendations.length,
+                      separatorBuilder: (_, _) => SizedBox(width: gap),
+                      itemBuilder: (ctx, i) {
+                      final rec = recommendations[i] as Map<String, dynamic>;
+                      return Center(
+                      child: PosterCard(
                       imageUrl: rec['poster'] as String?,
                       backdropUrl: rec['background'] as String?,
                       logoUrl: rec['logo'] as String?,
                       title: (rec['name'] ?? '').toString(),
-                      width: cardW,
-                      height: cardH,
-                      expandedWidth: expW,
                       onTap: () => Navigator.of(ctx).push(
                         MaterialPageRoute(
                           builder: (_) => MetaDetailsScreen(type: (rec['type'] ?? mediaType).toString(), id: (rec['id'] ?? '').toString()),
@@ -263,6 +209,8 @@ class DetailsStageThree extends StatelessWidget {
     );
   }
 }
+
+
 class _SeasonPill extends StatefulWidget {
   final String label;
   final bool active;
