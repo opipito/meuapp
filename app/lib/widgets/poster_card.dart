@@ -41,100 +41,23 @@ class PosterCard extends StatefulWidget {
 
 class _PosterCardState extends State<PosterCard> {
   bool _focused = false;
-  bool _hovered = false;
   bool _expanded = false;
   Timer? _expandTimer;
+  final FocusNode _node = FocusNode();
 
-  bool get _isActive =>
-    (InputNav.keyboardMode.value && (widget.isSelectedSlot || _focused)) ||
-    (!InputNav.keyboardMode.value && widget.allowMouseHover && _hovered);
+  bool get _isActive => _focused || widget.isSelectedSlot;
 
   @override
   void initState() {
-    InputNav.keyboardMode.addListener(_onModeChange);
     super.initState();
     _syncExpandTimer();
   }
 
   @override
-  void didUpdateWidget(covariant PosterCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!widget.allowMouseHover) {
-      _hovered = false;
-      _focused = false;
-    }
-    if (oldWidget.isSelectedSlot != widget.isSelectedSlot ||
-        oldWidget.imageUrl != widget.imageUrl ||
-        oldWidget.allowMouseHover != widget.allowMouseHover ||
-        oldWidget.expandAfterDelay != widget.expandAfterDelay) {
-      if (!_isActive && _expanded) {
-        _setExpanded(false);
-      }
-      _syncExpandTimer();
-    }
-  }
-
-  @override
-  void deactivate() {
-    _expandTimer?.cancel();
-    _expanded = false;
-    super.deactivate();
-  }
-
-  @override
   void dispose() {
-    InputNav.keyboardMode.removeListener(_onModeChange);
     _expandTimer?.cancel();
+    _node.dispose();
     super.dispose();
-  }
-
-  void _onModeChange() { if (mounted) { if (InputNav.keyboardMode.value) _hovered = false; setState(() {}); _syncExpandTimer(); } }
-
-  void _setExpanded(bool value) {
-    if (_expanded == value) return;
-    if (mounted) {
-      setState(() => _expanded = value);
-    } else {
-      _expanded = value;
-    }
-    widget.onExpandChanged?.call(value);
-  }
-
-  void _syncExpandTimer() {
-    _expandTimer?.cancel();
-    if (!widget.expandAfterDelay || !_isActive) {
-      if (_expanded) {
-        _setExpanded(false);
-      }
-      return;
-    }
-
-    _expandTimer = Timer(const Duration(seconds: 3), () {
-      if (!mounted || !_isActive) return;
-      if (widget.backdropUrl != null && widget.backdropUrl!.isNotEmpty) {
-        _setExpanded(true);
-      }
-    });
-  }
-
-  void _handleFocus(bool value) {
-    if (!widget.allowMouseHover) return;
-    if (_focused == value) return;
-    setState(() => _focused = value);
-    if (value) {
-      widget.onFocus?.call();
-    }
-    _syncExpandTimer();
-  }
-
-  void _handleHover(bool value) {
-    if (!widget.allowMouseHover) return;
-    if (_hovered == value) return;
-    setState(() => _hovered = value);
-    if (value) {
-      widget.onFocus?.call();
-    }
-    _syncExpandTimer();
   }
 
     @override
@@ -157,8 +80,9 @@ class _PosterCardState extends State<PosterCard> {
       child: InkWell(
         canRequestFocus: widget.allowMouseHover,
         onTap: widget.onTap,
-        onFocusChange: _handleFocus,
-        onHover: _handleHover,
+        focusNode: _node,
+        onFocusChange: _onFocus,
+        onHover: _onHover,
         borderRadius: radius,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
@@ -294,24 +218,50 @@ class WidePosterCard extends StatefulWidget {
 
 class _WidePosterCardState extends State<WidePosterCard> {
   bool _focused = false;
-  bool _hovered = false;
-  bool get _active =>
-      (InputNav.keyboardMode.value && _focused) ||
-      (!InputNav.keyboardMode.value && _hovered);
+  final FocusNode _node = FocusNode();
 
   @override
-  void initState() {
-    super.initState();
-    InputNav.keyboardMode.addListener(_sync);
-  }
-
-  @override
-  void dispose() {
-    InputNav.keyboardMode.removeListener(_sync);
+    void dispose() {
+    _node.dispose();
     super.dispose();
+    }
+
+    void _onFocus(bool v) {
+    if (_focused == v) return;
+    setState(() => _focused = v);
+    if (v) {
+      widget.onFocus?.call();
+      if (InputNav.keyboardMode.value) {
+        Scrollable.ensureVisible(context, alignment: 0.12, duration: const Duration(milliseconds: 160));
+      }
+    }
+    _syncExpandTimer();
   }
 
-  void _sync() { if (mounted) setState(() => _hovered = false); }
+  void _onHover(bool v) {
+    if (!InputNav.keyboardMode.value && v && !_node.hasFocus) _node.requestFocus();
+  }
+
+  @override
+  void didUpdateWidget(covariant PosterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.allowMouseHover) _focused = false;
+    if (!_isActive && _expanded) _expanded = false;
+    _syncExpandTimer();
+  }
+
+  void _syncExpandTimer() {
+    _expandTimer?.cancel();
+    if (!widget.expandAfterDelay || !_isActive) {
+      if (_expanded && mounted) setState(() => _expanded = false);
+      return;
+    }
+    _expandTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted && _isActive && (widget.backdropUrl ?? '').isNotEmpty) {
+        setState(() => _expanded = true);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -319,12 +269,21 @@ class _WidePosterCardState extends State<WidePosterCard> {
     final h = AppSizes.wideH(context);
     final rad = BorderRadius.circular(AppSizes.wideRadius);
     return AnimatedScale(
-      scale: _active ? AppSizes.focusScale : 1.0,
+      scale: _focused ? AppSizes.focusScale : 1.0,
       duration: const Duration(milliseconds: 140),
       child: InkWell(
         onTap: widget.onTap,
-        onFocusChange: (v) => setState(() => _focused = v),
-        onHover: (v) => setState(() => _hovered = v),
+        focusNode: _node,
+        onFocusChange: (v) {
+          if (_focused != v) setState(() => _focused = v);
+          if (v && InputNav.keyboardMode.value) {
+            Scrollable.ensureVisible(context, alignment: 0.12, duration: const Duration(milliseconds: 160));
+          }
+        },
+        onHover: (v) {
+          if (!InputNav.keyboardMode.value && v && !_node.hasFocus) _node.requestFocus();
+        },
+
         borderRadius: rad,
         child: Container(
           width: w,
@@ -336,7 +295,7 @@ class _WidePosterCardState extends State<WidePosterCard> {
           foregroundDecoration: BoxDecoration(
             borderRadius: rad,
             border: Border.all(
-              color: _active ? AppColors.accentBlue : Colors.transparent,
+              color: _focused ? AppColors.accentBlue : Colors.transparent,
               width: AppSizes.focusBorderWidth,
             ),
           ),
