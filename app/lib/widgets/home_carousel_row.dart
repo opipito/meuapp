@@ -62,7 +62,7 @@ class HomeCarouselRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.headerBottom),
+        SizedBox(height: AppSpacing.headerBottom(context)),
         SizedBox(
           height: cH + 6,
           child: ListView.separated(
