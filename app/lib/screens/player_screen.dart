@@ -274,17 +274,26 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _closeTimelineOnly();
       return KeyEventResult.handled;
     }
-
+    if (_ctrl.showControls && InputNav.isDirection(k)) {
+      _ctrl.resetHideTimer();
+    }
+    if (!_ctrl.showControls) {
+      if (left) { _stepTimelineOnly(const Duration(seconds: -10)); return KeyEventResult.handled; }
+      if (right) { _stepTimelineOnly(const Duration(seconds: 10)); return KeyEventResult.handled; }
+      if (ok) { _ctrl.resetHideTimer(); _focusPlay(); _ctrl.togglePlay(); return KeyEventResult.handled; }
+      if (up) { _ctrl.resetHideTimer(); _focusPlay(); return KeyEventResult.handled; }
+      return KeyEventResult.ignored;
+    }
 
     if (!_timelineFocused) {
       if (left && _replayFocus.hasFocus) {
         return KeyEventResult.handled;
       }
-      if (InputNav.down) {
+      if (down) {
         _ctrl.hideControls();
         return KeyEventResult.handled;
       }
-      if (InputNav.up) {
+      if (up) {
         _lastBottomFocus = FocusManager.instance.primaryFocus;
         _rootFocus.requestFocus();
         setState(() { _timelineFocused = true; _previewPos = _ctrl.position; });
@@ -292,27 +301,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }
       return KeyEventResult.ignored;
     }
-    if (InputNav.up) {
-      setState(() {
-        _timelineFocused = false;
-        _previewPos = null;
-      });
+    
+    if (up) {
+      setState(() { _timelineFocused = false; _previewPos = null; });
       _ctrl.hideControls();
       return KeyEventResult.handled;
     }
+
     if (left) {
       _stepPreview(const Duration(seconds: -10));
       return KeyEventResult.handled;
     }
-    if (InputNav.right) {
+    if (right) {
       _stepPreview(const Duration(seconds: 10));
       return KeyEventResult.handled;
     }
-    if (InputNav.down || k == LogicalKeyboardKey.escape) {
-      setState(() {
-        _timelineFocused = false;
-        _previewPos = null;
-      });
+    if (down || k == LogicalKeyboardKey.escape) {
+      setState(() { _timelineFocused = false; _previewPos = null; });
       if (_lastBottomFocus != null && _lastBottomFocus!.canRequestFocus) {
         _lastBottomFocus!.requestFocus();
       } else {
@@ -320,6 +325,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }
       return KeyEventResult.handled;
     }
+    
     if (ok) {
       final target = _previewPos;
       setState(() {
