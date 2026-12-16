@@ -158,14 +158,11 @@ class DetailsStageTwo extends StatelessWidget {
       ),
     );
   }
-
+}
     @override
   Widget build(BuildContext context) {
     final rowH = AppSizes.posterH(context) + 6;
     final gap = AppSpacing.gap(context);
-    final cardW = ((usableW - AppSpacing.itemGap * 7) / 7.5).clamp(115.0, 220.0);
-    final cardH = cardW * 1.48;
-    final expW = cardW * 2.5 + AppSpacing.itemGap * 1.5;
     return Align(
       alignment: Alignment.bottomLeft,
       child: Padding(
