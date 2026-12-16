@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
+import '../utils/input_nav.dart';
 
 class SearchCircleEntityCard extends StatefulWidget {
   final String name;
   final String? imageUrl;
   final double diameter;
-  final bool isSelected;
   final VoidCallback onTap;
 
   const SearchCircleEntityCard({
@@ -14,7 +13,6 @@ class SearchCircleEntityCard extends StatefulWidget {
     required this.name,
     required this.imageUrl,
     this.diameter = 96,
-    this.isSelected = false,
     required this.onTap,
   });
 
@@ -24,30 +22,38 @@ class SearchCircleEntityCard extends StatefulWidget {
 
 class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
   bool _focused = false;
+  final FocusNode _node = FocusNode();
 
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     final initial = widget.name.isNotEmpty ? widget.name[0].toUpperCase() : '?';
-    final active = _focused  || widget.isSelected;
-    return Focus(
-      onFocusChange: (f) => setState(() => _focused = f),
-      onKeyEvent: (_, event) {
-        if (event is KeyDownEvent &&
-            (event.logicalKey == LogicalKeyboardKey.enter ||
-                event.logicalKey == LogicalKeyboardKey.select)) {
-          widget.onTap();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
-      child: GestureDetector(
+    return AnimatedScale(
+      scale: _focused ? AppSizes.focusScale : 1.0,
+      duration: const Duration(milliseconds: 140),
+      child: InkWell(
+        focusNode: _node,
         onTap: widget.onTap,
+
+        onFocusChange: (v) {
+          if (_focused != v) setState(() => _focused = v);
+          if (v && InputNav.keyboardMode.value) {
+            Scrollable.ensureVisible(context, alignment: 0.15, duration: const Duration(milliseconds: 160));
+          }
+        },
+        onHover: (v) {
+          if (!InputNav.keyboardMode.value && v && !_node.hasFocus) _node.requestFocus();
+        },
+        customBorder: const CircleBorder(),
         child: SizedBox(
           width: widget.diameter,
           child: Column(
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
+              Container(
                 width: widget.diameter,
                 height: widget.diameter,
                 clipBehavior: Clip.antiAlias,
@@ -55,22 +61,15 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
                   color: AppColors.surfaceVariant,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: active ? AppColors.focusBorder : AppColors.border,
-                    width: active ? 2.5 : 1.0,
+                    color: _focused ? AppColors.accentBlue : AppColors.border,
+                    width: _focused ? AppSizes.focusBorderWidth : 1.0,
                   ),
                 ),
+
                 child: widget.imageUrl != null && widget.imageUrl!.isNotEmpty
-                    ? Image.network(
-                        widget.imageUrl!,
-                        fit: BoxFit.cover,
-                        cacheWidth: 200,
-                        errorBuilder: (_, _, _) => Center(
-                          child: Text(initial, style: AppTypography.rowTitle),
-                        ),
-                      )
-                    : Center(
-                        child: Text(initial, style: AppTypography.rowTitle),
-                      ),
+                    ? Image.network(widget.imageUrl!, fit: BoxFit.cover, cacheWidth: 200,
+                        errorBuilder: (_, _, _) => Center(child: Text(initial, style: AppTypography.rowTitle)))
+                    : Center(child: Text(initial, style: AppTypography.rowTitle)),
               ),
               const SizedBox(height: 8),
               Text(
@@ -79,8 +78,8 @@ class _SearchCircleEntityCardState extends State<SearchCircleEntityCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.metadata.copyWith(
-                  color: active ? AppColors.textPrimary : AppColors.textSecondary,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                  color: _focused ? AppColors.textPrimary : AppColors.textSecondary,
+                  fontWeight: _focused ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ],
@@ -96,7 +95,6 @@ class SearchYoutubeVideoCard extends StatefulWidget {
   final String? thumbnail;
   final double width;
   final double height;
-  final bool isSelected;
   final VoidCallback onTap;
 
   const SearchYoutubeVideoCard({
@@ -105,7 +103,6 @@ class SearchYoutubeVideoCard extends StatefulWidget {
     required this.thumbnail,
     this.width = 216,
     this.height = 122,
-    this.isSelected = false,
     required this.onTap,
   });
 
@@ -115,39 +112,48 @@ class SearchYoutubeVideoCard extends StatefulWidget {
 
 class _SearchYoutubeVideoCardState extends State<SearchYoutubeVideoCard> {
   bool _focused = false;
+  final FocusNode _node = FocusNode();
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final active = _focused || widget.isSelected;
-    return Focus(
-      onFocusChange: (f) => setState(() => _focused = f),
-      onKeyEvent: (_, event) {
-        if (event is KeyDownEvent &&
-            (event.logicalKey == LogicalKeyboardKey.enter ||
-                event.logicalKey == LogicalKeyboardKey.select)) {
-          widget.onTap();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
-      child: GestureDetector(
+    final radius = BorderRadius.circular(12.0);
+    return AnimatedScale(
+      scale: _focused ? AppSizes.focusScale : 1.0,
+      duration: const Duration(milliseconds: 140),
+      child: InkWell(
+        focusNode: _node,
+        borderRadius: radius,
         onTap: widget.onTap,
+        onFocusChange: (v) {
+          if (_focused != v) setState(() => _focused = v);
+          if (v && InputNav.keyboardMode.value) {
+            Scrollable.ensureVisible(context, alignment: 0.15, duration: const Duration(milliseconds: 160));
+          }
+        },
+        onHover: (v) {
+          if (!InputNav.keyboardMode.value && v && !_node.hasFocus) _node.requestFocus();
+        },
         child: SizedBox(
           width: widget.width,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
+              Container(
                 width: widget.width,
                 height: widget.height,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: AppColors.backgroundCard,
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: radius,
                   border: Border.all(
-                    color: active ? AppColors.focusBorder : AppColors.border,
-                    width: active ? 2.5 : 1.0,
+                    color: _focused ? AppColors.accentBlue : AppColors.border,
+                    width: _focused ? AppSizes.focusBorderWidth : 1.0,
                   ),
                 ),
                 child: widget.thumbnail != null && widget.thumbnail!.isNotEmpty
@@ -162,8 +168,8 @@ class _SearchYoutubeVideoCardState extends State<SearchYoutubeVideoCard> {
                 style: TextStyle(
                   fontFamily: AppTypography.fontFamily,
                   fontSize: 13,
-                  color: active ? AppColors.textPrimary : AppColors.textSecondary,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                  color: _focused ? AppColors.textPrimary : AppColors.textSecondary,
+                  fontWeight: _focused ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ],
