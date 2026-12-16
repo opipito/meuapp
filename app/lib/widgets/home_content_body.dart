@@ -37,6 +37,16 @@ class HomeContentBody extends StatelessWidget {
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.only(bottom: bottomPadding),
           children: [
+            if (ctrl.loading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 48),
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.accentBlue),
+                ),
+              )
+            else if (ctrl.rows.isEmpty)
+              _buildErrorState()
+
             else
               ...List.generate(ctrl.rows.length, (rIdx) {
                 final row = ctrl.rows[rIdx];
@@ -61,4 +71,23 @@ class HomeContentBody extends StatelessWidget {
         ),
       ),
     );
+      Widget _buildErrorState() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: horizontalPad, vertical: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Não foi possível conectar ao servidor local.',
+            style: AppTypography.cardTitle,
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => ctrl.loadCatalogs(),
+            child: const Text('Tentar novamente'),
+          ),
+        ],
+      ),
+    );
   }
+}
