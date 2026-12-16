@@ -336,7 +336,26 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   crossAxisSpacing: AppSpacing.gap(context),
                   mainAxisExtent: AppSizes.posterH(context),
                 ),
-
+                itemBuilder: (ctx, i) {
+                  final item = _items[i];
+                  final cols = AppScale.gridColumns(ctx);
+                  return _wrapLeftEdge(
+                    i % cols == 0,
+                    PosterCard(
+                      imageUrl: item.poster,
+                      backdropUrl: item.background,
+                      logoUrl: item.logo,
+                      title: item.name,
+                      width: AppSizes.posterW(ctx),
+                      height: AppSizes.posterH(ctx),
+                      expandedWidth: AppSizes.wideW(ctx),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => MetaDetailsScreen(type: item.type, id: item.id)),
+                      ),
+                    ),
+                  );
+                },
+              ),
 
         if (_loadingMore)
           const Padding(
