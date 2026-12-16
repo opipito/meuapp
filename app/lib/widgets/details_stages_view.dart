@@ -215,6 +215,7 @@ class DetailsStageTwo extends StatelessWidget {
     );
   }
 }
+
   class DetailsStageThree extends StatelessWidget {
   final List<dynamic> recommendations;
   final String mediaType;
@@ -226,7 +227,8 @@ class DetailsStageTwo extends StatelessWidget {
     required this.mediaType,
     required this.horizontalPad,
   });
-  
+}
+
     @override
   Widget build(BuildContext context) {
     final rowH = AppSizes.posterH(context) + 6;
@@ -274,7 +276,6 @@ class DetailsStageTwo extends StatelessWidget {
     );
   }
 }
-
 
 class _SeasonPill extends StatefulWidget {
   final String label;
