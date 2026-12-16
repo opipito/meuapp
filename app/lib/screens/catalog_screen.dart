@@ -72,6 +72,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
   });
 }
 
+  Widget _wrapLeftEdge(bool isLeftEdge, Widget child) {
+    if (!isLeftEdge || widget.onOpenSidebar == null) return child;
+    return Focus(
+      onKeyEvent: (_, e) {
+        if (e is KeyDownEvent &&
+            (e.logicalKey == LogicalKeyboardKey.arrowLeft || e.logicalKey == LogicalKeyboardKey.numpad4)) {
+          widget.onOpenSidebar!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: child,
+    );
+  }
+
   void _onScroll() {
     if (_scrollController.position.pixels >=
             _scrollController.position.maxScrollExtent - 300 &&
