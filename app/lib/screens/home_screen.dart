@@ -177,32 +177,23 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, constraints) {
         final w = constraints.maxWidth;
         final h = constraints.maxHeight;
-        final isCompact = w < 680;
-        final pad = isCompact
-            ? AppSpacing.screenHorizontalCompact
-            : AppSpacing.screenHorizontal;
-
-        final usableW = (w - pad).clamp(320.0, 2600.0);
-        final slots = isCompact ? 2.6 : 7.5;
-        final gaps = isCompact ? 2 : 7;
-
-        final cardW = ((usableW - (gaps * AppSpacing.itemGap)) / slots)
-            .floorToDouble();
-        final cardH = (cardW * 1.48).roundToDouble();
-        final expW = (cardW * 2) + AppSpacing.itemGap;
-
-        const titleH = 28.0 + AppSpacing.headerBottom;
+        final isCompact = w < 700;
+        final pad = AppSpacing.side(context);
+        final cardW = AppSizes.posterW(context);
+        final cardH = AppSizes.posterH(context);
+        final expW = AppSizes.wideW(context);
+        final titleH = AppScale.dp(context, 28.0) + AppSpacing.headerBottom;
         final rowContentH = titleH + cardH + 6.0;
-        final rowSlotH = rowContentH + AppSpacing.rowGap;
+        final rowSlotH = rowContentH + AppSpacing.rowGap(context);
 
         _ctrl.currentCardWidth = cardW;
         _ctrl.currentExpandedWidth = expW;
         _ctrl.currentRowExtent = rowSlotH;
 
-        final peekH = isCompact ? 56.0 : 88.0;
+        final peekH = isCompact ? AppScale.dp(context, 56.0) : AppScale.dp(context, 88.0);
         final heroH = isCompact
-            ? 275.0
-            : (h - (rowSlotH + peekH)).clamp(290.0, h * 0.54);
+            ? AppScale.dp(context, 275.0)
+            : (h - (rowSlotH + peekH)).clamp(AppScale.dp(context, 290.0), h * 0.54);
         final bottomPad = (h - heroH - rowContentH).clamp(24.0, 600.0);
 
         return Focus(
