@@ -1,3 +1,15 @@
+## 4. Regras de Comportamento — Gemini Web (Chat)
+- **Limite rígido de código**: enviar blocos de código com no máximo **45 linhas** e **900 caracteres** por vez (numerados como Parte 1/N, Parte 2/N...) para evitar cortes/resumos pela interface do navegador.
+- **Formato seguro**: usar blocos `text` simples (sem marcação de linguagem que o painel lateral resuma) quando o código precisar ser copiado na íntegra.
+- **Um passo por vez**: entregar apenas uma alteração por turno, informando arquivo, ação (ADICIONAR/SUBSTITUIR), linhas exatas e referência **depois de** / **antes de**, aguardando confirmação antes do próximo passo.
+- **URLs e arquivos curtos**: manter arquivos abaixo de 200 linhas e exibir links divididos com `+` (ex.: `'https://github.com' + '/opipito/meuapp'`).
+
+## 5. Regras de Comportamento — Antigravity (Economia de Cota)
+- **Edições cirúrgicas**: alterar apenas as linhas estritamente necessárias; nunca reescrever ou reenviar arquivos inteiros sem necessidade.
+- **Zero código extra**: escrever somente o código pedido para a tarefa atual, sem refatorações não solicitadas, funções "bônus" ou comentários redundantes.
+- **Uso mínimo de ferramentas**: evitar leituras repetidas de arquivos já conhecidos e comandos desnecessários para preservar a cota semanal.
+
+
 Regras Permanentes do Projeto — play
 
 ## 1. Prioridade Máxima: Navegação TV (D-Pad) e Híbrida (Teclado/Mouse)
