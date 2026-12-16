@@ -19,7 +19,6 @@ class MetaDetailsScreen extends StatefulWidget {
 class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
   bool _loading = true;
   Map<String, dynamic>? _meta;
-  int _stage = 0;
   int _selectedSeason = 1;
   bool _isFavorite = false;
   bool _isWatched = false;
@@ -69,46 +68,6 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
     });
   }
 
-  void _setStage(int next, int maxStage) {
-    final target = next.clamp(0, maxStage);
-    if (target != _stage) setState(() => _stage = target);
-  }
-
-  KeyEventResult _handleKey(FocusNode node, KeyEvent event, int maxStage, bool hasStage2) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.goBack) {
-      if (_stage > 0) {
-        _setStage(_stage - 1, maxStage);
-      } else {
-        Navigator.of(context).pop();
-      }
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowDown) {
-      if (_stage == 0) {
-        _setStage(hasStage2 ? 1 : 2, maxStage);
-        return KeyEventResult.handled;
-      }
-      if (_stage == 1 && maxStage >= 2) {
-        final moved = FocusScope.of(context).focusInDirection(TraversalDirection.down);
-        if (!moved) _setStage(2, maxStage);
-        return KeyEventResult.handled;
-      }
-    }
-    if (key == LogicalKeyboardKey.arrowUp) {
-      if (_stage == 2) {
-        _setStage(hasStage2 ? 1 : 0, maxStage);
-        return KeyEventResult.handled;
-      }
-      if (_stage == 1) {
-        final moved = FocusScope.of(context).focusInDirection(TraversalDirection.up);
-        if (!moved) _setStage(0, maxStage);
-        return KeyEventResult.handled;
-      }
-    }
-    return KeyEventResult.ignored;
-  }
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -135,8 +94,7 @@ class _MetaDetailsScreenState extends State<MetaDetailsScreen> {
         (meta['cast'] as List? ?? []).isNotEmpty ||
         (!isSeries && meta['collection'] != null);
     final recs = (meta['recommendations'] as List<dynamic>? ?? []);
-    final maxStage = recs.isNotEmpty ? 2 : (hasStage2 ? 1 : 0);
-
+   
     Future<void> _playSelected({int? ep}) async {
       if (_streams.isEmpty) {
         final baseId = (meta['imdbId'] ?? widget.id).toString();
