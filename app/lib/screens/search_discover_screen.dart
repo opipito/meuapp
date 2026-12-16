@@ -29,16 +29,14 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
   final SearchDiscoverController _ctrl = SearchDiscoverController();
   final FocusNode _searchFocusNode = FocusNode();
   final FocusNode _filterFocusNode = FocusNode();
-  final FocusNode _gridFocusNode = FocusNode();
   final ScrollController _pageScroll = ScrollController();
   final ScrollController _ytScroll = ScrollController();
-  int _zone = 0; // 0 = YouTube (topo), 1 = Catálogo (grade)
-  int _ytIdx = 0;
-  int _catIdx = 0;
+
   int _cols = 7;
   double _cardW = 140;
   double _cardH = 207;
   double _expW = 294;
+
   @override
   void initState() {
     super.initState();
@@ -63,26 +61,19 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
       _ctrl.loadMoreCatalog();
     }
   }
+
   void _onParentFocus() {
     if (widget.contentFocusNode?.hasPrimaryFocus == true) _focusSearch();
   }
 
   void _focusSearch() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _searchFocusNode.canRequestFocus) {
-        _searchFocusNode.requestFocus();
-      }
+      if (mounted && _searchFocusNode.canRequestFocus) _searchFocusNode.requestFocus();
     });
   }
 
   void _onChanged() {
-    if (!mounted) return;
-    if (_ctrl.searching) {
-      _zone = 0;
-      _ytIdx = 0;
-      _catIdx = 0;
-    }
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   @override
@@ -90,20 +81,12 @@ class _SearchDiscoverScreenState extends State<SearchDiscoverScreen> {
     widget.contentFocusNode?.removeListener(_onParentFocus);
     _searchFocusNode.dispose();
     _filterFocusNode.dispose();
-    _gridFocusNode.dispose();
     _pageScroll.dispose();
     _ytScroll.dispose();
     _ctrl.removeListener(_onChanged);
     _ctrl.dispose();
     super.dispose();
   }
-  double get _ytW => _cardW * 1.5;
-  double get _ytH => (_ytW * 9 / 16).roundToDouble();
-    List<Map<String, dynamic>> get _ytList =>
-      _ctrl.hasQuery ? _ctrl.youtubeResults : _ctrl.youtubeInitial;
-  int get _catLen =>
-      _ctrl.hasQuery ? _ctrl.catalogResults.length : _ctrl.popularFallback.length;
-  bool get _hasYt => _ytList.isNotEmpty;
 
   void _enterGrid() {
     if (_hasYt) {
