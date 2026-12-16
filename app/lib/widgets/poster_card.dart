@@ -59,7 +59,7 @@ class _PosterCardState extends State<PosterCard> {
     _node.dispose();
     super.dispose();
   }
-.
+
 void _onFocus(bool v) {
     if (_focused == v) return;
     setState(() => _focused = v);
