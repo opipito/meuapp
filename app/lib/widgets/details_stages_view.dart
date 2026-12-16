@@ -158,6 +158,73 @@ class DetailsStageTwo extends StatelessWidget {
       ),
     );
   }
+    Widget _buildCompaniesRow(BuildContext context, List<dynamic> list) {
+    return SizedBox(
+      height: AppScale.dp(context, 82),
+      child: ListView.separated(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+        scrollDirection: Axis.horizontal,
+        itemCount: list.length,
+        separatorBuilder: (_, _) => SizedBox(width: AppSpacing.gap(context)),
+        itemBuilder: (_, idx) {
+          final c = list[idx] as Map<String, dynamic>;
+          return DetailsCompanyCard(
+            company: c,
+            onTap: () {
+              final cid = (c['id'] ?? '').toString();
+              if (cid.isEmpty) return;
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PersonScreen(personId: cid, personName: '${c['name']}'),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+  Widget _buildPeopleRow(BuildContext context, List<dynamic> dirs, List<dynamic> actors) {
+    final entries = <Map<String, dynamic>>[
+      for (final d in dirs) {...(d as Map<String, dynamic>), '_role': 'Direção'},
+      for (final c in actors) {...(c as Map<String, dynamic>), '_role': '${c['character'] ?? 'Elenco'}'},
+    ];
+        return SizedBox(
+      height: AppScale.dp(context, 152),
+      child: ListView.separated(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+        scrollDirection: Axis.horizontal,
+        itemCount: entries.length,
+        separatorBuilder: (_, _) => SizedBox(width: AppSpacing.gap(context)),
+        itemBuilder: (_, idx) {
+          final p = entries[idx];
+          return DetailsPersonCard(
+            person: p,
+            roleLabel: '${p['_role']}',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PersonScreen(
+                  personId: '${p['id'] ?? ''}',
+                  personName: '${p['name'] ?? ''}',
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+  class DetailsStageThree extends StatelessWidget {
+  final List<dynamic> recommendations;
+  final String mediaType;
+  final double horizontalPad;
+
+  const DetailsStageThree({
+    super.key,
+    required this.recommendations,
+    required this.mediaType,
+    required this.horizontalPad,
+  });
 }
     @override
   Widget build(BuildContext context) {
