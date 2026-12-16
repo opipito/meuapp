@@ -87,6 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final h = constraints.maxHeight;
         final isCompact = w < 700;
         final pad = AppSpacing.side(context);
+        final cardH = AppSizes.posterH(context);
         final titleH = AppScale.dp(context, 28.0) + AppSpacing.headerBottom(context);
         final rowContentH = titleH + cardH + 6.0;
         final rowSlotH = rowContentH + AppSpacing.rowGap(context);
@@ -96,7 +97,31 @@ class _HomeScreenState extends State<HomeScreen> {
             ? AppScale.dp(context, 275.0)
             : (h - (rowSlotH + peekH)).clamp(AppScale.dp(context, 290.0), h * 0.54);
         final bottomPad = (h - heroH - rowContentH).clamp(24.0, 600.0);
-
+               
+         return Column(
+          children: [
+            HomeHeroBanner(
+              item: _ctrl.activeHero,
+              height: heroH,
+              horizontalPad: pad,
+              isCompact: isCompact,
+              isFullScreen: widget.isFullScreen,
+              showFullScreenButton: widget.showFullScreenButton,
+              onToggleFullScreen: widget.onToggleFullScreen,
+            ),
+            Expanded(
+              child: HomeContentBody(
+                ctrl: _ctrl,
+                horizontalPad: pad,
+                rowContentHeight: rowContentH,
+                rowSlotHeight: rowSlotH,
+                bottomPadding: bottomPad,
+                onOpenSidebar: widget.onOpenSidebar,
+                onOpenDetails: _openDetails,
+              ),
+            ),
+          ],
+        );
       },
     );
   }
