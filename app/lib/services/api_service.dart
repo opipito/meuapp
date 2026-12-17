@@ -213,4 +213,36 @@ class ApiService {
       return {'status': 'error'};
     }
   }
+    static Future<List<Map<String, dynamic>>> getTvCatalogs() async {
+    try {
+      final res = await http
+          .get(Uri.parse('$baseUrl/api/tv/catalogs'))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return [];
+      final list = jsonDecode(res.body)['catalogs'] as List<dynamic>? ?? [];
+      return list.cast<Map<String, dynamic>>();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>> getTvChannels({
+    String? catalog,
+    String? genre,
+  }) async {
+    try {
+      final params = <String, String>{};
+      if (catalog != null && catalog.isNotEmpty) params['catalog'] = catalog;
+      if (genre != null && genre.isNotEmpty) params['genre'] = genre;
+      final uri = Uri.parse('$baseUrl/api/tv/channels').replace(
+        queryParameters: params.isEmpty ? null : params,
+      );
+      final res = await http.get(uri).timeout(const Duration(seconds: 12));
+      if (res.statusCode != 200) return [];
+      final list = jsonDecode(res.body)['channels'] as List<dynamic>? ?? [];
+      return list.cast<Map<String, dynamic>>();
+    } catch (_) {
+      return [];
+    }
+  }
 }
